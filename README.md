@@ -58,7 +58,9 @@ And the ledger line that call left behind, on a disk of its own:
 - **The key is not in the agent.** The proxy holds it. The agent's machine has no
   key variable and no file with one.
 - **The cap is real.** Before a call is allowed, the proxy reserves the reply the
-  call asks for, clamped to what is left of the budget. A request asking for a
+  call asks for, clamped to what is left of the budget, and holds that
+  reservation until the call finishes, so ten calls at once cannot spend the same
+  budget ten times. A request asking for a
   thousand tokens against a nearly spent budget gets what remains, not the
   overrun. When nothing is left, the call is refused, not forwarded.
 - **The meter is not readable from inside.** `/state` answers on loopback only.
@@ -87,7 +89,8 @@ single-node virtax cluster (Ubuntu 24.04, kernel 6.18, 16 vCPU):
 | The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block |
 | Streaming is metered | 63 chunks relayed, ended in `data: [DONE]`, count from the usage event |
 | A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 |
-| The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on the same disk |
+| The bill survives the proxy | first proxy 0.000177 USD, second proxy 0.0002088 USD on the same disk |
+| Parallel calls cannot overrun the cap | 10 calls at once against 200 tokens: 193 spent, 4 allowed, 6 refused |
 
 ## Run it
 
@@ -107,7 +110,7 @@ The tests:
 
 ```console
 $ python3 selftest.py     # the rig itself: 9 checks, about 3 minutes
-$ python3 test_all.py     # the guarantees: 20 checks, about 8 minutes
+$ python3 test_all.py     # the guarantees: 22 checks, about 10 minutes
 ```
 
 Both need a reachable virtax cluster and nothing else. They create machines,

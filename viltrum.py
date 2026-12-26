@@ -225,7 +225,8 @@ def ledger_disk(name: str = "wbill") -> str:
 
 
 def start_proxy(net: str, cap: int, upstream: str = "", api_key: str = "", egress: str = "none",
-                prices: str = "", disk_name: str = "wprox-py", fresh: bool = True):
+                prices: str = "", disk_name: str = "wprox-py", fresh: bool = True,
+                stub_delay: float = 0.0, name: str = "wprox"):
     disk = disk_for(disk_name, "docker.io/library/python:3.12-alpine")
     proxy_src = open(os.path.join(HERE, "proxy.py")).read()
     ldisk = ledger_disk()
@@ -244,9 +245,10 @@ def start_proxy(net: str, cap: int, upstream: str = "", api_key: str = "", egres
         + ("export PRICES_JSON=" + shlex.quote(prices) + "\n" if prices else "")
         + ("export UPSTREAM=" + upstream + "\n" if upstream else "")
         + ("export API_KEY=" + api_key + "\n" if api_key else "")
+        + ("export STUB_DELAY=" + str(stub_delay) + "\n" if stub_delay else "")
         + "python3 /tmp/proxy.py\n"
     )
-    mid = create(disk, net, "wprox", script, egress, block=f"data={ldisk}")
+    mid = create(disk, net, name, script, egress, block=f"data={ldisk}")
     ip = ""
     for _ in range(10):
         ip = machine_ip(mid)

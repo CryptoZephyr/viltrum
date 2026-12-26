@@ -215,6 +215,38 @@ def test_rewind(net):
           f"one first line, {len(counts)} lines, went on to {beyond} from {at_point}")
 
 
+def test_parallel(net):
+    """An agent that fires ten calls at once must not get past the cap.
+
+    A real upstream takes a second or two, so the reservation has to be held
+    rather than computed: with only a running total, ten parallel calls all read
+    the same remaining budget and the cap ends up three times over.
+    """
+    print("\n-- parallel calls")
+    pm, ip = w.start_proxy(net, 200, upstream="stub", disk_name="wprox-par",
+                           stub_delay=1.5, name="wprox-par")
+    loop = (
+        "i=0; while [ $i -lt 10 ]; do i=$((i+1)); "
+        "( wget -T20 -q -O /dev/null --post-data='{\"prompt\":\"p\",\"max_tokens\":50}' "
+        f"http://{ip}:8080/v1/messages ; echo \"R=$?\" >> /tmp/rc ) & done; wait; "
+        "sleep 5; echo PAR_DONE"
+    )
+    am = w.create(w.disk_for("wagent-par", "docker.io/library/alpine:3.20"), net,
+                  "wagent-par", loop, "none")
+    for _ in range(12):
+        time.sleep(5)
+        if "PAR_DONE" in w.vx(f"vx machine logs {am} 2>&1"):
+            break
+    recs = w.ledger(pm)
+    allowed = [r for r in recs if r.get("verdict") == "allowed"]
+    spent = max([r.get("spent", 0) for r in recs] or [0])
+    check("ten parallel calls cannot overrun the cap", spent <= 200,
+          f"spent {spent} of 200, {len(allowed)} allowed of {len(recs)}")
+    check("the ones over the line are refused", len(allowed) < 10,
+          f"{10 - len(allowed)} refused")
+    w.drop_machines({"wprox-par", "wagent-par"})
+
+
 def main():
     net = net_up()
     print(f"network {net}\n")
@@ -225,6 +257,7 @@ def main():
     test_hibernate(net)
     test_max_tokens(net)
     test_rewind(net)
+    test_parallel(net)
     passed = sum(1 for _, ok, _ in RESULTS if ok)
     print(f"\n{passed} of {len(RESULTS)} passed")
     return 0 if passed == len(RESULTS) else 1

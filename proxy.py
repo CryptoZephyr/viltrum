@@ -27,6 +27,7 @@ CAP = int(os.environ.get("CAP_TOKENS", "500"))
 UPSTREAM = os.environ.get("UPSTREAM", "").rstrip("/")
 API_KEY = os.environ.get("API_KEY", "")
 RESERVE = int(os.environ.get("RESERVE", "64"))
+STUB_DELAY = float(os.environ.get("STUB_DELAY", "0"))
 # The ledger lives on a disk that outlives this machine when one is attached.
 LEDGER = os.environ.get("LEDGER_PATH", "/tmp/ledger")
 # Model prices, in dollars per million tokens, as {"model": [in, out]}.
@@ -37,7 +38,7 @@ except Exception:
 
 LOCK = threading.Lock()
 STATE = {"calls": 0, "allowed": 0, "refused": 0, "tokens_in": 0, "tokens_out": 0,
-         "spent": 0, "spent_usd": 0.0}
+         "spent": 0, "reserved": 0, "spent_usd": 0.0}
 
 
 def cost_of(model, tin, tout):
@@ -94,11 +95,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.reply(404, b'{"error":"not found"}')
 
-    def relay(self, req, n, est_in, wanted, reserve, clamped):
+    def relay(self, req, n, est_in, wanted, reserve, clamped, hold=0):
         """Pass a stream through as it arrives, counting from its usage events."""
         try:
             resp = urllib.request.urlopen(req, timeout=120)
         except Exception as e:
+            with LOCK:
+                STATE["reserved"] -= hold
             note({"call": n, "verdict": "upstream_error", "stream": True, "error": str(e)[:120]})
             self.reply(502, b'{"error":"upstream"}')
             return
@@ -144,6 +147,7 @@ class Handler(BaseHTTPRequestHandler):
             pass
         cost = cost_of(model, real_in, out_tokens)
         with LOCK:
+            STATE["reserved"] -= hold
             STATE["tokens_in"] += real_in
             STATE["tokens_out"] += out_tokens
             STATE["spent"] += real_in + out_tokens
@@ -169,14 +173,18 @@ class Handler(BaseHTTPRequestHandler):
             n = STATE["calls"]
             # Hold twice the input estimate, because the real input count is
             # only known from the reply, and the reply itself.
-            left = CAP - STATE["spent"]
+            # Held, not just computed: with a slow upstream, ten parallel calls
+            # all read the same `left` and the cap ends up three times over.
+            left = CAP - STATE["spent"] - STATE["reserved"]
             need = 2 * est_in + 1
             reserve = min(wanted, max(0, left - need))
             over = left < need or reserve < 1
+            hold = 0 if over else reserve + need
             if over:
                 STATE["refused"] += 1
             else:
                 STATE["allowed"] += 1
+                STATE["reserved"] += hold
 
         if over:
             note({"call": n, "verdict": "refused", "tokens_in": est_in, "asked": wanted,
@@ -205,12 +213,14 @@ class Handler(BaseHTTPRequestHandler):
                 headers["Authorization"] = "Bearer " + API_KEY
             req = urllib.request.Request(UPSTREAM + self.path, data=forward, headers=headers)
             if streaming:
-                self.relay(req, n, est_in, wanted, reserve, clamped)
+                self.relay(req, n, est_in, wanted, reserve, clamped, hold)
                 return
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
                     payload = r.read()
             except Exception as e:
+                with LOCK:
+                    STATE["reserved"] -= hold
                 note({"call": n, "verdict": "upstream_error", "error": str(e)[:120]})
                 self.reply(502, b'{"error":"upstream"}')
                 return
@@ -222,6 +232,10 @@ class Handler(BaseHTTPRequestHandler):
             out_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
             real_in = int(usage.get("input_tokens") or usage.get("prompt_tokens") or est_in)
         else:
+            # A real upstream takes time; the stub can pretend to, so the
+            # parallel-calls test has something to race against.
+            if STUB_DELAY:
+                time.sleep(STUB_DELAY)
             out_tokens = min(reserve, 60)
             real_in = est_in
             payload = json.dumps({
@@ -234,6 +248,7 @@ class Handler(BaseHTTPRequestHandler):
         cost = cost_of(model, real_in, out_tokens)
         with LOCK:
             # The input count is the upstream's, not the estimate: add both.
+            STATE["reserved"] -= hold
             STATE["tokens_in"] += real_in
             STATE["spent"] += real_in + out_tokens
             STATE["tokens_out"] += out_tokens

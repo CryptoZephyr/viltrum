@@ -111,6 +111,25 @@ single-node virtax cluster (Ubuntu 24.04, kernel 6.18, 16 vCPU):
 | The bill survives the proxy | first proxy 0.000177 USD, second proxy 0.0002088 USD on the same disk |
 | Parallel calls cannot overrun the cap | 10 calls at once against 200 tokens: 193 spent, 4 allowed, 6 refused |
 
+## Try it live
+
+The page at the demo machine has a live element in the hero. A click posts to the
+proxy on that machine, which reserves, forwards to the vendor, counts what came
+back and writes a ledger line. While the call runs the verdict reads `held`,
+because the reservation is held for the whole call. Keep clicking until the budget
+is gone and you get the same `429` the agent gets, at no cost.
+
+`demo.py` is the whole demo: it serves `site/index.html` and forwards `/api/ask`
+to the proxy on `127.0.0.1:8080`, so the vendor key never reaches the browser.
+
+```bash
+python3 proxy.py &        # the meter, with UPSTREAM, API_KEY and CAP_TOKENS set
+python3 demo.py           # the page on :8000, asking 600 tokens a click
+```
+
+A restart of the proxy grants a fresh token budget and the bill carries on, which
+is the same rule the product follows.
+
 ## Check the promise yourself, in four seconds
 
 No cluster, no KVM, no key, no network:

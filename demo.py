@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Serve the page and let a visitor spend real tokens through the real proxy.
+
+    python3 demo.py            # page on :8000, proxy on 127.0.0.1:8080
+
+This is not a simulation. A click posts to the proxy on the same machine, the
+proxy reserves, forwards to the vendor, counts what came back, and writes a
+ledger line. When the budget is gone the visitor sees the same 429 the agent
+would see, because it is the same 429.
+
+The proxy's key never leaves this machine: the browser talks to /api/ask here,
+and this process talks to 127.0.0.1:8080.
+"""
+
+import json
+import os
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PAGE = os.path.join(HERE, "site", "index.html")
+PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")
+UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
+PORT = int(os.environ.get("DEMO_PORT", "8000"))
+UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
+ASK_TOKENS = int(os.environ.get("ASK_TOKENS", "40"))
+MODEL = os.environ.get("MODEL", "MiniMaxAI/MiniMax-M2.7")
+PROMPT = os.environ.get(
+    "PROMPT",
+    "In one short sentence, with no preamble, explain why an agent should not be "
+    "trusted with an unlimited budget.")
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "viltrum-demo"
+    protocol_version = "HTTP/1.0"
+    # No keep-alive: the answer is a stream, and a closed connection is the
+    # clean end of it for the browser.
+    protocol_version = "HTTP/1.0"
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code, body, ctype="application/json"):
+        raw = body.encode()
+        self.send_response(code)
+        self.send_header("content-type", ctype)
+        self.send_header("content-length", str(len(raw)))
+        self.send_header("cache-control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(raw)
+        except BrokenPipeError:
+            pass
+
+    def do_GET(self):
+        if self.path in ("/", "/index.html"):
+            with open(PAGE, "rb") as f:
+                self._send(200, f.read().decode(), "text/html; charset=utf-8")
+            return
+        if self.path == "/api/state":
+            try:
+                with urllib.request.urlopen(PROXY + "/state", timeout=5) as r:
+                    self._send(200, r.read().decode())
+            except Exception as e:
+                self._send(502, json.dumps({"error": str(e)}))
+            return
+        if self.path == "/api/who":
+            self._send(200, json.dumps({"model": MODEL, "ask_tokens": ASK_TOKENS}))
+            return
+        self._send(404, '{"error":"not found"}')
+
+    def do_POST(self):
+        if self.path != "/api/ask":
+            self._send(404, '{"error":"not found"}')
+            return
+        length = int(self.headers.get("content-length") or 0)
+        if length:
+            self.rfile.read(length)
+        body = json.dumps({
+            "model": MODEL,
+            "messages": [{"role": "user", "content": PROMPT}],
+            "max_tokens": ASK_TOKENS,
+            "stream": True,
+            "stream_options": {"include_usage": True},
+        }).encode()
+        req = urllib.request.Request(PROXY + "/v1/chat/completions", data=body,
+                                     headers={"content-type": "application/json"})
+        try:
+            upstream = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
+        except urllib.error.HTTPError as e:
+            self._send(e.code, e.read().decode() or "{}")
+            return
+        except Exception as e:
+            self._send(502, json.dumps({"error": str(e)}))
+            return
+
+        # Relay the stream as it arrives, so the visitor watches the answer being
+        # paid for instead of a spinner. The meter updates while this runs.
+        self.send_response(200)
+        self.send_header("content-type", "text/event-stream; charset=utf-8")
+        self.send_header("cache-control", "no-store")
+        self.send_header("x-accel-buffering", "no")
+        self.end_headers()
+        try:
+            while True:
+                chunk = upstream.read(512)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            upstream.close()
+
+
+if __name__ == "__main__":
+    print(f"page on :{PORT}, proxy {PROXY}, ask {ASK_TOKENS} tokens of {MODEL}", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

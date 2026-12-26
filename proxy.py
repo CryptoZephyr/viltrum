@@ -29,6 +29,9 @@ UPSTREAM = os.environ.get("UPSTREAM", "").rstrip("/")
 API_KEY = os.environ.get("API_KEY", "")
 RESERVE = int(os.environ.get("RESERVE", "64"))
 STUB_DELAY = float(os.environ.get("STUB_DELAY", "0"))
+# A reasoning model can take a minute on a cold shard. A proxy that gives up early
+# records an upstream error and spends nothing, which is honest but useless.
+UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "180"))
 PORT = int(os.environ.get("PORT", "8080"))
 # The ledger lives on a disk that outlives this machine when one is attached.
 LEDGER = os.environ.get("LEDGER_PATH", "/tmp/ledger")
@@ -40,7 +43,7 @@ except Exception:
 
 LOCK = threading.Lock()
 STATE = {"calls": 0, "allowed": 0, "refused": 0, "tokens_in": 0, "tokens_out": 0,
-         "spent": 0, "reserved": 0, "spent_usd": 0.0}
+         "spent": 0, "reserved": 0, "spent_usd": 0.0, "cap": 0}
 
 
 def cost_of(model, tin, tout):
@@ -93,14 +96,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         # The meter is for whoever runs the warden, not for the agent behind it.
         if self.path == "/state" and self.client_address[0] in ("127.0.0.1", "::1"):
-            self.reply(200, json.dumps(STATE).encode())
+            self.reply(200, json.dumps(dict(STATE, cap=CAP)).encode())
             return
         self.reply(404, b'{"error":"not found"}')
 
     def relay(self, req, n, est_in, wanted, reserve, clamped, hold=0):
         """Pass a stream through as it arrives, counting from its usage events."""
         try:
-            resp = urllib.request.urlopen(req, timeout=120)
+            resp = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
         except Exception as e:
             with LOCK:
                 STATE["reserved"] -= hold
@@ -218,7 +221,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.relay(req, n, est_in, wanted, reserve, clamped, hold)
                 return
             try:
-                with urllib.request.urlopen(req, timeout=60) as r:
+                with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT) as r:
                     payload = r.read()
             except Exception as e:
                 with LOCK:

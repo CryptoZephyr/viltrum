@@ -91,6 +91,26 @@ that gap, the vendor beyond it, and the ledger on a disk beside the proxy.
 - Below 900px the drawing is replaced by a five-row ruled list of the same facts.
   A diagram shrunk to a phone is decoration; a list is information.
 
+## The live element
+
+The hero carries one live object: a press key, a sentence saying what a click
+does, and four figures that move. It is not a simulation. The click posts to the
+proxy on the demo machine, the proxy reserves, forwards, counts and writes a
+ledger line, and the page renders what came back.
+
+- The button is 2px ink, paper fill, mono 13px, lowercase. It inverts on hover and
+  moves down 1px on press. No shadow: the stamp is the only shadowed object.
+- While a call is in flight the verdict reads `held` in ochre, because the
+  reservation is held for the whole call. That is the product's hard part made
+  visible, so it gets a state of its own.
+- A refusal reads `denied` in the refused red with the rule under it, and the
+  sentence under the button says the click cost nothing.
+- The reply streams, so the visitor watches text arrive instead of a spinner. The
+  reasoning trace is stripped at `</think>`; before that the block says how many
+  characters have been paid for so far.
+- With no demo machine behind it the element disables itself and says why. It never
+  shows invented numbers.
+
 ## Components
 
 **Step row.** Five columns: step number, the exact command, expected, observed, result.

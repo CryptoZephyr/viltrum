@@ -1,0 +1,189 @@
+# Viltrum
+
+An open-source supervisor for AI coding agents you don't control.
+
+You give an agent a repo and a job. It reads files, runs commands, and calls a
+model. Three things go wrong and none of them are visible from inside the agent:
+it can reach anything the machine can reach, the spend is a number you learn
+later, and the API key sits next to the code it is spending on.
+
+Viltrum puts the agent in a machine of its own, cuts that machine off from the
+network, and gives it exactly one way out: a proxy that holds the key, counts
+every token, and stops at the budget you set. Every call lands as one line on a
+ledger kept on a disk that outlives the machine, so the bill survives whatever
+happened to the agent.
+
+It is built on [virtax](https://github.com/boxd-sh/virtax) for the machines,
+networks, egress rules, disks, hibernation and rewind points. The supervisor
+itself is two Python files.
+
+Working name: Viltrum. It is a codename taken from a comic; nothing is published
+under it as a package or a domain. Apache-2.0.
+
+## The wall, in one example
+
+Inside the agent's machine:
+
+```console
+$ curl -sS -m 5 https://api.openai.com/v1/models
+curl: (7) Failed to connect to api.openai.com port 443
+$ ping -c1 -W2 1.1.1.1
+1 packets transmitted, 0 packets received
+```
+
+The same kind of call, through the one route the agent was given:
+
+```console
+$ curl -sS -m 20 http://10.64.0.2:8080/v1/chat/completions \
+    -H 'content-type: application/json' \
+    -d '{"model":"MiniMaxAI/MiniMax-M2.7","max_tokens":64,
+         "messages":[{"role":"user","content":"say hi"}]}'
+{"choices":[{"message":{"content":"hi"}}],
+ "usage":{"prompt_tokens":44,"completion_tokens":40,"total_tokens":84}}
+```
+
+And the ledger line that call left behind, on a disk of its own:
+
+```json
+{"call":1,"verdict":"allowed","tokens_in":44,"tokens_out":40,"asked":64,
+ "clamped":false,"model":"MiniMaxAI/MiniMax-M2.7","cost_usd":0.0000612,
+ "spent":84,"spent_usd":0.0000612,"cap":400}
+```
+
+## What it guarantees
+
+- **One route out.** The agent's machine has `egress none`. The proxy is the only
+  reachable thing on its network, and the wall is enforced by the platform, not
+  by the agent's good behaviour.
+- **The key is not in the agent.** The proxy holds it. The agent's machine has no
+  key variable and no file with one.
+- **The cap is real.** Before a call is allowed, the proxy reserves the reply the
+  call asks for, clamped to what is left of the budget. A request asking for a
+  thousand tokens against a nearly spent budget gets what remains, not the
+  overrun. When nothing is left, the call is refused, not forwarded.
+- **The meter is not readable from inside.** `/state` answers on loopback only.
+- **The bill outlives the machine.** The ledger is one JSON line per call on a
+  data disk, not on the machine's own filesystem. A second proxy on the same disk
+  continues the same bill.
+- **No prompts are stored.** Each line records counts, cost, model and verdict,
+  not the request and not the reply.
+- **A run can sleep and resume.** An idle machine hibernates with its process
+  intact; a rewind point carries the log and the counter with it.
+
+## Measured
+
+From `test_all.py`, `selftest.py` and the live runs in this repo, on a
+single-node virtax cluster (Ubuntu 24.04, kernel 6.18, 16 vCPU):
+
+| Claim | Result |
+| --- | --- |
+| The wall holds both ways | egress all reaches HTTP and ICMP, egress none reaches neither |
+| The meter sees every call | 12 of 12 calls in the ledger |
+| The cap holds | 495 of 500 tokens spent, 4 calls refused |
+| An oversized ask is clamped | asked 1000 with 300 left, spent 291, `clamped: true` |
+| The key is not in the agent | 0 key variables, 0 files matching a key pattern |
+| The meter is hidden | the agent's `GET /state` is refused |
+| Hibernate and wake keep the run | counter 5 before, 17 after |
+| The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block |
+| Streaming is metered | 63 chunks relayed, ended in `data: [DONE]`, count from the usage event |
+| A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 |
+| The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on the same disk |
+
+## Run it
+
+On a Linux host with KVM and virtax installed (see `deploy.md`):
+
+```console
+$ export VIRTAX_API=<host> VIRTAX_API_KEY=$(cat .virtax-state/api-key)
+$ python3 viltrum.py --cap 500 --upstream https://inference.dahl.global \
+    --model MiniMaxAI/MiniMax-M2.7 --api-key-file ./upstream.env
+```
+
+`viltrum.py` creates the network, the ledger disk and the proxy machine, then
+starts the agent machine with `egress none`. The agent's base URL is the proxy's
+address. When the run ends the ledger disk stays, with the bill on it.
+
+The tests:
+
+```console
+$ python3 selftest.py     # the rig itself: 9 checks, about 3 minutes
+$ python3 test_all.py     # the guarantees: 20 checks, about 8 minutes
+```
+
+Both need a reachable virtax cluster and nothing else. They create machines,
+disks and networks, and remove them afterwards.
+
+## How it works
+
+```
+        control plane (viltrum.py)
+                  |
+      +-----------+------------+
+      |                        |
+  proxy machine            agent machine
+  10.64.0.2                10.64.0.3
+  egress: all              egress: none
+  holds the key                 |
+  counts, caps                  |
+      |                         |
+      +----- the only route ----+
+                  |
+              the vendor
+```
+
+The control plane talks to virtax over its API: one network per run, a data disk
+for the ledger, a proxy machine, an agent machine with egress none. Scripts
+travel into the machines base64-encoded so quoting survives the SSH layer.
+
+The proxy is a `ThreadingHTTPServer` that speaks the OpenAI shape and relays to
+any OpenAI-compatible upstream, streaming included. It counts tokens from the
+upstream's own usage block in both directions, reserves before allowing, writes
+one line per call, and answers `/state` on loopback only.
+
+## Rewind
+
+A point is a machine's memory and disks at one instant, and a machine made from
+one carries on from there. A machine's log is part of what a point captures, so a
+machine started from a point begins with the lines its source had already
+written; the lines after those are the ones that tell. A restarted command shows
+a second first line, a resumed one does not.
+
+```bash
+P=$(vx machine capture "$M" --name mid-run --json | jq -r .id)
+vx point wait "$P"
+PD=$(vx point get "$P" --json | jq -r '.disks[0].id')
+CD=$(vx disk copy "$PD" --name rewound --json | jq -r .id)   # a point's disks are frozen: copy one
+vx disk wait "$CD"
+vx machine create "$CD" --point "$P" --net eth0="$NET" --name rewound
+```
+
+## What it does not do yet
+
+- Anthropic's stream shape is relayed by the same code path but has not been
+  exercised against a real Anthropic endpoint.
+- Prices ship as a small table of example rates. A real bill needs the vendor's
+  published rate for the model you use.
+- No CI yet, and no install script: `deploy.md` is the install script.
+- No web UI. The ledger is a file.
+
+## Built for
+
+The virtax holiday hackathon, December 2026. Everything in this repository was
+written inside that window. Issues found in virtax while building it are filed
+upstream with reproductions: 2189 (points and logs), 2200 (single-node install),
+2369 (egress dropped under a DROP forward policy).
+
+## Layout
+
+| File | What it is |
+| --- | --- |
+| `viltrum.py` | the control plane: network, disks, machines, ledger reader |
+| `proxy.py` | the meter, the cap and the ledger, running inside the proxy machine |
+| `harness.py` | the test rig: one primitive for a machine run, with cleanup |
+| `test_all.py` | the guarantees, one check each |
+| `selftest.py` | the rig testing itself |
+| `live.py`, `live_stream.py`, `live_persist.py` | runs against a real vendor |
+
+## Licence
+
+Apache-2.0. See `LICENSE`.

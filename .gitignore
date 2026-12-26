@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+upstream.env
+*.env
+*.log
+.virtax-state/

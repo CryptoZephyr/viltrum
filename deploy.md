@@ -123,6 +123,13 @@ $ sudo netfilter-persistent save
 `10.64.0.0/10` is virtax's default machine network. If you changed `addresses` in
 `cluster.toml`, use your range.
 
+Do **not** add a masquerade rule for that range. virtax translates a machine's
+traffic itself, and only for machines that were given egress; that is what
+enforces `egress none`. A blanket `iptables -t nat -A POSTROUTING -s 10.64.0.0/10
+-j MASQUERADE` will make egress work and quietly break the wall, so a machine
+with `egress none` reaches the internet too. The accept rules above are the whole
+fix.
+
 Prove it works before going further. Create one machine with egress and ask it to
 reach the internet:
 

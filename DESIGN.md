@@ -67,6 +67,30 @@ Hierarchy comes from the jump between 104px and 10px, never from many middle siz
 - Macro spacing: 96px above the hero content, 40px entry padding, 56px before the receipt
   strip. Micro spacing: 4, 8, 12, 16 inside groups.
 
+## Mark
+
+Two vertical bars with a solid block between them: the wall, and the one thing
+standing in the gap. Drawn as three rectangles in a 24 unit box, single ink colour,
+no curves and no container. It sits 9px to the left of the wordmark in Archivo 800
+at 20px, and appears at 22px in the masthead and the footer. The same three shapes
+are the topology diagram's language, so the mark reads as a small drawing of the
+system rather than a logo dropped on top of it.
+
+## The figure
+
+One diagram on the page, and it is a technical drawing rather than an illustration:
+agent machine, the wall as a 3px barrier with a single gap, the proxy standing in
+that gap, the vendor beyond it, and the ledger on a disk beside the proxy.
+
+- Ink lines only, 1.5px for structure, 3px for the wall, 2px for the proxy.
+- One accent stroke: the proxy to vendor path, because that is the path that gets
+  counted. Everything else is ink or muted.
+- The blocked path is dashed and ends in a drawn cross on the wall, never a coloured
+  arrow.
+- Every label is mono, 10px, with the box titles in Archivo 700 at 12px.
+- Below 900px the drawing is replaced by a five-row ruled list of the same facts.
+  A diagram shrunk to a phone is decoration; a list is information.
+
 ## Components
 
 **Step row.** Five columns: step number, the exact command, expected, observed, result.

@@ -1,0 +1,20 @@
+test_a_missing_ledger_fails_loudly (test_bill.TheBill.test_a_missing_ledger_fails_loudly) ... ok
+test_an_overrun_is_reported_as_one (test_bill.TheBill.test_an_overrun_is_reported_as_one) ... ok
+test_it_counts_what_was_spent_and_what_was_refused (test_bill.TheBill.test_it_counts_what_was_spent_and_what_was_refused) ... /opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 429: 'Too Many Requests'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+ok
+test_it_prints_a_table_a_person_can_read (test_bill.TheBill.test_it_prints_a_table_a_person_can_read) ... ok
+test_the_cap_shows_as_held (test_bill.TheBill.test_the_cap_shows_as_held) ... ok
+test_the_command_runs_on_a_file (test_bill.TheBill.test_the_command_runs_on_a_file) ... ok
+test_a_call_under_the_cap_is_allowed (test_proxy.TheCap.test_a_call_under_the_cap_is_allowed) ... ok
+test_an_oversized_ask_is_clamped_not_refused (test_proxy.TheCap.test_an_oversized_ask_is_clamped_not_refused) ... ok
+test_parallel_calls_cannot_spend_the_same_budget (test_proxy.TheCap.test_parallel_calls_cannot_spend_the_same_budget) ... ok
+test_the_cap_holds_under_a_flood (test_proxy.TheCap.test_the_cap_holds_under_a_flood) ... ok
+test_a_second_proxy_continues_the_bill (test_proxy.TheLedger.test_a_second_proxy_continues_the_bill) ... ok
+test_no_prompt_text_is_stored (test_proxy.TheLedger.test_no_prompt_text_is_stored) ... ok
+test_one_line_per_call_with_the_fields_a_bill_needs (test_proxy.TheLedger.test_one_line_per_call_with_the_fields_a_bill_needs) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.916s
+
+OK

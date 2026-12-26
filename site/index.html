@@ -31,7 +31,8 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 /* masthead ---------------------------------------------------------------- */
 .mast{display:flex;justify-content:space-between;align-items:baseline;
       padding-block:26px 22px;border-bottom:1px solid var(--ink)}
-.wordmark{font:800 20px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.wordmark{display:flex;align-items:center;gap:9px;font:800 20px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.mark-svg{flex:none;display:block}
 .mast nav{display:flex;gap:26px}
 .mast nav a{font:400 12px/1 var(--mono);letter-spacing:.08em;text-decoration:none;color:var(--muted)}
 .mast nav a:hover{color:var(--ink)}
@@ -50,6 +51,19 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
            text-transform:uppercase;font-size:10px;line-height:1;margin-bottom:9px}
 .spec .row b{font:400 13px/1.2 var(--mono);letter-spacing:.01em}
 .spec .kicker{display:none}
+
+/* the figure -------------------------------------------------------------- */
+.figure{padding-block:44px 8px;border-bottom:1px solid var(--rule);max-width:1180px;margin:0 auto;padding-inline:var(--gutter)}
+.figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+.fg-t{font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;fill:var(--ink)}
+.fg-s{font:400 10px var(--mono);letter-spacing:.04em;fill:var(--muted)}
+.fg-l{font:400 9px var(--mono);letter-spacing:.2em;text-transform:uppercase;fill:var(--muted)}
+.caption{margin:18px 0 26px;color:var(--muted);font-size:15px;max-width:70ch}
+.fig-list{display:none}
+.fig-list div{display:grid;grid-template-columns:1fr;gap:4px;padding:14px 0;border-bottom:1px solid var(--rule-soft)}
+.fig-list span{font:400 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.fig-list b{font:400 14px/1.3 var(--mono)}
+.fig-list em{font-style:normal;color:var(--muted);font-size:14px}
 
 /* entries: the notebook margin -------------------------------------------- */
 .entry{display:grid;grid-template-columns:var(--margin-col) 1fr;gap:0;
@@ -130,7 +144,7 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
 /* footer: the ink slab ---------------------------------------------------- */
 .foot{margin-top:0;background:var(--ink);color:var(--paper);padding-block:44px 40px}
 .foot .sheet{display:flex;justify-content:space-between;align-items:baseline;gap:24px;flex-wrap:wrap}
-.foot .mark{font:800 22px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.foot .mark{display:flex;align-items:center;gap:10px;font:800 22px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
 .foot .meta{font:400 11px/1.6 var(--mono);letter-spacing:.1em;color:#B9B2A0;text-align:right}
 .foot a{color:var(--paper)}
 
@@ -155,6 +169,8 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
   .fig{border-bottom:1px solid var(--rule);padding:18px 18px 18px 0}
   .fig:nth-child(2n){border-right:0}
   .proof{grid-template-columns:1fr}
+  .figure svg{display:none}
+  .fig-list{display:block;margin-top:6px}
   .plat div{grid-template-columns:1fr;gap:6px;padding:14px 0}
   .plat em{font-size:14px}
   .steps .exp,.steps .obs{display:none}
@@ -168,7 +184,7 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
 </style></head><body>
 
 <header class="mast sheet">
-  <div class="wordmark">Viltrum</div>
+  <div class="wordmark"><svg class="mark-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></div>
   <nav><a href="#wall">the wall</a><a href="#cap">the cap</a><a href="#bill">the bill</a><a href="#platform">virtax</a><a href="#proof">the proof</a></nav>
   <div class="rev">Apache-2.0 &nbsp;·&nbsp; on virtax</div>
 </header>
@@ -185,6 +201,57 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
     <div class="row"><span>checks</span><b>22 passing</b></div>
     <div class="row"><span>keys in agent</span><b>0</b></div>
   </aside>
+</section>
+
+<section class="figure sheet">
+  <svg viewBox="0 0 900 320" role="img" aria-label="The agent machine reaches only the proxy. The proxy stands in the single gap of the wall and reaches the vendor. The ledger sits on a disk beside the proxy.">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+
+    <path d="M430 34 V104" stroke="currentColor" stroke-width="3" fill="none"/>
+    <path d="M430 172 V300" stroke="currentColor" stroke-width="3" fill="none"/>
+    <text x="430" y="24" class="fg-l" text-anchor="middle">the wall</text>
+
+    <rect x="30" y="70" width="200" height="120" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="44" y="94" class="fg-t">agent machine</text>
+    <text x="44" y="116" class="fg-s">egress none</text>
+    <text x="44" y="136" class="fg-s">Claude Code, Codex,</text>
+    <text x="44" y="152" class="fg-s">or any client</text>
+
+    <rect x="344" y="104" width="172" height="68" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>
+    <text x="430" y="128" class="fg-t" text-anchor="middle">proxy</text>
+    <text x="430" y="146" class="fg-s" text-anchor="middle">holds the key</text>
+    <text x="430" y="160" class="fg-s" text-anchor="middle">counts, caps</text>
+
+    <rect x="700" y="70" width="170" height="120" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="714" y="94" class="fg-t">the vendor</text>
+    <text x="714" y="116" class="fg-s">egress all,</text>
+    <text x="714" y="132" class="fg-s">from the proxy</text>
+    <text x="714" y="148" class="fg-s">only</text>
+
+    <!-- the bill sits beside the wall, not under it -->
+    <rect x="516" y="228" width="116" height="40" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <text x="574" y="253" class="fg-t" text-anchor="middle">ledger</text>
+    <path d="M500 172 V206 H574 V228" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" fill="none"/>
+    <text x="644" y="253" class="fg-s">the bill, on a disk</text>
+
+    <path d="M232 118 H338" stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+    <text x="285" y="106" class="fg-s" text-anchor="middle">the only route</text>
+
+    <path d="M518 118 H694" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+    <text x="606" y="106" class="fg-s" text-anchor="middle" style="fill:var(--accent)">counted here</text>
+
+    <path d="M232 196 H412" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+    <path d="M419 185 L441 207 M441 185 L419 207" stroke="currentColor" stroke-width="2.6"/>
+    <text x="300" y="216" class="fg-s" text-anchor="middle">no route at all</text>
+  </svg>
+  <div class="fig-list">
+    <div><span>agent machine</span><b>egress none</b><em>reaches nothing but the proxy</em></div>
+    <div><span>proxy</span><b>the only gap in the wall</b><em>holds the key, counts, caps</em></div>
+    <div><span>the vendor</span><b>egress all</b><em>reached only through the proxy</em></div>
+    <div><span>blocked</span><b>no route at all</b><em>the agent straight to the vendor</em></div>
+    <div><span>ledger</span><b>a data disk</b><em>the bill, outliving the machine</em></div>
+  </div>
+  <p class="caption">One machine, one gap, one counter. The wall is virtax's egress rule and the bill is virtax's data disk, which is why the platform is load bearing rather than a host.</p>
 </section>
 
 <section class="entry" id="wall">
@@ -302,7 +369,7 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
 
 <footer class="foot">
   <div class="sheet">
-    <div class="mark">Viltrum</div>
+    <div class="mark"><svg class="mark-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></div>
     <div class="meta">Apache-2.0 · a working name<br>recorded run, replayed if the cluster is asleep</div>
   </div>
 </footer>

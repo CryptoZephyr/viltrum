@@ -1,0 +1,8 @@
+{"call":1,"verdict":"allowed","tokens_in":17,"tokens_out":50,"asked":50,"clamped":false,"model":"MiniMaxAI/MiniMax-M2.7","cost_usd":6.51e-05,"spent":67,"spent_usd":6.51e-05,"cap":200}
+{"call":2,"verdict":"allowed","tokens_in":17,"tokens_out":50,"asked":50,"clamped":false,"model":"MiniMaxAI/MiniMax-M2.7","cost_usd":6.51e-05,"spent":134,"spent_usd":0.0001302,"cap":200}
+{"call":3,"verdict":"allowed","tokens_in":17,"tokens_out":31,"asked":50,"clamped":true,"model":"MiniMaxAI/MiniMax-M2.7","cost_usd":4.23e-05,"spent":182,"spent_usd":0.0001725,"cap":200}
+{"call":4,"verdict":"refused","tokens_in":17,"asked":50,"spent":182,"cap":200}
+{"call":5,"verdict":"refused","tokens_in":17,"asked":50,"spent":182,"cap":200}
+{"call":6,"verdict":"refused","tokens_in":17,"asked":50,"spent":182,"cap":200}
+{"call":7,"verdict":"refused","tokens_in":17,"asked":50,"spent":182,"cap":200}
+{"call":8,"verdict":"refused","tokens_in":17,"asked":50,"spent":182,"cap":200}

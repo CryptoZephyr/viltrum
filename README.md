@@ -119,10 +119,36 @@ No cluster, no KVM, no key, no network:
 $ make check
 ```
 
-Seven tests on the part that holds the budget: the cap, the clamp, ten parallel
-calls against one budget, the ledger shape, no prompt text stored, and a second
-proxy continuing the bill. CI runs the same command on every push. The platform
-claims above need a cluster; `deploy.md` gets you one, and `make test` runs them.
+Thirteen tests on the part that holds the budget: the cap, the clamp, ten
+parallel calls against one budget, the ledger shape, no prompt text stored, a
+second proxy continuing the bill, and the bill command itself. CI runs the same
+command on every push. The platform claims above need a cluster; `deploy.md`
+gets you one, and `make test` runs them.
+
+## Check the bill yourself
+
+A ledger is a file, so the bill can be read with no cluster and no key:
+
+```console
+$ make bill LEDGER=docs/runs/ledger-example.jsonl
+
+ledger  docs/runs/ledger-example.jsonl
+lines   8  allowed 3  refused 5  upstream_error 0
+
+model                            calls      in     out      cost usd
+--------------------------------------------------------------------
+MiniMaxAI/MiniMax-M2.7               3      51     131     0.0001725
+--------------------------------------------------------------------
+total                                3      51     131     0.0001725
+
+cap     182 of 200  held
+clamped 1 call(s) were cut to what was left
+bill    consistent  (sum of calls 0.0001725, last line 0.0001725)
+```
+
+It exits non zero when the numbers disagree, when a call went over the cap, or
+when a line cannot be parsed, so it works as a check in a script as well as a
+receipt.
 
 ## Documentation
 

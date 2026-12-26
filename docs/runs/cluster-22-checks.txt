@@ -1,0 +1,28 @@
+network net_1d17bd6c40af2e9c29c7
+
+PASS wall allows egress all  wget to 1.1.1.1 returned 0
+PASS ping works when open  icmp reached 8.8.8.8
+PASS wall blocks egress none  wget to 1.1.1.1 failed with egress none
+PASS ping blocked when walled  icmp dropped
+PASS proxy saw every call  12 ledger lines
+PASS budget held  spent 495 of 500, 8 allowed, 4 refused
+PASS upstream forwarded  3 calls reached the upstream
+PASS tokens come from the reply  output tokens [50] per call
+PASS agent holds no key  key env vars in the agent: 0
+PASS agent has no key file  files matching a key pattern: 0
+PASS agent hibernates  phase read after hibernate
+PASS agent wakes running  phase read after wake
+PASS process carries on  counter 11 before, 23 after
+PASS a big ask cannot overrun the budget  asked 1000 a call, spent 291 of 300, 3 refused
+PASS the reply is clamped to what is left  1 of 1 calls clamped
+PASS the meter is hidden from the agent  the agent asked for /state and got nothing back
+PASS source is counting  source at 13 before the point
+PASS point captured  pnt_4563fc3b8746d087124f
+PASS machine made from the point  mch_8d41e0edf3fda8652897
+PASS it resumes rather than restarts  one first line, 25 lines, went on to 25 from 13
+
+-- parallel calls
+PASS ten parallel calls cannot overrun the cap  spent 179 of 200, 3 allowed of 10
+PASS the ones over the line are refused  7 refused
+
+22 of 22 passed

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viltrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Viltrum · locked tokens ---------------------------------------------------
+   Ground 60  paper #EFEBE0      Ink 30    #16150F slabs and rules
+   Accent 10   #1F5C3D           used for the held number, the stamp and the
+                                 gauge fill, and for nothing else
+   Statuses are words first: allowed #1F5C3D, refused #A3221A, clamped #8A5A00
+   Type: Archivo for statements, Fragment Mono for figures and metadata only
+   No cards, no pills, no shadows on content, no terminal, no gradients
+--------------------------------------------------------------------------- */
+:root{
+  --paper:#EFEBE0; --ink:#16150F; --rule:#CFC7B4; --rule-soft:#E0DACB;
+  --muted:#6B6353; --accent:#1F5C3D; --refused:#A3221A; --clamped:#8A5A00;
+  --display:"Archivo",system-ui,sans-serif;
+  --mono:"Fragment Mono",ui-monospace,monospace;
+  --gutter:56px; --margin-col:156px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 var(--display);
+     font-feature-settings:"ss01" 0}
+a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.sheet{max-width:1180px;margin:0 auto;padding:0 var(--gutter)}
+
+/* masthead ---------------------------------------------------------------- */
+.mast{display:flex;justify-content:space-between;align-items:baseline;
+      padding-block:26px 22px;border-bottom:1px solid var(--ink)}
+.wordmark{font:800 20px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.mast nav{display:flex;gap:26px}
+.mast nav a{font:400 12px/1 var(--mono);letter-spacing:.08em;text-decoration:none;color:var(--muted)}
+.mast nav a:hover{color:var(--ink)}
+.mast .rev{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* hero: type as the object ------------------------------------------------- */
+.hero{padding-block:96px 0;border-bottom:1px solid var(--ink)}
+.statement{font:800 clamp(44px,7.4vw,104px)/0.93 var(--display);letter-spacing:-.035em;
+           text-transform:uppercase;margin:0}
+.statement .thin{display:block;font-weight:400;letter-spacing:-.02em;text-transform:none;
+                 font-size:clamp(19px,2.1vw,26px);line-height:1.35;margin-top:26px;max-width:30ch;color:var(--muted)}
+.spec{display:grid;grid-template-columns:repeat(5,1fr);margin-top:56px;border-top:1px solid var(--rule)}
+.spec .row{display:block;padding:16px 20px 18px 0;border-right:1px solid var(--rule-soft)}
+.spec .row:last-child{border-right:0;padding-right:0}
+.spec .row span:first-child{display:block;color:var(--muted);letter-spacing:.14em;
+           text-transform:uppercase;font-size:10px;line-height:1;margin-bottom:9px}
+.spec .row b{font:400 13px/1.2 var(--mono);letter-spacing:.01em}
+.spec .kicker{display:none}
+
+/* entries: the notebook margin -------------------------------------------- */
+.entry{display:grid;grid-template-columns:var(--margin-col) 1fr;gap:0;
+       border-bottom:1px solid var(--rule);padding:0}
+.margin{padding:40px 22px 40px 0;border-right:1px solid var(--ink);text-align:right}
+.margin .n{font:400 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.margin .d{font:400 11px/1.5 var(--mono);color:var(--muted);margin-top:8px;letter-spacing:.04em}
+.margin .note{font:400 10.5px/1.6 var(--mono);color:var(--muted);margin-top:22px;
+              text-align:right;letter-spacing:.02em}
+.body{padding:40px 0 44px 40px;min-width:0}
+h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;margin:0 0 12px;max-width:26ch}
+.lede{color:var(--muted);margin:0 0 34px;max-width:62ch}
+
+/* step rows: command, expected, observed, result --------------------------- */
+.tablewrap{max-width:100%;overflow-x:auto}
+.steps{width:100%;border-collapse:collapse;font:400 13px/1.5 var(--mono)}
+.steps th{font:400 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+          text-align:left;padding:0 16px 10px 0;border-bottom:1px solid var(--ink);font-weight:400}
+.steps td{padding:16px 16px 16px 0;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.steps td:first-child{color:var(--muted);width:52px;letter-spacing:.08em}
+.steps .cmd{color:var(--ink);word-break:break-word}
+.steps .exp{color:var(--muted);width:190px}
+.steps .obs{width:210px}
+.steps .res{width:120px;white-space:nowrap}
+.word{font:400 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+      padding-bottom:4px;border-bottom:1px solid currentColor;display:inline-block}
+.word.ok{color:var(--accent)} .word.no{color:var(--refused)} .word.mid{color:var(--clamped)}
+
+/* the one tactile object on the page: the stamp --------------------------- */
+.stamp{display:inline-block;margin:30px 0 0;padding:12px 18px 10px;
+       border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+       font:700 13px/1 var(--display);letter-spacing:.2em;text-transform:uppercase}
+.stamp span{display:block;font:400 10px/1 var(--mono);letter-spacing:.14em;color:var(--muted);margin-top:7px}
+
+/* numbers as anchors ------------------------------------------------------ */
+.figures{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);margin:8px 0 0}
+.fig{padding:22px 22px 24px 0;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0;padding-right:0}
+.fig b{display:block;font:400 clamp(30px,3.4vw,44px)/1 var(--mono);font-variant-numeric:tabular-nums;
+       letter-spacing:-.02em}
+.fig .cap{font:400 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.fig .held{color:var(--accent)}
+
+/* the gauge: measured, not a progress bar --------------------------------- */
+.gauge{margin:26px 0 0}
+.track{height:10px;border:1px solid var(--ink);position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;width:99%;background:var(--accent)}
+.track::after{content:"";position:absolute;inset:0;
+       background:repeating-linear-gradient(90deg,transparent 0 9.8%,var(--paper) 9.8% 10%);opacity:.55}
+.scale{display:flex;justify-content:space-between;font:400 10px/1 var(--mono);color:var(--muted);
+       letter-spacing:.14em;text-transform:uppercase;margin-top:8px}
+
+/* the bill: receipt table ------------------------------------------------- */
+.bill{width:100%;border-collapse:collapse;font:400 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.bill th{font:400 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+         text-align:left;padding:0 14px 10px 0;border-bottom:1px solid var(--ink)}
+.bill td{padding:13px 14px 13px 0;border-bottom:1px solid var(--rule-soft)}
+.bill td:first-child{color:var(--muted);width:46px}
+.bill .num,.bill th.num{text-align:right;padding-right:0}
+.bill tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);font-weight:400}
+.bill tr.sum td:first-child{color:var(--ink);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+
+/* the proof list ---------------------------------------------------------- */
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:0}
+.proof div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;
+           border-bottom:1px dotted var(--rule);font:400 13px/1.4 var(--mono)}
+.proof span:first-child{color:var(--ink)}
+.proof span:last-child{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* footer: the ink slab ---------------------------------------------------- */
+.foot{margin-top:0;background:var(--ink);color:var(--paper);padding-block:44px 40px}
+.foot .sheet{display:flex;justify-content:space-between;align-items:baseline;gap:24px;flex-wrap:wrap}
+.foot .mark{font:800 22px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+.foot .meta{font:400 11px/1.6 var(--mono);letter-spacing:.1em;color:#B9B2A0;text-align:right}
+.foot a{color:var(--paper)}
+
+@media(max-width:900px){
+  :root{--gutter:22px;--margin-col:0px}
+  .mast{flex-wrap:wrap;gap:12px 18px}
+  .mast nav{order:3;width:100%;flex-wrap:wrap;gap:16px}
+  .mast .rev{order:2;margin-left:auto;text-align:right;max-width:44%}
+  .statement{font-size:clamp(34px,11vw,44px)}
+  .spec{grid-template-columns:1fr 1fr;margin-top:34px}
+  .spec .row{padding:14px 14px 14px 0;border-bottom:1px solid var(--rule-soft)}
+  .spec .row:nth-child(2n){border-right:0}
+  .spec .row:nth-child(n+3){border-bottom:0}
+  .hero{grid-template-columns:1fr;gap:34px;padding-block:56px 48px}
+  .spec{border-left:0;border-top:1px solid var(--rule);padding:20px 0 0}
+  .entry{grid-template-columns:1fr}
+  .margin{border-right:0;border-bottom:1px solid var(--rule-soft);text-align:left;padding:18px 0 14px;
+          display:flex;gap:18px;align-items:baseline}
+  .margin .note{display:none}
+  .body{padding:22px 0 32px}
+  .figures{grid-template-columns:1fr 1fr}
+  .fig{border-bottom:1px solid var(--rule);padding:18px 18px 18px 0}
+  .fig:nth-child(2n){border-right:0}
+  .proof{grid-template-columns:1fr}
+  .steps .exp,.steps .obs{display:none}
+  /* on a phone the bill keeps verdict, cost and spend; in and out are in the row above */
+  .bill th:nth-child(3),.bill td:nth-child(3),
+  .bill th:nth-child(4),.bill td:nth-child(4){display:none}
+  .steps th:nth-child(3),.steps th:nth-child(4){display:none}
+  .foot .sheet{flex-direction:column;align-items:flex-start}
+  .foot .meta{text-align:left}
+}
+</style></head><body>
+
+<header class="mast sheet">
+  <div class="wordmark">Viltrum</div>
+  <nav><a href="#wall">the wall</a><a href="#cap">the cap</a><a href="#bill">the bill</a><a href="#proof">the proof</a></nav>
+  <div class="rev">Apache-2.0 &nbsp;·&nbsp; working name</div>
+</header>
+
+<section class="hero sheet">
+  <h1 class="statement">Your agent cannot spend more than you budget
+    <span class="thin">It runs in a machine with no internet. One proxy is its only way out, it holds the key, and it stops at the line.</span>
+  </h1>
+  <aside class="spec">
+    <p class="kicker">run 26 dec</p>
+    <div class="row"><span>cluster</span><b>virtax 0.1.21</b></div>
+    <div class="row"><span>host</span><b>16 vCPU / 31 GiB</b></div>
+    <div class="row"><span>budget</span><b>500 tokens</b></div>
+    <div class="row"><span>checks</span><b>22 passing</b></div>
+    <div class="row"><span>keys in agent</span><b>0</b></div>
+  </aside>
+</section>
+
+<section class="entry" id="wall">
+  <div class="margin">
+    <div class="n">Entry 01</div>
+    <div class="d">26 dec<br>egress none</div>
+    <div class="note">Denied at the network, before the agent's own code runs.</div>
+  </div>
+  <div class="body">
+    <h2>The wall</h2>
+    <p class="lede">The agent's machine has no route to the internet. The proxy is the only thing it can reach, and it can reach nothing else.</p>
+    <div class="tablewrap"><table class="steps">
+      <thead><tr><th>step</th><th>what ran</th><th>expected</th><th>observed</th><th>result</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td class="cmd">curl https://api.openai.com/v1/models</td><td class="exp">no route</td><td class="obs">failed to connect, port 443</td><td class="res"><span class="word no">denied</span></td></tr>
+        <tr><td>02</td><td class="cmd">ping 1.1.1.1</td><td class="exp">no route</td><td class="obs">0 packets received</td><td class="res"><span class="word no">denied</span></td></tr>
+        <tr><td>03</td><td class="cmd">curl http://10.64.0.2:8080/v1/chat</td><td class="exp">the one route</td><td class="obs">200, usage 44 in 40 out</td><td class="res"><span class="word ok">allowed</span></td></tr>
+        <tr><td>04</td><td class="cmd">GET /state from the agent</td><td class="exp">loopback only</td><td class="obs">nothing came back</td><td class="res"><span class="word no">denied</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="stamp">Denied at the network<span>egress none · enforced by the platform</span></div>
+  </div>
+</section>
+
+<section class="entry" id="cap">
+  <div class="margin">
+    <div class="n">Entry 02</div>
+    <div class="d">26 dec<br>200 tokens</div>
+    <div class="note">Ten calls at once, all asking for 50. Four got in.</div>
+  </div>
+  <div class="body">
+    <h2>The cap</h2>
+    <p class="lede">Before a call is allowed the proxy reserves the reply it asks for, clamped to what is left, and holds that reservation until the call finishes. Parallel calls cannot spend the same budget twice.</p>
+    <div class="figures">
+      <div class="fig"><b>495<span style="color:var(--muted)">/</span>500</b><div class="cap">held, serial run</div></div>
+      <div class="fig"><b>193<span style="color:var(--muted)">/</span>200</b><div class="cap">held, ten parallel</div></div>
+      <div class="fig"><b>291</b><div class="cap">spent of a 1000 ask</div></div>
+      <div class="fig"><b>4</b><div class="cap">refused at the line</div></div>
+    </div>
+    <div class="gauge">
+      <div class="track"><i></i></div>
+      <div class="scale"><span>0</span><span>spent 495</span><span>cap 500</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="entry" id="bill">
+  <div class="margin">
+    <div class="n">Entry 03</div>
+    <div class="d">26 dec<br>the ledger</div>
+    <div class="note">Written by one proxy, read by the next. No prompt stored.</div>
+  </div>
+  <div class="body">
+    <h2>The bill</h2>
+    <p class="lede">One line per call on a disk of its own, so it outlives the machine that wrote it. Counts, cost, model and verdict. Nothing the agent said.</p>
+    <div class="tablewrap"><table class="bill">
+      <thead><tr><th>call</th><th>verdict</th><th class="num">in</th><th class="num">out</th><th class="num">cost</th><th class="num">spent</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><span class="word ok">allowed</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">84</td></tr>
+        <tr><td>02</td><td><span class="word ok">allowed</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">168</td></tr>
+        <tr><td>03</td><td><span class="word mid">clamped</span></td><td class="num">44</td><td class="num">291</td><td class="num">0.0003624</td><td class="num">459</td></tr>
+        <tr><td>04</td><td><span class="word no">refused</span></td><td class="num">44</td><td class="num">0</td><td class="num">nothing</td><td class="num">459</td></tr>
+        <tr class="sum"><td>proxy one</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.000177</td><td class="num">on 13 lines</td></tr>
+        <tr class="sum"><td>proxy two</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0002088</td><td class="num">on 14 lines</td></tr>
+      </tbody>
+    </table></div>
+    <p class="lede" style="margin:22px 0 0">The second proxy started on fourteen lines and carried the same bill forward. The machine that wrote the first line was already gone.</p>
+  </div>
+</section>
+
+<section class="entry" id="proof">
+  <div class="margin">
+    <div class="n">Entry 04</div>
+    <div class="d">26 dec<br>the suite</div>
+    <div class="note">Two suites, run against a live cluster. Every line is a check that ran.</div>
+  </div>
+  <div class="body">
+    <h2>The proof</h2>
+    <p class="lede">Twenty two checks on the product and nine on the rig that runs them, from one command each.</p>
+    <div class="proof">
+      <div><span>wall holds both ways</span><span>pass</span></div>
+      <div><span>ten parallel calls capped</span><span>193 / 200</span></div>
+      <div><span>meter sees every call</span><span>12 / 12</span></div>
+      <div><span>bill outlives the proxy</span><span>pass</span></div>
+      <div><span>key never in the agent</span><span>0 files</span></div>
+      <div><span>stream metered</span><span>63 chunks</span></div>
+      <div><span>meter hidden from inside</span><span>pass</span></div>
+      <div><span>point resumes, not restarts</span><span>8 to 25</span></div>
+      <div><span>oversized ask clamped</span><span>291 / 300</span></div>
+      <div><span>hibernate keeps the run</span><span>11 to 23</span></div>
+      <div><span>ledger agrees with vendor</span><span>44 in 40 out</span></div>
+      <div><span>rig self test</span><span>9 / 9</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="sheet">
+    <div class="mark">Viltrum</div>
+    <div class="meta">Apache-2.0 · a working name<br>recorded run, replayed if the cluster is asleep</div>
+  </div>
+</footer>
+
+</body></html>

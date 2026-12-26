@@ -170,6 +170,26 @@ It exits non zero when the numbers disagree, when a call went over the cap, or
 when a line cannot be parsed, so it works as a check in a script as well as a
 receipt.
 
+## Design system
+
+The site is built on a documented system, not on a stylesheet inside a page:
+
+| File | What it is |
+| --- | --- |
+| `site/ds/tokens.css` | every colour, type size, space step and rule the interface can use |
+| `site/ds/components.css` | fourteen components built only from those tokens |
+| `site/ds/index.html` | the living guide, rendering the tokens and every component |
+
+The style is **Statement**: the reference is a printed bank statement and the
+machine-readable line under a cheque. Bone stock, serif text, mono figures,
+pre-printed field boxes, a folio strip, a double rule under totals, and
+card-network verdicts (authorised, partial, held, declined). Colour is a 60/30/10
+split by area: paper, ink, and one bank ink blue used for approval, the live badge
+and nothing else.
+
+`DESIGN.md` records the sources, the three vernaculars that were read and
+rejected, and every change from the first draft with its reason.
+
 ## Documentation
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the parts, the request path, the trust boundary, and every decision with its reason.

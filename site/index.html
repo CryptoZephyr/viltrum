@@ -1,154 +1,40 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Viltrum · a spend cap and a bill for coding agents</title>
+<title>Viltrum · a spend cap and a statement for coding agents</title>
 <meta name="description" content="Your agent runs in a machine with no internet. One proxy is its only way out, it holds the key, and it stops at the line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/components.css">
 <style>
-:root{
-  --paper:#F1EDE3; --panel:#FBF8F1; --ink:#17150F; --ink-2:#3A352B; --rule:#D6CEBB;
-  --rule-soft:#E4DECD; --muted:#6B6353; --accent:#1F5C3D; --refused:#A3221A; --clamped:#8A5A00;
-  --display:"Archivo",system-ui,sans-serif; --mono:"Fragment Mono",ui-monospace,monospace;
-  --gutter:32px;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 var(--display);-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-a:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.wrap{max-width:1140px;margin:0 auto;padding:0 var(--gutter)}
-
-/* header ---------------------------------------------------------------- */
-.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule)}
-.top .wrap{display:flex;align-items:center;gap:36px;height:68px}
-.brand{display:flex;align-items:center;gap:9px;font:800 18px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
-.brand svg{display:block;flex:none}
-.nav{display:flex;gap:26px;margin-left:auto}
-.nav a{font:400 14px/1 var(--display);color:var(--ink-2)}
-.cta{font:500 14px/1 var(--display);padding:12px 18px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);white-space:nowrap}
-.cta:hover{background:transparent;color:var(--ink);text-decoration:none}
-.cta.ghost{background:transparent;color:var(--ink)}
-.cta.ghost:hover{background:var(--ink);color:var(--paper)}
-
-/* hero ------------------------------------------------------------------ */
-.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:64px;align-items:center;padding-block:84px 72px}
-.kicker{font:400 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 20px}
-h1{font:800 clamp(38px,4.4vw,58px)/1.02 var(--display);letter-spacing:-.032em;margin:0 0 22px}
-.sub{font-size:19px;line-height:1.55;color:var(--ink-2);margin:0 0 30px;max-width:44ch}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.fine{font:400 12.5px/1.5 var(--mono);color:var(--muted);margin:0}
-.fine a{text-decoration:underline;text-underline-offset:3px}
-
-/* the live meter, the product itself ------------------------------------ */
-.meter{border:2px solid var(--ink);background:var(--panel)}
-.meter-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--rule)}
-.meter-head span{font:400 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.meter-head b{font:400 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--accent)}
-.meter-body{padding:20px 18px 18px}
-.meter-figs{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-bottom:18px}
-.meter-figs div{border-bottom:1px dotted var(--rule);padding-bottom:8px}
-.meter-figs span{display:block;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-.meter-figs b{font:400 22px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.word{font:400 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding-bottom:3px;border-bottom:1px solid currentColor;display:inline-block}
-.word.ok{color:var(--accent)} .word.no{color:var(--refused)} .word.mid{color:var(--clamped)}
-#ask{width:100%;font:500 14px/1 var(--display);padding:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-#ask:hover{background:var(--ink);color:var(--paper)}
-#ask:active{transform:translateY(1px)}
-#ask[disabled]{border-color:var(--rule);color:var(--muted);background:transparent;cursor:default}
-.out{margin:14px 0 0;font:400 12.5px/1.6 var(--mono);color:var(--muted);min-height:3.2em}
-.out.answer{color:var(--ink)}
-.meter-foot{border-top:1px solid var(--rule);padding:12px 18px;font:400 11px/1.5 var(--mono);color:var(--muted)}
-
-/* sections -------------------------------------------------------------- */
-section{padding:76px 0}
-.rule{border-top:1px solid var(--ink)}
-h2{font:700 clamp(26px,3vw,36px)/1.1 var(--display);letter-spacing:-.024em;margin:0 0 14px;max-width:24ch}
-.lead{font-size:17.5px;color:var(--ink-2);margin:0 0 40px;max-width:62ch}
-
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--ink)}
-.steps div{padding:26px 26px 26px 0;border-right:1px solid var(--rule)}
-.steps div:last-child{border-right:0;padding-right:0}
-.steps b{display:block;font:400 32px/1 var(--mono);color:var(--muted);margin-bottom:16px;letter-spacing:-.02em}
-.steps h3{font:700 18px/1.25 var(--display);margin:0 0 8px}
-.steps p{margin:0 0 12px;color:var(--ink-2);font-size:15px}
-.steps code{display:block;font:400 12px/1.7 var(--mono);color:var(--ink);background:var(--panel);
-  border-left:2px solid var(--ink);padding:9px 11px;word-break:break-word}
-
-.twocol{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:36px}
+/* page layout only: everything visual lives in ds/tokens.css + ds/components.css */
+.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:var(--s-9);align-items:center;padding-block:var(--s-9) var(--s-9)}
+.actions{display:flex;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-5)}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-8);margin-bottom:var(--s-7)}
 .twocol .lead{margin-bottom:0}
-.fig svg{width:100%;height:auto;display:block;color:var(--ink)}
-.fig{border:1px solid var(--rule);background:var(--panel);padding:18px}
-.fg-t{font:700 12px var(--display);letter-spacing:.06em;text-transform:uppercase;fill:var(--ink)}
-.fg-s{font:400 10px var(--mono);letter-spacing:.04em;fill:var(--muted)}
-.fg-l{font:400 9px var(--mono);letter-spacing:.2em;text-transform:uppercase;fill:var(--muted)}
-.figcap{font:400 12px/1.6 var(--mono);color:var(--muted);margin:12px 0 0}
-
-.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink);margin-top:8px}
-.facts div{padding:22px 20px 24px 0;border-right:1px solid var(--rule)}
-.facts div:last-child{border-right:0}
-.facts b{display:block;font:400 clamp(26px,3vw,38px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.facts span{display:block;font:400 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:10px}
-
-table{width:100%;border-collapse:collapse;font:400 13px/1.5 var(--mono);font-variant-numeric:tabular-nums;background:var(--panel)}
-th{font:400 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
-   text-align:left;padding:12px;border-bottom:1px solid var(--ink);background:var(--panel)}
-td{padding:12px;border-bottom:1px solid var(--rule-soft)}
-.num,th.num{text-align:right}
-tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);text-transform:uppercase;font-size:11px;letter-spacing:.12em}
-
-.faq{border-top:1px solid var(--ink)}
-.faq details{border-bottom:1px solid var(--rule);padding:18px 0}
-.faq summary{font:700 17px/1.35 var(--display);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font:400 18px/1 var(--mono);color:var(--muted)}
-.faq details[open] summary::after{content:"\2212"}
-.faq p{margin:12px 0 0;color:var(--ink-2);max-width:70ch}
-
-/* footer ---------------------------------------------------------------- */
-.foot{background:var(--ink);color:var(--paper);padding:56px 0 34px;margin-top:20px}
-.foot .cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;padding-bottom:34px;border-bottom:1px solid #3A352B}
-.foot .brand{color:var(--paper);font-size:19px;margin-bottom:12px}
-.foot p{margin:0;font-size:14px;line-height:1.6;color:#BDB6A4;max-width:34ch}
-.foot h4{font:400 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#8E8674;margin:0 0 14px}
-.foot ul{list-style:none;padding:0;margin:0}
-.foot li{margin-bottom:9px}
-.foot li a{font-size:14px;color:#E9E3D4}
-.foot .base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:22px;
-  font:400 11px/1.6 var(--mono);letter-spacing:.06em;color:#8E8674}
-
+.stamp{display:inline-block;padding:var(--s-3) var(--s-4) var(--s-2);border:2px solid var(--stamp);
+  color:var(--stamp);font:var(--weight-bold) 13px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;transform:rotate(-1.5deg)}
+.stamp span{display:block;font:var(--weight-body) 9.5px/1 var(--font-mono);letter-spacing:.12em;color:var(--muted);margin-top:6px;transform:none}
+.hero-fields{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-bottom:var(--s-4)}
 @media(max-width:940px){
-  .hero{grid-template-columns:1fr;gap:36px;padding-block:44px 40px}
-  .top .wrap{flex-wrap:wrap;height:auto;padding-block:12px;gap:12px}
-  .nav{order:3;width:100%;margin-left:0;gap:18px;overflow-x:auto;padding-bottom:2px}
-  .nav a{font-size:13px;white-space:nowrap}
-  .cta{margin-left:auto}
-  .steps{grid-template-columns:1fr}
-  .steps div{border-right:0;border-bottom:1px solid var(--rule);padding:22px 0}
+  .hero{grid-template-columns:1fr;gap:var(--s-7);padding-block:var(--s-8)}
   .twocol{grid-template-columns:1fr;gap:0}
-  .twocol .lead{margin-bottom:16px}
-  .facts{grid-template-columns:1fr 1fr}
-  .facts div:nth-child(2n){border-right:0}
-  .foot .cols{grid-template-columns:1fr 1fr;gap:28px}
-  table{display:block;overflow-x:auto;white-space:nowrap}
-  section{padding:52px 0}
+  .twocol .lead{margin-bottom:var(--s-4)}
 }
 </style></head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></a>
-    <nav class="nav">
-      <a href="#how">How it works</a>
-      <a href="#wall">The wall</a>
-      <a href="#bill">The bill</a>
-      <a href="#proof">Proof</a>
-      <a href="https://github.com/CryptoZephyr/viltrum">Docs</a>
-    </nav>
-    <a class="cta" href="#try">Try the meter</a>
-  </div>
-</header>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></a>
+  <nav class="nav"><a href="#how">How it works</a><a href="#wall">The wall</a><a href="#bill">The bill</a><a href="#proof">Proof</a><a href="https://github.com/CryptoZephyr/viltrum">Docs</a></nav>
+  <a class="cta" href="#try">Try the meter</a>
+</div></header>
+
+<div class="folio"><div class="wrap">
+  <span>Viltrum · spend statement</span>
+  <span>account 0001 · agent · 26 dec 2026</span>
+  <span>page 1 of 1</span>
+</div></div>
 
 <main>
 <div class="wrap hero">
@@ -167,37 +53,37 @@ tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);tex
     <div class="meter-head"><span>the meter</span><b id="l-state">live</b></div>
     <div class="meter-body">
       <div class="meter-figs">
-        <div><span>spent</span><b id="l-spent">0 / 0</b></div>
-        <div><span>calls</span><b id="l-calls">0</b></div>
-        <div><span>verdict</span><b><span class="word" id="l-verdict">waiting</span></b></div>
-        <div><span>last reply</span><b id="l-cost">none yet</b></div>
+        <div class="field"><span>drawn of limit</span><b id="l-spent">0 / 0</b></div>
+        <div class="field"><span>calls</span><b id="l-calls">0</b></div>
+        <div class="field"><span>verdict</span><b><span class="word" id="l-verdict">waiting</span></b></div>
+        <div class="field"><span>last reply</span><b id="l-cost">none yet</b></div>
       </div>
-      <button id="ask" type="button">ask the proxy</button>
-      <p class="out" id="live-out">This is a real proxy on a real machine. A click reserves a reply, forwards it to the vendor, counts what came back and writes a ledger line. Keep going until the budget runs out.</p>
+      <button id="ask" class="cta block" type="button">ask the proxy</button>
+      <p class="meter-out" id="live-out">This is a real proxy on a real machine. A click reserves a reply, forwards it to the vendor, counts what came back and writes a ledger line. Keep going until the limit is reached.</p>
     </div>
-    <div class="meter-foot">a real proxy, a real vendor, a 20000 token budget for this page</div>
+    <div class="meter-foot">a real proxy, a real vendor, a 20000 token limit for this page</div>
   </div>
 </div>
 
-<section id="how" class="rule"><div class="wrap">
-  <p class="kicker">How it works</p>
+<section id="how" class="section"><div class="wrap">
+  <p class="kicker">01 · How it works</p>
   <h2>Three things, and the agent cannot get around them</h2>
   <p class="lead">You do not configure the agent. You put it somewhere it cannot leave.</p>
   <div class="steps">
-    <div><b>01</b><h3>Point the agent at the proxy</h3><p>Any client that speaks the OpenAI or the Anthropic shape works, Claude Code included. It gets one address and nothing else.</p><code>ANTHROPIC_BASE_URL=http://10.64.0.2:8080</code></div>
-    <div><b>02</b><h3>Set the cap</h3><p>The proxy reserves before it allows and holds that reservation until the call finishes, so ten parallel calls cannot spend the same budget twice.</p><code>python3 proxy.py --cap 500</code></div>
-    <div><b>03</b><h3>Read the bill</h3><p>One line per call, on a disk of its own. Counts, cost, model and verdict. No prompt and no reply is stored.</p><code>make bill LEDGER=/mnt/ledger.jsonl</code></div>
+    <div><b>Step 01</b><h3>Point the agent at the proxy</h3><p>Any client that speaks the OpenAI or the Anthropic shape works, Claude Code included. It gets one address and nothing else.</p><code class="code">ANTHROPIC_BASE_URL=http://10.64.0.2:8080</code></div>
+    <div><b>Step 02</b><h3>Set the limit</h3><p>The proxy reserves before it allows and holds that reservation until the call finishes, so ten parallel calls cannot draw the same budget twice.</p><code class="code">python3 proxy.py --cap 500</code></div>
+    <div><b>Step 03</b><h3>Read the statement</h3><p>One line per call, on a disk of its own. Counts, cost, model and verdict. No prompt and no reply is stored.</p><code class="code">make bill LEDGER=/mnt/ledger.jsonl</code></div>
   </div>
 </div></section>
 
-<section id="wall"><div class="wrap">
-  <p class="kicker">The wall</p>
+<section id="wall" class="section"><div class="wrap">
+  <p class="kicker">02 · The wall</p>
   <h2>No route out, so no clever workaround</h2>
   <div class="twocol">
     <p class="lead">The machine's internet access is a platform rule, not a firewall this project maintains. An agent that ignores its instructions, rewrites its own code or shells out to curl still has nowhere to go.</p>
     <p class="lead">The proxy is the only address it can reach, it answers on loopback for its own meter, and the key it uses never enters the agent's machine.</p>
   </div>
-  <div class="fig"><svg viewBox="0 0 900 320" role="img" aria-label="The agent machine reaches only the proxy. The proxy stands in the single gap of the wall and reaches the vendor. The ledger sits on a disk beside the proxy.">
+  <div class="panel fig"><svg viewBox="0 0 900 320" role="img" aria-label="The agent machine reaches only the proxy. The proxy stands in the single gap of the wall and reaches the vendor. The ledger sits on a disk beside the proxy.">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 
     <path d="M430 34 V104" stroke="currentColor" stroke-width="3" fill="none"/>
@@ -239,72 +125,86 @@ tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);tex
   </svg><figcaption class="figcap">One machine, one gap, one counter. The wall is virtax's egress rule and the bill is virtax's data disk.</figcaption></div>
 </div></section>
 
-<section id="bill" class="rule"><div class="wrap">
-  <p class="kicker">The bill</p>
-  <h2>A bill you can check against the invoice</h2>
-  <p class="lead">Counts come from the vendor's own usage block, so the ledger and the invoice should agree. A second proxy on the same disk keeps the money total and gets a fresh token budget, because a budget is per run and a bill is per ledger.</p>
-  <table>
-    <thead><tr><th>call</th><th>verdict</th><th class="num">in</th><th class="num">out</th><th class="num">cost</th><th class="num">spent</th></tr></thead>
+<section id="bill" class="section"><div class="wrap">
+  <p class="kicker">03 · The statement</p>
+  <h2>Every call, with its verdict and its price</h2>
+  <p class="lead">Counts come from the vendor's own usage block, so the statement and the invoice should agree. A second proxy on the same disk keeps the money total and gets a fresh token limit, because a limit is per run and a statement is per disk.</p>
+  <table class="table">
+    <thead><tr><th>ref</th><th>verdict</th><th class="num">in</th><th class="num">out</th><th class="cur"></th><th class="num">cost $</th><th class="num">drawn</th></tr></thead>
     <tbody>
-      <tr><td>01</td><td><span class="word ok">allowed</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">84</td></tr>
-      <tr><td>02</td><td><span class="word ok">allowed</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">168</td></tr>
-      <tr><td>03</td><td><span class="word mid">clamped</span></td><td class="num">44</td><td class="num">291</td><td class="num">0.0003624</td><td class="num">459</td></tr>
-      <tr><td>04</td><td><span class="word no">refused</span></td><td class="num">44</td><td class="num">0</td><td class="num">nothing</td><td class="num">459</td></tr>
-      <tr class="sum"><td>proxy one</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.000177</td><td class="num">13 lines</td></tr>
-      <tr class="sum"><td>proxy two</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0002088</td><td class="num">14 lines</td></tr>
+      <tr><td>01</td><td><span class="word ok">authorised</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">84</td></tr>
+      <tr><td>02</td><td><span class="word ok">authorised</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">168</td></tr>
+      <tr><td>03</td><td><span class="word mid">partial</span></td><td class="num">44</td><td class="num">291</td><td class="num">0.0003624</td><td class="num">459</td></tr>
+      <tr><td>04</td><td><span class="word no">declined</span></td><td class="num">44</td><td class="num">0</td><td class="num">nothing</td><td class="num">459</td></tr>
+      <tr class="total"><td>proxy one</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0001770</td><td class="num">13 lines</td></tr>
+      <tr class="total"><td>proxy two</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0002088</td><td class="num">14 lines</td></tr>
     </tbody>
   </table>
-  <p class="fine" style="margin-top:14px">From a recorded run. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md">The ledger format</a> and the <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/ledger-example.jsonl">example file</a>.</p>
+  <p class="fine" style="margin-top:var(--s-3)">From a recorded run. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md">The ledger format</a> and the <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/ledger-example.jsonl">example file</a>.</p>
 </div></section>
 
-<section id="proof" class="rule"><div class="wrap">
-  <p class="kicker">Proof</p>
-  <h2>Every number on this page comes from a run</h2>
+<section id="proof" class="section"><div class="wrap">
+  <p class="kicker">04 · Proof</p>
+  <h2>Every number here comes from a run</h2>
   <p class="lead">Twenty two checks on a live cluster and twenty three with no cluster at all, from one command each. The run logs are in the repository.</p>
   <div class="facts">
-    <div><b>495<span style="color:var(--muted)">/</span>500</b><span>tokens held on a serial run</span></div>
-    <div><b>600<span style="color:var(--muted)">/</span>200</b><span>spent before the parallel fix</span></div>
+    <div><b>495<span style="color:var(--muted)">/</span>500</b><span>tokens held, serial run</span></div>
+    <div><b>600<span style="color:var(--muted)">/</span>200</b><span>drawn before the parallel fix</span></div>
     <div><b>193<span style="color:var(--muted)">/</span>200</b><span>held under ten parallel calls</span></div>
     <div><b>0</b><span>keys in the agent</span></div>
   </div>
-  <p class="lead" style="margin:34px 0 0">The hard part was the cap under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is spent ten times over. Viltrum reserves before it allows and holds the reservation until the call finishes.</p>
+  <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
+    <p class="lead">The hard part was the limit under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
+    <div><p class="lead" style="margin-bottom:var(--s-4)">Viltrum reserves before it allows and holds the reservation until the call finishes. A call that would cross the line is declined before it is forwarded, and costs nothing.</p><div class="stamp">declined at the line<span>egress none · enforced by the platform</span></div></div>
+  </div>
 </div></section>
 
-<section class="rule"><div class="wrap">
-  <p class="kicker">Questions</p>
+<section class="section"><div class="wrap">
+  <p class="kicker">05 · Questions</p>
   <h2>What people ask first</h2>
-  <div class="faq">
+  <div class="accordion">
     <details open><summary>Which agents work?</summary><p>Any client that speaks the OpenAI chat shape or the Anthropic messages shape, which covers Claude Code, the Anthropic SDKs, Codex and most frameworks. The proxy translates between the two, including tool calls and streams.</p></details>
-    <details><summary>What happens if the proxy dies mid-run?</summary><p>The bill does not. It is on a data disk, so the next proxy seeds its dollar total from the lines already there and continues. The token budget starts fresh, because a budget is granted per run.</p></details>
-    <details><summary>Do you store prompts?</summary><p>No. A ledger line has the call number, verdict, token counts, cost, model and running spend. The request body and the reply are never written.</p></details>
-    <details><summary>What does the demo on this page cost?</summary><p>Each click spends about 600 of a 20000 token budget on the demo machine, and the bill is public in the repository. When the budget is gone the meter refuses, which is the point.</p></details>
-    <details><summary>Can the agent get around the cap?</summary><p>It has no route to the internet and no key, so the only way to spend is through the proxy, and the proxy counts every call. Ten parallel calls are capped, an oversized reply is clamped, and a refusal costs nothing.</p></details>
+    <details><summary>What happens if the proxy dies mid-run?</summary><p>The statement does not. It is on a data disk, so the next proxy seeds its dollar total from the lines already there and continues. The token limit starts fresh, because a limit is granted per run.</p></details>
+    <details><summary>Do you store prompts?</summary><p>No. A line has the call number, verdict, token counts, cost, model and running total. The request body and the reply are never written.</p></details>
+    <details><summary>What does the demo on this page cost?</summary><p>Each click draws about 600 of a 20000 token limit on the demo machine, and the statement is public in the repository. When the limit is reached the meter declines, which is the point.</p></details>
+    <details><summary>Can the agent get around the cap?</summary><p>It has no route to the internet and no key, so the only way to spend is through the proxy, and the proxy counts every call. Ten parallel calls are capped, an oversized reply is clamped to what is left, and a decline costs nothing.</p></details>
   </div>
 </div></section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <div class="cols">
-      <div>
-        <div class="brand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></div>
-        <p>A spend cap and a bill for coding agents, built on virtax by boxd.</p>
-      </div>
-      <div><h4>Product</h4><ul>
-        <li><a href="#how">How it works</a></li><li><a href="#wall">The wall</a></li>
-        <li><a href="#bill">The bill</a></li><li><a href="#proof">Proof</a></li></ul></div>
-      <div><h4>Resources</h4><ul>
-        <li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li>
-        <li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/README.md">README</a></li>
-        <li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li>
-        <li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/DESIGN.md">Design system</a></li></ul></div>
-      <div><h4>Legal</h4><ul>
-        <li><a href="/terms.html">Terms</a></li><li><a href="/privacy.html">Privacy</a></li>
-        <li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/LICENSE">Apache-2.0</a></li></ul></div>
-    </div>
-    <div class="base"><span>Apache-2.0 · a working name</span><span>Built on virtax, from boxd</span></div>
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div><div class="brand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></div><p>A spend cap and a statement for coding agents, built on virtax by boxd.</p></div>
+    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#wall">The wall</a></li><li><a href="#bill">The statement</a></li><li><a href="#proof">Proof</a></li></ul></div>
+    <div><h4>Resources</h4><ul><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/README.md">README</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li><li><a href="ds/">Design system</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/LICENSE">Apache-2.0</a></li></ul></div>
   </div>
-</footer>
+  <div class="base"><span>Apache-2.0 · a working name</span><span>Built on virtax, from boxd</span></div>
+</div></footer>
+
+<div class="micr"><div class="wrap">
+  <svg width="240" height="26" viewBox="0 0 240 26" aria-hidden="true">
+    <g fill="currentColor">
+      <rect x="0" y="4" width="3" height="18"/><rect x="7" y="4" width="3" height="18"/>
+      <rect x="14" y="4" width="14" height="3"/><rect x="14" y="19" width="14" height="3"/>
+      <rect x="14" y="4" width="3" height="18"/><rect x="25" y="4" width="3" height="18"/>
+      <rect x="36" y="4" width="3" height="18"/><rect x="43" y="4" width="3" height="18"/>
+      <rect x="50" y="4" width="18" height="3"/><rect x="50" y="11" width="18" height="3"/><rect x="50" y="19" width="18" height="3"/>
+      <rect x="74" y="4" width="3" height="18"/><rect x="81" y="4" width="3" height="18"/>
+      <rect x="88" y="4" width="3" height="18"/><rect x="95" y="4" width="12" height="3"/><rect x="95" y="11" width="12" height="3"/><rect x="95" y="19" width="12" height="3"/>
+      <rect x="113" y="4" width="3" height="18"/><rect x="120" y="4" width="3" height="18"/>
+      <rect x="127" y="4" width="16" height="3"/><rect x="127" y="19" width="16" height="3"/><rect x="127" y="4" width="3" height="18"/><rect x="140" y="4" width="3" height="18"/>
+      <rect x="149" y="4" width="3" height="18"/><rect x="156" y="4" width="3" height="18"/>
+      <rect x="163" y="4" width="14" height="18" opacity="0"/>
+      <rect x="163" y="4" width="3" height="18"/><rect x="170" y="4" width="3" height="18"/><rect x="177" y="4" width="3" height="18"/>
+      <rect x="184" y="4" width="12" height="3"/><rect x="184" y="11" width="12" height="3"/><rect x="184" y="19" width="12" height="3"/>
+      <rect x="202" y="4" width="3" height="18"/><rect x="209" y="4" width="3" height="18"/>
+      <rect x="216" y="4" width="16" height="3"/><rect x="216" y="19" width="16" height="3"/><rect x="216" y="4" width="3" height="18"/><rect x="229" y="4" width="3" height="18"/>
+    </g>
+  </svg>
+  <span>Viltrum · 0001 · 2026-12-26 · limit 20000 · authorised</span>
+</div></div>
+
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -318,7 +218,7 @@ tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);tex
     if (!st) return;
     spent.textContent = `${st.spent ?? 0} / ${st.cap ?? 0}`;
     calls.textContent = st.calls ?? 0;
-    if (st.cap && st.spent >= st.cap) { setWord("budget spent", "no"); ask.disabled = true; }
+    if (st.cap && st.spent >= st.cap) { setWord("limit reached", "no"); ask.disabled = true; }
     else if (st.reserved > 0) setWord("held", "mid");
   }
 
@@ -367,8 +267,8 @@ tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);tex
       const r = await fetch("/api/ask", { method: "POST", cache: "no-store" });
       if (r.status === 429) {
         const body = await r.json().catch(() => ({}));
-        setWord("denied", "no");
-        out.textContent = "429 " + (body.error || "refused") + ". The proxy refused before it forwarded, so this click cost nothing.";
+        setWord("declined", "no");
+        out.textContent = "429 " + (body.error || "declined") + ". The proxy refused before it forwarded, so this click cost nothing.";
       } else if (!r.ok) {
         const body = await r.json().catch(() => ({}));
         setWord("vendor busy", "mid");
@@ -396,7 +296,7 @@ tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);tex
             } catch (e) { /* a partial frame, the next read completes it */ }
           }
         }
-        setWord("allowed", "ok");
+        setWord("authorised", "ok");
         show(raw || "(the vendor returned no text)");
         if (usage) {
           const tin = usage.prompt_tokens ?? usage.input_tokens ?? "?";

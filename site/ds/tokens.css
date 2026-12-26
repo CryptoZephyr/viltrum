@@ -1,0 +1,111 @@
+/* Viltrum design tokens -------------------------------------------------------
+   STYLE: STATEMENT. Not "editorial", not "dark devtool". The reference is a
+   printed bank statement and the machine-readable line under a cheque.
+
+   What that buys, concretely:
+     · pre-printed field boxes: a small mono label above a ruled box, so every
+       value on the page sits in a field rather than floating on a background
+     · a double rule under any total, which is how a statement closes a column
+     · a folio strip, so the page announces itself the way a statement does
+     · card-network vocabulary for state: AUTHORISED / DECLINED / HELD / PARTIAL
+     · money columns right aligned in tabular figures, currency in its own cell
+
+   The 60/30/10 split is by area:
+     60%  statement paper   the ground and every field
+     30%  statement ink     type, rules, the closing slab
+     10%  bank ink blue     the accent: authorised, live, the one link that matters
+
+   Red and ochre are not accent. They are verdicts, and they never decorate.
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* 60 · ground ------------------------------------------------------------ */
+  --paper: #F3EFE4;          /* statement stock */
+  --panel: #FBF8F0;          /* a field, a table, a printed block */
+  --panel-2: #EDE7D7;        /* a filled field, the folio strip */
+
+  /* 30 · ink --------------------------------------------------------------- */
+  --ink: #16150F;            /* type, rules, the closing slab */
+  --ink-2: #38342A;          /* body copy */
+  --muted: #6E6555;          /* field labels, captions */
+  --rule: #C9C0AB;           /* hairline between rows */
+  --rule-soft: #DED6C3;      /* hairline inside a table */
+  --rule-strong: #16150F;    /* the rule above a total */
+  --on-ink: #F3EFE4;
+  --on-ink-dim: #BDB4A0;
+  --on-ink-faint: #8C8371;
+  --on-ink-link: #E8E2D2;
+
+  /* 10 · accent ------------------------------------------------------------ */
+  --accent: #1E3A5F;         /* bank ink blue */
+  --accent-soft: #C9D6E4;    /* tint of the accent, for a filled state */
+
+  /* verdicts, semantic only ------------------------------------------------ */
+  --ok: #1E3A5F;             /* AUTHORISED, in the accent: approval is the system's own colour */
+  --no: #9E2B25;             /* DECLINED, stamp red */
+  --mid: #7A5A10;            /* PARTIAL, HELD, in ochre */
+  --stamp: #9E2B25;
+
+  /* type ------------------------------------------------------------------- */
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "Fragment Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --size-h1: clamp(34px, 4vw, 52px);
+  --size-h2: clamp(24px, 2.8vw, 33px);
+  --size-h3: 19px;
+  --size-sub: 19px;
+  --size-lead: 17.5px;
+  --size-body: 17px;
+  --size-small: 15px;
+  --size-fine: 12.5px;
+  --size-label: 10.5px;      /* field labels */
+  --size-figure: clamp(26px, 3vw, 38px);
+  --size-mono: 13px;
+
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+  --weight-black: 700;
+
+  --track-tight: -0.018em;   /* serif needs less negative tracking than a grotesk */
+  --track-snug: -0.012em;
+  --track-label: 0.14em;
+  --track-folio: 0.22em;
+
+  --leading-tight: 1.06;
+  --leading-snug: 1.14;
+  --leading-body: 1.6;
+  --leading-loose: 1.7;
+
+  /* space: a 4px grid ------------------------------------------------------ */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 26px;
+  --s-7: 32px;
+  --s-8: 40px;
+  --s-9: 56px;
+  --s-10: 76px;
+  --s-11: 96px;
+
+  /* layout ----------------------------------------------------------------- */
+  --wrap: 1120px;
+  --gutter: 32px;
+  --header-h: 72px;
+  --measure: 62ch;
+  --measure-tight: 44ch;
+
+  /* edges ------------------------------------------------------------------ */
+  --border-hair: 1px solid var(--rule);
+  --border-hair-soft: 1px solid var(--rule-soft);
+  --border-ink: 1px solid var(--ink);
+  --border-field: 1px solid var(--ink);
+  --border-strong: 2px solid var(--ink);
+  --double: 3px double var(--ink);   /* the statement's closing rule */
+  --radius: 0;
+  --shadow: none;
+  --press: translateY(1px);
+  --dur: 0s;
+}

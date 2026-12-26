@@ -1,134 +1,146 @@
-# Viltrum design system
+# Viltrum design system · Statement
 
-Locked 26 December 2026. The site is a product website, not a document and not a
-dashboard: a visitor lands, reads one promise, can press one button that spends real
-tokens, and leaves knowing what the thing does.
+Version 2, 26 December 2026. Three artifacts, and the website imports two of them:
 
-Sources, all the owner's own: the Frontend Design System README (Swiss structure, mono
-metadata, one accent at 2 to 5 percent, numbers as anchors), the locked Elsewhere system
-(ruled not carded, status as a word, real material only, one stamp), Firebreak (the
-60/30/10 split and tabular slashed-zero figures), and the `zoom` skill's 34 tells, which
-the page is audited against before it ships.
+| File | What it is |
+| --- | --- |
+| `site/ds/tokens.css` | every value the interface can use, in one `:root` block |
+| `site/ds/components.css` | fourteen components, built only from those tokens |
+| `site/ds/index.html` | the living guide, rendering the tokens and every component |
 
-## What it is not
+`site/index.html` links both files and carries only page layout of its own, so the
+website and the guide cannot drift.
 
-The house rules ban these outright, and they are why two earlier passes were thrown away:
-no terminal aesthetic, no fake CLI windows, no code pane as the hero, no cards as the
-layout foundation, no pills or tinted badges for status, no gradients, no glass, no neon,
-no shadows on content, no dark devtool look, no icon circles, no placeholder telemetry,
-no defensive demo banners, no "AI-powered" wording.
+## The style, and why it is this one
 
-## Palette, 60 / 30 / 10
+**Statement.** The reference is a printed bank statement and the machine-readable line
+under a cheque. It is not a design trend and it is not a template: it is the document
+this product produces, which is a list of calls with counts, prices, verdicts and a
+total.
 
-| Share | Role | Value |
+Four vernaculars were read before choosing. The rejected three are recorded because a
+system is also a decision about what not to be:
+
+- **Manifest** (carbonless multi-part waybills, NCR 1953): dense code columns and copies
+  tinted canary, pink and blue. Distinctive, but the tints fight the verdict colours, and
+  a waybill reads colder than the product.
+- **Drafting sheet** (ISO 7200 title blocks): dimension lines, hatching, revision tables.
+  Right for the topology diagram, too severe for a consumer page.
+- **Transit numbering** (JR East station codes): excellent wayfinding, but it wants a map
+  and this product has none.
+- **Statement**, chosen: field boxes, a folio, a double closing rule, card-network
+  verdicts, a machine line at the foot.
+
+Sources read: MICR and the E-13B font (ANSI 1963, the 0.013 inch character grid),
+carbonless copy paper (NCR, 1953), ISO 7200 title blocks, JR East station numbering. The
+machine line at the foot of the site is a typographic reference to E-13B, not a claim to
+print it.
+
+## Colour, 60 / 30 / 10 by area
+
+| Share | Role | Value | Where |
+| --- | --- | --- | --- |
+| 60 | statement paper | `#F3EFE4` | page ground, fields, tables |
+| 30 | statement ink | `#16150F` | type, rules, the closing slab |
+| 10 | bank ink blue | `#1E3A5F` | authorised, the live badge, one link |
+
+Support: panel `#FBF8F0`, filled panel `#EDE7D7`, body `#38342A`, label `#6E6555`,
+hairline `#C9C0AB`, soft hairline `#DED6C3`.
+
+Verdicts sit outside the split, because a verdict is never decoration:
+
+| Word | Colour | Means |
 | --- | --- | --- |
-| 60 | page ground | `#F1EDE3` bone paper |
-| 30 | ink, footer slab, rules | `#17150F` |
-| 10 | accent | `#1F5C3D` deep ledger green |
+| `authorised` | `#1E3A5F` the accent | the call was allowed and paid for |
+| `partial` | `#7A5A10` | the reply was clamped to what was left |
+| `held` | `#7A5A10` | a reservation is held while the call runs |
+| `declined` | `#9E2B25` stamp red | refused before forwarding, nothing spent |
+| `limit reached` | `#9E2B25` | the budget is gone |
 
-Panel `#FBF8F1`, rule `#D6CEBB`, soft rule `#E4DECD`, muted `#6B6353`. Status colours:
-allowed `#1F5C3D`, refused `#A3221A`, clamped `#8A5A00`.
-
-The accent appears on a held number, the meter's live badge and the counted path in the
-diagram. It never decorates a link, a heading or a border. Status is a word with a 1px
-rule under it, never a pill.
+Approval takes the accent on purpose: it is the system's own colour doing its own job,
+not a second green invented for the occasion.
 
 ## Type
 
-Two families. **Archivo** for statements, headings and body, weights 400 to 800, tight
-tracking at size (-0.032em on the h1). **Fragment Mono** for figures, code, kickers and
-metadata, with `font-variant-numeric: tabular-nums` wherever numbers can be compared.
+Two families. **Source Serif 4** for statements, headings and body. **Fragment Mono** for
+figures, field labels, tables, code and kickers, always with `tabular-nums`.
 
-Scale: h1 `clamp(38px, 4.4vw, 58px)`, h2 `clamp(26px, 3vw, 36px)`, sub 19px, body 17px,
-kicker 11px mono at 0.18em, figures 22 to 38px mono. Hierarchy comes from the jump
-between 58 and 11, not from middle sizes.
+| Role | Size | Notes |
+| --- | --- | --- |
+| h1 | `clamp(34px, 4vw, 52px)` | weight 700, tracking -0.018em |
+| h2 | `clamp(24px, 2.8vw, 33px)` | weight 700, tracking -0.012em |
+| h3 | 19px | weight 700 |
+| sub | 19px | ink-2, max 44ch |
+| lead | 17.5px | ink-2, max 62ch |
+| body | 17px | ink-2 |
+| field label | 10.5px mono | 0.14em, uppercase, muted |
+| figure | `clamp(26px, 3vw, 38px)` mono | tabular |
+| table | 13px mono | tabular |
+| folio | 10.5px mono | 0.22em, uppercase |
+
+Hierarchy comes from the serif at 52px against a mono label at 10.5px. There are no
+middle sizes and no third family.
 
 ## Structure
 
-- 1140px wrap, 32px gutters, sections at 76px vertical rhythm, separated by a 1px ink rule.
-- Sticky header: mark and wordmark, five nav links, one solid primary button.
-- Hero: copy left, the live meter right. The meter is the product, so it is the hero
-  visual. No illustration, no screenshot, no fake dashboard.
-- How it works: three numbered steps, each with one real command. Not feature cards.
-- The wall: two paragraphs, then the topology diagram full width so its labels stay
-  readable at 12px.
-- The bill: a real ledger table with right-aligned tabular figures and two summary rows.
-- Proof: four figures and the sentence that explains the hard part.
-- Questions: five real answers in a native accordion.
-- Footer: ink slab, four columns, real links including Terms and Privacy.
-
-## The mark
-
-Two vertical bars with a solid block between them: the wall, and the one thing standing
-in the gap. Three rectangles in a 24 unit box, one ink colour, no curves. It sits 9px to
-the left of the wordmark in Archivo 800 at 18px, and it is the same language as the
-diagram, so it reads as a small drawing of the system rather than a logo on top of it.
-
-## The figure
-
-One diagram, drawn as a technical drawing rather than an illustration: agent machine, the
-wall as a 3px barrier with a single gap, the proxy standing in that gap, the vendor beyond
-it, and the ledger on a disk beside the proxy.
-
-- Ink lines only, 1.5px for structure, 3px for the wall, 2px for the proxy.
-- One accent stroke: the proxy to vendor path, because that is the path that gets counted.
-- The blocked path is dashed and ends in a drawn cross on the wall, never a coloured arrow.
-- Labels are mono at 10px inside a 900 unit viewBox, so it is only ever shown wide. In the
-  narrow column it was unreadable, which is why the section gives it the full width.
-
-## The live meter
-
-The only interactive object, and it is not a simulation. A click posts to `/api/ask`, the
-demo process forwards to the proxy on loopback, the proxy reserves, forwards to the
-vendor, streams the answer back and writes a ledger line.
-
-- Button: 2px ink, paper fill, 14px Archivo, inverts on hover, moves 1px on press.
-- While a call runs the verdict reads `held`, because the reservation is held for the whole
-  call. That is the product's hard part made visible, so it gets its own state.
-- A refusal reads `denied` in the refused red and says the click cost nothing.
-- A busy vendor reads `vendor busy`, and the demo retries once before saying so.
-- The reply streams, so text appears instead of a spinner. The reasoning trace is cut at
-  `</think>`; before that the block says how many characters have been paid for.
-- With no demo machine behind it the badge reads `asleep`, the button disables, and the copy
-  says so in plain words. It never shows invented numbers.
+- 1120px wrap, 32px gutters, sections at 76px, separated by a 1px ink rule.
+- A sticky header with the mark, five mono nav links and one solid button.
+- A folio strip under the header on every page: document, account, page number.
+- The hero puts copy left and the live meter right, because the meter is the product.
+- The wall section gives the topology diagram the full width: at 421px its 10px labels
+  were unreadable.
+- The statement table closes with a double rule under the totals.
+- A machine line at the very foot of the page closes the document.
 
 ## Components
 
-**Status word.** Uppercase mono, 11px, 0.14em, with a 1px rule under the word in the same
-colour. No pill, no tint, no icon. Used in the meter and in every table row.
+1. **field** — a mono label above a ruled box. The basic unit: every value on the site
+   sits in one.
+2. **folio** — the document strip: name, account, page.
+3. **table** — ruled rows, right-aligned tabular figures, currency named once in the head,
+   `tr.total` closing with `3px double`.
+4. **verdict word** — uppercase mono with a 1px rule under the word, in the verdict colour.
+5. **meter** — four fields, a full-width button, an output line, a foot note.
+6. **step** — a mono `Step 01` label, a serif title, a paragraph, one real command.
+7. **figure band** — four oversized mono figures with 10px captions.
+8. **panel** — 1px rule on stock, and `.panel.ink` at 2px for the meter shell.
+9. **button** — 2px ink, inverts on hover, 1px press, no shadow, no radius.
+10. **accordion** — native `details`, mono plus and minus markers.
+11. **stamp** — the one tilted object, 2px stamp red, used once where the story turns.
+12. **code** — mono block with a 2px ink left edge.
+13. **footer** — the only ink slab: four columns and a base row.
+14. **machine line** — the E-13B reference at the foot, with the document's numbers.
 
-**Step.** A mono numeral at 32px in muted, a bold title, a short paragraph, and one real
-command in a paper block with a 2px ink left edge.
+## Rules of the system
 
-**Figure.** An oversized Fragment Mono number with a 10px uppercase caption. Used in fours
-across a ruled band: 495/500, 600/200, 193/200, 0. The slash between a pair is muted so the
-number reads as one object.
-
-**Bill table.** Ruled rows, right-aligned tabular figures, status words in the verdict
-column, two summary rows closed with a 1px ink rule. On a phone the table scrolls inside
-its own block, never the page.
-
-**Questions.** Native `details`/`summary`, so it works with no script. The marker is a
-mono plus that becomes a minus.
-
-**Footer.** The only dark surface: four columns, the wordmark in paper, and a base row with
-the licence and the platform credit.
-
-## Honesty rules
-
-- Every number on the page comes from a recorded run, and the run logs are in the repo.
-- No claim without its figure: if a sentence has an adjective, it has a number beside it.
-- No em dashes, no "it's not X, it's Y" slogans, no defensive demo banners.
-- Status is never colour alone.
-- Light mode only, body 17px or more, every colour pair passes WCAG AA.
+- Hairlines and ink rules draw structure. Nothing on content casts a shadow.
+- No radius anywhere. No transition: hover is instant, and the only movement is a 1px
+  press.
+- Colour means a verdict, or it is the accent doing one of its three jobs.
+- Numbers are tabular and right aligned in every column that can be compared.
+- Copy is a claim plus its number. No adjective without a figure behind it.
+- No em dashes, no "it's not X, it's Y" slogans, no defensive demo banners, no placeholder
+  telemetry.
+- Light only, body 17px or more, every pair passes AA.
 - Mobile at 360px with zero horizontal scroll; the nav becomes one scrollable row.
-- Every outbound link is real. Terms and Privacy exist as pages, not `#`.
+- Every outbound link is real. Terms and Privacy exist as pages.
 
-## Files
+## What changed from v1, and why
 
-- `site/index.html` implements this system with no build step and no dependencies beyond
-  two Google fonts and one small script.
-- `site/terms.html` and `site/privacy.html` are real pages.
-- `demo.py` serves the three pages and forwards the meter to the proxy.
-- Tokens live in the `:root` block at the top of `site/index.html`, split 60/30/10 so a
-  later change does not drift.
+v1 was bone paper, Archivo, green, and a mono label on everything. That is a known
+editorial kit rather than a system for this product. Each change below has its reason,
+and the guide page carries the same list.
+
+1. **A named, sourced style.** Statement, with three rejected vernaculars recorded.
+2. **Serif for text, mono for figures.** Archivo read as a startup page.
+3. **Accent moved from green to bank ink blue.** Green was doing two jobs: decoration and
+   the authorised verdict.
+4. **Card-network verdicts.** `authorised`, `declined`, `held`, `partial`. "Clamped" was
+   jargon.
+5. **Every value sits in a field.** This is the change that makes the page read as a
+   document rather than a landing page.
+6. **Totals close with a double rule**, not a heavier single line.
+7. **A folio and a machine line**, so the page announces and closes itself.
+8. **Tokens and components split into two files** imported by both the site and the
+   guide. Before, the styles lived inside one HTML file and could not be reused.
+9. **The diagram keeps the full width**, because its labels were unreadable at 421px.

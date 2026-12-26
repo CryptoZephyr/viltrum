@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viltrum design system · Statement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* guide-only layout, from the same tokens */
+.spec { display: grid; grid-template-columns: 210px 1fr; gap: var(--s-5); align-items: baseline; padding: var(--s-4) 0; border-bottom: var(--border-hair-soft); }
+.spec > dt { font: var(--weight-body) 10.5px/1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.spec > dd { margin: 0; }
+.band { display: grid; grid-template-columns: 60fr 30fr 10fr; border: var(--border-strong); margin-bottom: var(--s-5); }
+.band > div { padding: var(--s-5) var(--s-4); min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
+.band b { font: var(--weight-bold) 30px/1 var(--font-serif); }
+.band span { font: var(--weight-body) 10px/1.5 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); border-top: var(--border-hair); border-left: var(--border-hair); }
+.swatches > div { border-right: var(--border-hair); border-bottom: var(--border-hair); padding: var(--s-3); }
+.chip { height: 52px; border: var(--border-hair); margin-bottom: var(--s-2); }
+.swatches code { font: var(--weight-body) 11px/1.4 var(--font-mono); display: block; }
+.swatches em { font-style: normal; font: var(--weight-body) 11px/1.4 var(--font-mono); color: var(--muted); display: block; }
+.demo { padding: var(--s-5) 0; border-bottom: var(--border-hair-soft); }
+.demo > .label { font: var(--weight-body) 10.5px/1 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-bottom: var(--s-4); }
+.row { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: center; }
+.spacing div { display: flex; align-items: center; gap: var(--s-4); padding: 2px 0; }
+.spacing i { display: block; height: 9px; background: var(--ink); }
+.spacing code { font: var(--weight-body) 11px/1 var(--font-mono); color: var(--muted); width: 120px; }
+.notes { list-style: none; padding: 0; margin: var(--s-4) 0 0; }
+.notes li { padding: var(--s-3) 0; border-bottom: var(--border-hair-soft); color: var(--ink-2); }
+.notes b { color: var(--ink); }
+.refs { font: var(--weight-body) 12px/1.6 var(--font-mono); color: var(--muted); }
+</style></head><body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></a>
+  <nav class="nav"><a href="../index.html">Website</a><a href="#style">Style</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#log">Changes</a></nav>
+  <a class="cta" href="../index.html">See it live</a>
+</div></header>
+
+<div class="folio"><div class="wrap">
+  <span>Viltrum design system</span><span>statement · v2</span><span>tokens.css + components.css</span>
+</div></div>
+
+<main>
+<section class="wrap section" id="style">
+  <p class="kicker">01 · The style</p>
+  <h1>Statement</h1>
+  <p class="sub">The reference is a printed bank statement and the machine-readable line under a cheque, not a design trend. It gives the product a vocabulary it already needed: a limit, a drawn balance, an authorised call, a declined one, and a closing rule under the total.</p>
+  <p class="lead">Four vernaculars were read before choosing. A bank statement won because the product's own artifact is one: a list of calls with counts, prices, verdicts and a total. The others are kept here as the rejected set.</p>
+  <ul class="notes">
+    <li><b>Statement · chosen.</b> Pre-printed field boxes, a folio strip on every page, a double rule under totals, card-network verdicts, and a machine line at the foot. Warm stock, serif text, mono figures.</li>
+    <li><b>Manifest · rejected.</b> Carbonless multi-part freight waybills: dense code columns and tinted copies in canary, pink and blue. Distinctive, but the tints fight the verdict colours and a waybill reads colder than the product.</li>
+    <li><b>Drafting sheet · rejected.</b> ISO 7200 title blocks, dimension lines, hatching, revision tables. Excellent for the diagram, too severe for a consumer page.</li>
+    <li><b>Transit numbering · rejected.</b> JR-style station codes and line colours. Great wayfinding, but it wants a map, and this product has no map.</li>
+  </ul>
+  <p class="refs" style="margin-top:var(--s-4)">Read: MICR and the E-13B font (ANSI adoption 1963, the 0.013 inch character grid), carbonless copy paper (NCR, 1953), ISO 7200 title blocks, JR East station numbering. The machine line at the foot of this page is a typographic reference to E-13B, not a claim to print it.</p>
+</section>
+
+<section class="wrap section" id="colour">
+  <p class="kicker">02 · Colour</p>
+  <h2>The 60/30/10 split, by area</h2>
+  <p class="lead">Sixty percent of a screen is statement stock, thirty is ink, ten is bank ink blue. Red and ochre sit outside the split because they are verdicts, and a verdict is never decoration.</p>
+  <div class="band">
+    <div style="background:var(--paper);color:var(--ink);border-right:var(--border-hair)"><b>60</b><span>statement paper · #F3EFE4<br>ground, fields, tables</span></div>
+    <div style="background:var(--ink);color:var(--paper);border-right:var(--border-hair)"><b>30</b><span>statement ink · #16150F<br>type, rules, the closing slab</span></div>
+    <div style="background:var(--accent);color:var(--paper)"><b>10</b><span>bank ink<br>#1E3A5F</span></div>
+  </div>
+  <div class="swatches">
+    <div><div class="chip" style="background:var(--paper)"></div><code>--paper</code><em>#F3EFE4 · stock</em></div>
+    <div><div class="chip" style="background:var(--panel)"></div><code>--panel</code><em>#FBF8F0 · field</em></div>
+    <div><div class="chip" style="background:var(--panel-2)"></div><code>--panel-2</code><em>#EDE7D7 · folio, filled</em></div>
+    <div><div class="chip" style="background:var(--ink)"></div><code>--ink</code><em>#16150F · text, rules</em></div>
+    <div><div class="chip" style="background:var(--ink-2)"></div><code>--ink-2</code><em>#38342A · body copy</em></div>
+    <div><div class="chip" style="background:var(--muted)"></div><code>--muted</code><em>#6E6555 · field labels</em></div>
+    <div><div class="chip" style="background:var(--rule)"></div><code>--rule</code><em>#C9C0AB · hairline</em></div>
+    <div><div class="chip" style="background:var(--accent)"></div><code>--accent</code><em>#1E3A5F · 10 percent</em></div>
+    <div><div class="chip" style="background:var(--ok)"></div><code>--ok</code><em>#1E3A5F · authorised</em></div>
+    <div><div class="chip" style="background:var(--mid)"></div><code>--mid</code><em>#7A5A10 · partial, held</em></div>
+    <div><div class="chip" style="background:var(--no)"></div><code>--no</code><em>#9E2B25 · declined</em></div>
+    <div><div class="chip" style="background:var(--on-ink)"></div><code>--on-ink</code><em>#F3EFE4 · text on ink</em></div>
+  </div>
+  <div class="demo" style="border-bottom:0">
+    <p class="label">verdict · a word with a rule, card-network vocabulary</p>
+    <div class="row">
+      <span class="word ok">authorised</span>
+      <span class="word mid">partial</span>
+      <span class="word mid">held</span>
+      <span class="word no">declined</span>
+      <span class="word no">limit reached</span>
+    </div>
+    <p class="fine" style="margin-top:var(--s-3);max-width:70ch">Authorised takes the accent, because approval is the system's own colour. Declined is stamp red. Partial and held are ochre. Nothing else on the page may use any of the three.</p>
+  </div>
+</section>
+
+<section class="wrap section" id="type">
+  <p class="kicker">03 · Type</p>
+  <h2>Source Serif 4 and Fragment Mono</h2>
+  <p class="lead">A statement is set in a reading serif; its figures are set in a machine face. Two families, and the mono never sets a sentence.</p>
+  <dl>
+    <div class="spec"><dt>h1 · 34 to 52</dt><dd style="font:700 var(--size-h1)/1.06 var(--font-serif);letter-spacing:-.018em">Put a hard cap on what your agent can spend.</dd></div>
+    <div class="spec"><dt>h2 · 24 to 33</dt><dd style="font:700 var(--size-h2)/1.14 var(--font-serif);letter-spacing:-.012em">No route out, so no clever workaround</dd></div>
+    <div class="spec"><dt>h3 · 19</dt><dd style="font:700 var(--size-h3)/1.3 var(--font-serif)">Point the agent at the proxy</dd></div>
+    <div class="spec"><dt>sub · 19</dt><dd class="sub" style="margin:0">One proxy is its only way out, and it stops at the line.</dd></div>
+    <div class="spec"><dt>body · 17</dt><dd style="color:var(--ink-2)">Counts come from the vendor's own usage block, so the statement and the invoice agree.</dd></div>
+    <div class="spec"><dt>lead · 17.5</dt><dd class="lead" style="margin:0">Sixty percent of a screen is statement stock.</dd></div>
+    <div class="spec"><dt>field label · 10.5 mono</dt><dd><span class="kicker" style="margin:0">drawn of limit</span></dd></div>
+    <div class="spec"><dt>figure · 26 to 38 mono</dt><dd style="font:400 var(--size-figure)/1 var(--font-mono);font-variant-numeric:tabular-nums">495 / 500</dd></div>
+    <div class="spec"><dt>table · 13 mono</dt><dd style="font:400 13px/1.5 var(--font-mono);font-variant-numeric:tabular-nums">0.0000612</dd></div>
+    <div class="spec"><dt>fine · 12.5 mono</dt><dd class="fine">Apache-2.0 · runs on virtax · 23 checks</dd></div>
+  </dl>
+</section>
+
+<section class="wrap section" id="components">
+  <p class="kicker">04 · Components</p>
+  <h2>Fourteen parts, all from the tokens</h2>
+  <p class="lead">Every block below is the markup the website uses, rendered by the same two files.</p>
+
+  <div class="demo"><p class="label">field · .field / .field.filled</p>
+    <div class="row" style="align-items:stretch">
+      <div class="field" style="flex:1;min-width:180px"><span>drawn of limit</span><b>344 / 20000</b></div>
+      <div class="field filled" style="flex:1;min-width:180px"><span>calls</span><b>1</b></div>
+      <div class="field" style="flex:1;min-width:180px"><span>verdict</span><b><span class="word ok">authorised</span></b></div>
+    </div>
+  </div>
+
+  <div class="demo"><p class="label">folio · .folio</p>
+    <div class="folio" style="border:var(--border-hair)"><div class="wrap" style="max-width:none;padding-inline:var(--s-3)"><span>Viltrum · spend statement</span><span>account 0001 · agent</span><span>page 1 of 1</span></div></div>
+  </div>
+
+  <div class="demo"><p class="label">table · .table with .num and tr.total</p>
+    <table class="table">
+      <thead><tr><th>ref</th><th>verdict</th><th class="num">in</th><th class="num">out</th><th class="num">cost $</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><span class="word ok">authorised</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td></tr>
+        <tr><td>02</td><td><span class="word mid">partial</span></td><td class="num">44</td><td class="num">291</td><td class="num">0.0003624</td></tr>
+        <tr><td>03</td><td><span class="word no">declined</span></td><td class="num">44</td><td class="num">0</td><td class="num">nothing</td></tr>
+        <tr class="total"><td>proxy one</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0001770</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="demo"><p class="label">meter · .meter (static here, live on the site)</p>
+    <div class="meter" style="max-width:430px">
+      <div class="meter-head"><span>the meter</span><b>live</b></div>
+      <div class="meter-body">
+        <div class="meter-figs">
+          <div class="field"><span>drawn of limit</span><b>344 / 20000</b></div>
+          <div class="field"><span>calls</span><b>1</b></div>
+          <div class="field"><span>verdict</span><b><span class="word ok">authorised</span></b></div>
+          <div class="field"><span>last reply</span><b>60 in, 284 out</b></div>
+        </div>
+        <button class="cta block">ask the proxy</button>
+        <p class="meter-out answer">An unlimited budget gives the agent the ability to allocate resources without constraint.</p>
+      </div>
+      <div class="meter-foot">a real proxy, a real vendor, 20000 tokens</div>
+    </div>
+  </div>
+
+  <div class="demo"><p class="label">step · .steps</p>
+    <div class="steps">
+      <div><b>Step 01</b><h3>Point the agent at the proxy</h3><p>Any client that speaks the OpenAI or the Anthropic shape works.</p><code class="code">ANTHROPIC_BASE_URL=http://10.64.0.2:8080</code></div>
+      <div><b>Step 02</b><h3>Set the limit</h3><p>The proxy reserves before it allows.</p><code class="code">python3 proxy.py --cap 500</code></div>
+      <div><b>Step 03</b><h3>Read the statement</h3><p>One line per call, on a disk of its own.</p><code class="code">make bill LEDGER=/mnt/ledger.jsonl</code></div>
+    </div>
+  </div>
+
+  <div class="demo"><p class="label">figure band · .facts</p>
+    <div class="facts">
+      <div><b>495<span style="color:var(--muted)">/</span>500</b><span>tokens held</span></div>
+      <div><b>193<span style="color:var(--muted)">/</span>200</b><span>ten parallel calls</span></div>
+      <div><b>291</b><span>clamped from 1000</span></div>
+      <div><b>0</b><span>keys in the agent</span></div>
+    </div>
+  </div>
+
+  <div class="demo"><p class="label">panel · .panel / .panel.ink</p>
+    <div class="row" style="align-items:stretch">
+      <div class="panel" style="flex:1;min-width:220px"><p class="kicker" style="margin-bottom:var(--s-2)">panel</p><p class="fine">1px rule, stock fill</p></div>
+      <div class="panel ink" style="flex:1;min-width:220px"><p class="kicker" style="margin-bottom:var(--s-2)">panel ink</p><p class="fine">2px rule, the meter's shell</p></div>
+    </div>
+  </div>
+
+  <div class="demo"><p class="label">verdict word · .word.ok / .mid / .no</p>
+    <div class="row"><span class="word ok">authorised</span><span class="word mid">partial</span><span class="word no">declined</span></div>
+  </div>
+
+  <div class="demo"><p class="label">accordion · .accordion</p>
+    <div class="accordion">
+      <details open><summary>Which agents work?</summary><p>Any client that speaks the OpenAI chat shape or the Anthropic messages shape, including Claude Code and the Anthropic SDKs.</p></details>
+      <details><summary>Do you store prompts?</summary><p>No. A line holds the call number, verdict, counts, cost, model and running total.</p></details>
+    </div>
+  </div>
+
+  <div class="demo"><p class="label">button · .cta / .ghost / .block / disabled</p>
+    <div class="row"><a class="cta" href="#">Primary action</a><a class="cta ghost" href="#">Secondary</a><button class="cta" disabled>Disabled</button></div>
+  </div>
+
+  <div class="demo" style="border-bottom:0"><p class="label">machine line · .micr</p>
+    <div class="micr" style="border-top:0;padding-bottom:0"><div class="wrap" style="max-width:none;padding-inline:0">
+      <svg width="240" height="26" viewBox="0 0 240 26" aria-hidden="true"><g fill="currentColor">
+        <rect x="0" y="4" width="3" height="18"/><rect x="7" y="4" width="3" height="18"/><rect x="14" y="4" width="14" height="3"/><rect x="14" y="19" width="14" height="3"/><rect x="14" y="4" width="3" height="18"/><rect x="25" y="4" width="3" height="18"/>
+        <rect x="36" y="4" width="3" height="18"/><rect x="43" y="4" width="3" height="18"/><rect x="50" y="4" width="18" height="3"/><rect x="50" y="11" width="18" height="3"/><rect x="50" y="19" width="18" height="3"/>
+        <rect x="74" y="4" width="3" height="18"/><rect x="81" y="4" width="3" height="18"/><rect x="88" y="4" width="3" height="18"/><rect x="95" y="4" width="12" height="3"/><rect x="95" y="11" width="12" height="3"/><rect x="95" y="19" width="12" height="3"/>
+        <rect x="113" y="4" width="3" height="18"/><rect x="120" y="4" width="3" height="18"/><rect x="127" y="4" width="16" height="3"/><rect x="127" y="19" width="16" height="3"/><rect x="127" y="4" width="3" height="18"/><rect x="140" y="4" width="3" height="18"/>
+        <rect x="149" y="4" width="3" height="18"/><rect x="156" y="4" width="3" height="18"/><rect x="163" y="4" width="3" height="18"/><rect x="170" y="4" width="3" height="18"/><rect x="177" y="4" width="3" height="18"/>
+        <rect x="184" y="4" width="12" height="3"/><rect x="184" y="11" width="12" height="3"/><rect x="184" y="19" width="12" height="3"/>
+        <rect x="202" y="4" width="3" height="18"/><rect x="209" y="4" width="3" height="18"/><rect x="216" y="4" width="16" height="3"/><rect x="216" y="19" width="16" height="3"/><rect x="216" y="4" width="3" height="18"/><rect x="229" y="4" width="3" height="18"/>
+      </g></svg>
+      <span>Viltrum · 0001 · 2026-12-26 · limit 20000 · authorised</span>
+    </div></div>
+  </div>
+</section>
+
+<section class="wrap section" id="log">
+  <p class="kicker">05 · What changed, and why</p>
+  <h2>v1 to v2</h2>
+  <p class="lead">The first pass was bone paper, a grotesk, green, and a monospaced label on everything. That is a known editorial kit, not a system for this product. These are the changes, each with the reason.</p>
+  <ul class="notes">
+    <li><b>Style named and sourced.</b> Statement, from printed bank statements and the MICR line under a cheque. Three other vernaculars were read and rejected, and are listed at the top of this page.</li>
+    <li><b>Serif for text, mono for figures.</b> Archivo read as a startup page. Source Serif 4 reads as a document that was printed and sent to you.</li>
+    <li><b>Accent moved from green to bank ink blue.</b> Green as the accent and green as the authorised verdict were one colour doing two jobs. Approval now takes the accent, and the accent has one job.</li>
+    <li><b>Verdicts use card-network words.</b> authorised, declined, held, partial. "Clamped" was jargon; partial is what a statement would print.</li>
+    <li><b>Every value sits in a field.</b> The meter is four pre-printed boxes with labels above them, not floating figures. That single change is what makes the page read as a document.</li>
+    <li><b>Totals close with a double rule,</b> the way a statement closes a column, instead of a heavier single line.</li>
+    <li><b>A folio strip on every page,</b> naming the document, the account and the page, and a machine line at the foot as the closing device.</li>
+    <li><b>Tokens and components split into two files,</b> imported by the website and by this page. Before, the styles lived inside one HTML file, so nothing could be reused and nothing could drift visibly.</li>
+    <li><b>The diagram keeps the full width,</b> because at 421px its 10px labels were unreadable. It is a technical drawing and it needs the room.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div><div class="brand"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></div>
+      <p>Statement, v2. Two files, one source of truth.</p></div>
+    <div><h4>System</h4><ul><li><a href="tokens.css">tokens.css</a></li><li><a href="components.css">components.css</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="../index.html">Website</a></li><li><a href="../index.html#bill">The statement</a></li><li><a href="../index.html#proof">Proof</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="../terms.html">Terms</a></li><li><a href="../privacy.html">Privacy</a></li></ul></div>
+  </div>
+  <div class="base"><span>Apache-2.0 · a working name</span><span>Built on virtax, from boxd</span></div>
+</div></footer>
+
+</body></html>

@@ -13,9 +13,28 @@ every token, and stops at the budget you set. Every call lands as one line on a
 ledger kept on a disk that outlives the machine, so the bill survives whatever
 happened to the agent.
 
-It is built on [virtax](https://github.com/boxd-sh/virtax) for the machines,
+It is built on [virtax](https://github.com/boxd-sh/virtax) by boxd for the machines,
 networks, egress rules, disks, hibernation and rewind points. The supervisor
 itself is two Python files.
+
+## Built on virtax
+
+The wall, the bill and the sleep are not features of this project. They are
+features of the platform, and the design leans on them so hard that swapping the
+platform out would break the promise rather than change a vendor.
+
+| What Viltrum needs | What virtax provides |
+| --- | --- |
+| a machine with no route to the internet | `egress none`, a platform rule, not a firewall this project maintains |
+| a bill that outlives the machine | a data disk, mounted by the proxy, surviving every machine that writes to it |
+| an idle agent that stops costing a worker | hibernate and wake, with the process intact |
+| a run that resumes rather than restarts | points, carrying memory, disks and the log |
+
+Three defects found in virtax while building this are filed upstream with
+reproductions: [2189](https://github.com/boxd-sh/virtax/issues/2189) points and
+logs, [2200](https://github.com/boxd-sh/virtax/issues/2200) the single node
+install, [2369](https://github.com/boxd-sh/virtax/issues/2369) egress dropped
+under a DROP forward policy. `deploy.md` carries the workaround for each.
 
 Working name: Viltrum. It is a codename taken from a comic; nothing is published
 under it as a package or a domain. Apache-2.0.
@@ -91,6 +110,27 @@ single-node virtax cluster (Ubuntu 24.04, kernel 6.18, 16 vCPU):
 | A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 |
 | The bill survives the proxy | first proxy 0.000177 USD, second proxy 0.0002088 USD on the same disk |
 | Parallel calls cannot overrun the cap | 10 calls at once against 200 tokens: 193 spent, 4 allowed, 6 refused |
+
+## Check the promise yourself, in four seconds
+
+No cluster, no KVM, no key, no network:
+
+```console
+$ make check
+```
+
+Seven tests on the part that holds the budget: the cap, the clamp, ten parallel
+calls against one budget, the ledger shape, no prompt text stored, and a second
+proxy continuing the bill. CI runs the same command on every push. The platform
+claims above need a cluster; `deploy.md` gets you one, and `make test` runs them.
+
+## Documentation
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the parts, the request path, the trust boundary, and every decision with its reason.
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): who could break the promise, what stops them, what is left over, and the cheats closed so far.
+- [`docs/LEDGER.md`](docs/LEDGER.md): the line format, the two counters, and how to reconcile against an invoice.
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md): what to do when something is wrong.
+- [`DESIGN.md`](DESIGN.md): the visual system behind the page.
 
 ## Run it
 

@@ -53,7 +53,8 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 
 /* entries: the notebook margin -------------------------------------------- */
 .entry{display:grid;grid-template-columns:var(--margin-col) 1fr;gap:0;
-       border-bottom:1px solid var(--rule);padding:0}
+       border-bottom:1px solid var(--rule);padding:0;
+       max-width:1180px;margin:0 auto;padding-inline:var(--gutter)}
 .margin{padding:40px 22px 40px 0;border-right:1px solid var(--ink);text-align:right}
 .margin .n{font:400 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
 .margin .d{font:400 11px/1.5 var(--mono);color:var(--muted);margin-top:8px;letter-spacing:.04em}
@@ -110,7 +111,14 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
 .bill td:first-child{color:var(--muted);width:46px}
 .bill .num,.bill th.num{text-align:right;padding-right:0}
 .bill tr.sum td{border-bottom:1px solid var(--ink);border-top:1px solid var(--ink);font-weight:400}
-.bill tr.sum td:first-child{color:var(--ink);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.bill tr.sum td:first-child{color:var(--ink);letter-spacing:.14em;text-transform:uppercase;font-size:11px;white-space:nowrap;width:auto}
+
+/* the platform rows ------------------------------------------------------- */
+.plat div{display:grid;grid-template-columns:132px 190px 1fr;gap:0 22px;align-items:baseline;
+          padding:16px 0;border-bottom:1px solid var(--rule-soft)}
+.plat span{font:400 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.plat b{font:400 14px/1.2 var(--mono)}
+.plat em{font-style:normal;color:var(--muted);font-size:15px;line-height:1.5}
 
 /* the proof list ---------------------------------------------------------- */
 .proof{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:0}
@@ -147,6 +155,8 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
   .fig{border-bottom:1px solid var(--rule);padding:18px 18px 18px 0}
   .fig:nth-child(2n){border-right:0}
   .proof{grid-template-columns:1fr}
+  .plat div{grid-template-columns:1fr;gap:6px;padding:14px 0}
+  .plat em{font-size:14px}
   .steps .exp,.steps .obs{display:none}
   /* on a phone the bill keeps verdict, cost and spend; in and out are in the row above */
   .bill th:nth-child(3),.bill td:nth-child(3),
@@ -159,8 +169,8 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
 
 <header class="mast sheet">
   <div class="wordmark">Viltrum</div>
-  <nav><a href="#wall">the wall</a><a href="#cap">the cap</a><a href="#bill">the bill</a><a href="#proof">the proof</a></nav>
-  <div class="rev">Apache-2.0 &nbsp;·&nbsp; working name</div>
+  <nav><a href="#wall">the wall</a><a href="#cap">the cap</a><a href="#bill">the bill</a><a href="#platform">virtax</a><a href="#proof">the proof</a></nav>
+  <div class="rev">Apache-2.0 &nbsp;·&nbsp; on virtax</div>
 </header>
 
 <section class="hero sheet">
@@ -169,7 +179,7 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
   </h1>
   <aside class="spec">
     <p class="kicker">run 26 dec</p>
-    <div class="row"><span>cluster</span><b>virtax 0.1.21</b></div>
+    <div class="row"><span>platform</span><b>virtax 0.1.21</b></div>
     <div class="row"><span>host</span><b>16 vCPU / 31 GiB</b></div>
     <div class="row"><span>budget</span><b>500 tokens</b></div>
     <div class="row"><span>checks</span><b>22 passing</b></div>
@@ -203,16 +213,16 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
   <div class="margin">
     <div class="n">Entry 02</div>
     <div class="d">26 dec<br>200 tokens</div>
-    <div class="note">Ten calls at once, all asking for 50. Four got in.</div>
+    <div class="note">Ten calls at once, all asking for 50. This is the part that took the work.</div>
   </div>
   <div class="body">
-    <h2>The cap</h2>
-    <p class="lede">Before a call is allowed the proxy reserves the reply it asks for, clamped to what is left, and holds that reservation until the call finishes. Parallel calls cannot spend the same budget twice.</p>
+    <h2>The cap holds when the agent fires ten calls at once</h2>
+    <p class="lede">Every gateway keeps a running total and checks it before a call. Ten calls that arrive together all read the same total, all pass, and the budget is spent ten times over. We measured exactly that: 600 tokens spent against a cap of 200, with nothing refused. The fix is to reserve before allowing, and to hold that reservation until the call finishes, so the second call sees a budget the first one already claimed.</p>
     <div class="figures">
-      <div class="fig"><b>495<span style="color:var(--muted)">/</span>500</b><div class="cap">held, serial run</div></div>
-      <div class="fig"><b>193<span style="color:var(--muted)">/</span>200</b><div class="cap">held, ten parallel</div></div>
-      <div class="fig"><b>291</b><div class="cap">spent of a 1000 ask</div></div>
-      <div class="fig"><b>4</b><div class="cap">refused at the line</div></div>
+      <div class="fig"><b>600<span style="color:var(--muted)">/</span>200</b><div class="cap">before the fix</div></div>
+      <div class="fig"><b>193<span style="color:var(--muted)">/</span>200</b><div class="cap">after the fix</div></div>
+      <div class="fig"><b>291</b><div class="cap">clamped, 1000 asked</div></div>
+      <div class="fig"><b>495<span style="color:var(--muted)">/</span>500</b><div class="cap">serial run</div></div>
     </div>
     <div class="gauge">
       <div class="track"><i></i></div>
@@ -242,6 +252,25 @@ h2{font:700 clamp(24px,2.6vw,32px)/1.14 var(--display);letter-spacing:-.02em;mar
       </tbody>
     </table></div>
     <p class="lede" style="margin:22px 0 0">The second proxy started on fourteen lines and carried the same bill forward. The machine that wrote the first line was already gone.</p>
+  </div>
+</section>
+
+<section class="entry" id="platform">
+  <div class="margin">
+    <div class="n">Platform</div>
+    <div class="d">virtax<br>by boxd</div>
+    <div class="note">None of the four is reimplemented here.</div>
+  </div>
+  <div class="body">
+    <h2>Built on virtax</h2>
+    <p class="lede">The wall, the bill and the sleep are not features of this project. They are features of virtax, and the whole design leans on them, which is why swapping the platform out would break the promise rather than change a vendor.</p>
+    <div class="plat">
+      <div><span>the wall</span><b>egress none</b><em>a machine's route to the internet is a platform rule, not a firewall we maintain</em></div>
+      <div><span>the bill</span><b>a data disk</b><em>the ledger is mounted by the proxy and outlives every machine that writes to it</em></div>
+      <div><span>the sleep</span><b>hibernate and wake</b><em>an idle agent keeps its process and stops costing a worker</em></div>
+      <div><span>the rewind</span><b>points</b><em>a machine resumed from a point carries its memory, its disks and its log</em></div>
+    </div>
+    <p class="lede" style="margin:26px 0 0">Three defects found in virtax while building this are filed upstream with reproductions: <span style="color:var(--ink)">2189</span> points and logs, <span style="color:var(--ink)">2200</span> the single node install, <span style="color:var(--ink)">2369</span> egress dropped under a DROP forward policy.</p>
   </div>
 </section>
 

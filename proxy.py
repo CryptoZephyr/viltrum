@@ -20,6 +20,7 @@ OpenAI's shape, so the meter, the cap and the ledger can be tested for nothing.
 import json
 import os
 import threading
+import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -28,6 +29,7 @@ UPSTREAM = os.environ.get("UPSTREAM", "").rstrip("/")
 API_KEY = os.environ.get("API_KEY", "")
 RESERVE = int(os.environ.get("RESERVE", "64"))
 STUB_DELAY = float(os.environ.get("STUB_DELAY", "0"))
+PORT = int(os.environ.get("PORT", "8080"))
 # The ledger lives on a disk that outlives this machine when one is attached.
 LEDGER = os.environ.get("LEDGER_PATH", "/tmp/ledger")
 # Model prices, in dollars per million tokens, as {"model": [in, out]}.
@@ -283,11 +285,19 @@ def seed_from_ledger() -> None:
     print(f"seeded from the ledger: {STATE['spent_usd']} usd before this run", flush=True)
 
 
+class Server(ThreadingHTTPServer):
+    # An agent retries in bursts, and the default backlog of 5 drops connections
+    # that are perfectly valid. A proxy that resets a call it never read is a
+    # proxy whose budget can be bypassed by a client that retries on reset.
+    daemon_threads = True
+    request_queue_size = 128
+
+
 if __name__ == "__main__":
     # A ledger on a disk outlives the run; only a fresh one is emptied.
     if os.environ.get("LEDGER_FRESH") == "1":
         open(LEDGER, "w").close()
     seed_from_ledger()
     where = UPSTREAM or "the local stub"
-    print(f"proxy on 8080, cap {CAP} tokens, upstream {where}", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+    print(f"proxy on {PORT}, cap {CAP} tokens, upstream {where}", flush=True)
+    Server(("0.0.0.0", PORT), Handler).serve_forever()

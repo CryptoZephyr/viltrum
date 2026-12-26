@@ -14,12 +14,19 @@ and this process talks to 127.0.0.1:8080.
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PAGE = os.path.join(HERE, "site", "index.html")
+SITE = os.path.join(HERE, "site")
+PAGES = {
+    "/": os.path.join(SITE, "index.html"),
+    "/index.html": os.path.join(SITE, "index.html"),
+    "/terms.html": os.path.join(SITE, "terms.html"),
+    "/privacy.html": os.path.join(SITE, "privacy.html"),
+}
 PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
 PORT = int(os.environ.get("DEMO_PORT", "8000"))
@@ -55,9 +62,13 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
-            with open(PAGE, "rb") as f:
-                self._send(200, f.read().decode(), "text/html; charset=utf-8")
+        page = PAGES.get(self.path.split("?")[0])
+        if page:
+            try:
+                with open(page, "rb") as f:
+                    self._send(200, f.read().decode(), "text/html; charset=utf-8")
+            except OSError:
+                self._send(404, '{"error":"not found"}')
             return
         if self.path == "/api/state":
             try:
@@ -90,8 +101,20 @@ class Handler(BaseHTTPRequestHandler):
         try:
             upstream = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
         except urllib.error.HTTPError as e:
-            self._send(e.code, e.read().decode() or "{}")
-            return
+            body = e.read().decode() or "{}"
+            if e.code in (429, 502, 503):
+                time.sleep(2.0)
+                try:
+                    upstream = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
+                except urllib.error.HTTPError as again:
+                    self._send(again.code, again.read().decode() or "{}")
+                    return
+                except Exception as again:
+                    self._send(502, json.dumps({"error": str(again)}))
+                    return
+            else:
+                self._send(e.code, body)
+                return
         except Exception as e:
             self._send(502, json.dumps({"error": str(e)}))
             return

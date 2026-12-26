@@ -113,14 +113,15 @@ single-node virtax cluster (Ubuntu 24.04, kernel 6.18, 16 vCPU):
 
 ## Try it live
 
-The page at the demo machine has a live element in the hero. A click posts to the
+**[viltrum.fast-wave.boxd.sh](https://viltrum.fast-wave.boxd.sh)** has a live meter in the hero. A click posts to the
 proxy on that machine, which reserves, forwards to the vendor, counts what came
 back and writes a ledger line. While the call runs the verdict reads `held`,
 because the reservation is held for the whole call. Keep clicking until the budget
 is gone and you get the same `429` the agent gets, at no cost.
 
-`demo.py` is the whole demo: it serves `site/index.html` and forwards `/api/ask`
-to the proxy on `127.0.0.1:8080`, so the vendor key never reaches the browser.
+`demo.py` is the whole demo: it serves `site/index.html`, `site/terms.html` and
+`site/privacy.html`, and forwards `/api/ask` to the proxy on `127.0.0.1:8080`, so the
+vendor key never reaches the browser.
 
 ```bash
 python3 proxy.py &        # the meter, with UPSTREAM, API_KEY and CAP_TOKENS set

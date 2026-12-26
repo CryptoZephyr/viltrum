@@ -24,6 +24,8 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import anthropic_adapter as adapter
+
 CAP = int(os.environ.get("CAP_TOKENS", "500"))
 UPSTREAM = os.environ.get("UPSTREAM", "").rstrip("/")
 API_KEY = os.environ.get("API_KEY", "")
@@ -40,6 +42,15 @@ try:
     PRICES = json.loads(os.environ.get("PRICES_JSON", "{}"))
 except Exception:
     PRICES = {}
+
+# A client that speaks /v1/messages asks for a Claude model. The vendor behind
+# this proxy may not serve one, so a map names what to ask for instead.
+try:
+    MODEL_MAP = json.loads(os.environ.get("MODEL_MAP", "{}"))
+except Exception:
+    MODEL_MAP = {}
+DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL", "")
+
 
 LOCK = threading.Lock()
 STATE = {"calls": 0, "allowed": 0, "refused": 0, "tokens_in": 0, "tokens_out": 0,
@@ -100,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.reply(404, b'{"error":"not found"}')
 
-    def relay(self, req, n, est_in, wanted, reserve, clamped, hold=0):
+    def relay(self, req, n, est_in, wanted, reserve, clamped, hold=0, translator=None):
         """Pass a stream through as it arrives, counting from its usage events.
 
         A client that goes away mid-stream must not lose its reservation or its
@@ -127,6 +138,9 @@ class Handler(BaseHTTPRequestHandler):
         real_in = est_in
         cut = False
         gone = False
+        if translator:
+            self.wfile.write("".join(translator.start()).encode())
+            self.wfile.flush()
         try:
             for raw in resp:
                 line = raw.decode("utf-8", "ignore")
@@ -147,16 +161,40 @@ class Handler(BaseHTTPRequestHandler):
                         if obj.get("type") == "message_delta":
                             uu = obj.get("usage") or {}
                             out_tokens = int(uu.get("output_tokens") or out_tokens)
-                try:
-                    self.wfile.write(raw)
-                    self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    gone = True
-                    break
+                if translator:
+                    if line.startswith("data:") and data and data != "[DONE]":
+                        try:
+                            frames = translator.feed(json.loads(data))
+                        except Exception:
+                            frames = []
+                        if frames:
+                            try:
+                                self.wfile.write("".join(frames).encode())
+                                self.wfile.flush()
+                            except (BrokenPipeError, ConnectionResetError):
+                                gone = True
+                                break
+                    out_tokens = translator.output_tokens or out_tokens
+                    real_in = translator.input_tokens or real_in
+                else:
+                    try:
+                        self.wfile.write(raw)
+                        self.wfile.flush()
+                    except (BrokenPipeError, ConnectionResetError):
+                        gone = True
+                        break
                 if out_tokens > reserve:
                     cut = True
                     break
         finally:
+            if translator:
+                try:
+                    self.wfile.write("".join(translator.finish()).encode())
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    gone = True
+                out_tokens = translator.output_tokens or out_tokens
+                real_in = translator.input_tokens or real_in
             try:
                 resp.close()
             except Exception:
@@ -189,6 +227,10 @@ class Handler(BaseHTTPRequestHandler):
             parsed = {}
         est_in = rough_tokens(json.dumps(parsed))
         wanted = asked_for(parsed)
+        # Claude Code and the Anthropic SDKs post here. The vendor behind this
+        # proxy speaks the chat shape, so the request is translated on the way
+        # out and the reply on the way back. The meter counts the same call.
+        is_messages = self.path.split("?")[0].rstrip("/").endswith("/v1/messages")
 
         with LOCK:
             STATE["calls"] += 1
@@ -224,18 +266,27 @@ class Handler(BaseHTTPRequestHandler):
             forward = json.dumps(parsed).encode()
 
         streaming = bool(parsed.get("stream"))
-        if streaming and "stream_options" not in parsed:
-            # Ask an OpenAI-shaped upstream to report its usage in the stream.
-            parsed["stream_options"] = {"include_usage": True}
+        asked_model = parsed.get("model", "")
+        billed_model = asked_model
+        if is_messages:
+            billed_model = MODEL_MAP.get(asked_model) or DEFAULT_MODEL or asked_model
+            forward = json.dumps(adapter.to_openai(parsed, MODEL_MAP, DEFAULT_MODEL)).encode()
+            forward_path = "/v1/chat/completions"
+        else:
+            if streaming and "stream_options" not in parsed:
+                # Ask an OpenAI-shaped upstream to report its usage in the stream.
+                parsed["stream_options"] = {"include_usage": True}
             forward = json.dumps(parsed).encode()
+            forward_path = self.path
 
         if UPSTREAM:
             headers = {"Content-Type": "application/json"}
             if API_KEY:
                 headers["Authorization"] = "Bearer " + API_KEY
-            req = urllib.request.Request(UPSTREAM + self.path, data=forward, headers=headers)
+            req = urllib.request.Request(UPSTREAM + forward_path, data=forward, headers=headers)
             if streaming:
-                self.relay(req, n, est_in, wanted, reserve, clamped, hold)
+                translator = adapter.Stream(None, billed_model, est_in) if is_messages else None
+                self.relay(req, n, est_in, wanted, reserve, clamped, hold, translator=translator)
                 return
             try:
                 with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT) as r:
@@ -253,6 +304,15 @@ class Handler(BaseHTTPRequestHandler):
                 pass
             out_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
             real_in = int(usage.get("input_tokens") or usage.get("prompt_tokens") or est_in)
+            if is_messages:
+                try:
+                    payload = json.dumps(adapter.to_anthropic(json.loads(payload), billed_model)).encode()
+                except Exception as e:
+                    with LOCK:
+                        STATE["reserved"] -= hold
+                    note({"call": n, "verdict": "upstream_error", "error": "bad reply: " + str(e)[:80]})
+                    self.reply(502, b'{"error":"upstream replied in a shape this proxy could not read"}')
+                    return
         else:
             # A real upstream takes time; the stub can pretend to, so the
             # parallel-calls test has something to race against.
@@ -266,8 +326,8 @@ class Handler(BaseHTTPRequestHandler):
                 "usage": {"input_tokens": real_in, "output_tokens": out_tokens},
             }).encode()
 
-        model = parsed.get("model", "")
-        cost = cost_of(model, real_in, out_tokens)
+        model = asked_model
+        cost = cost_of(billed_model, real_in, out_tokens)
         with LOCK:
             # The input count is the upstream's, not the estimate: add both.
             STATE["reserved"] -= hold
@@ -276,9 +336,12 @@ class Handler(BaseHTTPRequestHandler):
             STATE["tokens_out"] += out_tokens
             if cost:
                 STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
-        note({"call": n, "verdict": "allowed", "tokens_in": real_in, "tokens_out": out_tokens,
-              "asked": wanted, "clamped": clamped, "model": model, "cost_usd": cost,
-              "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
+        line = {"call": n, "verdict": "allowed", "tokens_in": real_in, "tokens_out": out_tokens,
+                "asked": wanted, "clamped": clamped, "model": model, "cost_usd": cost,
+                "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP}
+        if billed_model and billed_model != model:
+            line["upstream_model"] = billed_model
+        note(line)
         self.reply(200, payload)
 
 

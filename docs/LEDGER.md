@@ -42,7 +42,7 @@ If you want the money for a single run, take the difference between the first an
 
 `cost_usd` comes from a table of `model -> [dollars per million in, dollars per million
 out]`, passed to the proxy as `PRICES_JSON` or `--prices`. A model that is not in the table
-is left unpriced: the line has no `cost_usd`, and the run's dollars do not move. That is
+is left unpriced: `cost_usd` is `null`, and the run's dollars do not move. That is
 deliberate, because a made-up rate is worse than a missing one.
 
 Ship the vendor's published rate for the model you actually use.

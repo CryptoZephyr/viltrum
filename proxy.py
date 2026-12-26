@@ -101,7 +101,12 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404, b'{"error":"not found"}')
 
     def relay(self, req, n, est_in, wanted, reserve, clamped, hold=0):
-        """Pass a stream through as it arrives, counting from its usage events."""
+        """Pass a stream through as it arrives, counting from its usage events.
+
+        A client that goes away mid-stream must not lose its reservation or its
+        ledger line: the vendor was called and will bill for it, so the line is
+        written and the hold is released on every exit.
+        """
         try:
             resp = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
         except Exception as e:
@@ -110,6 +115,7 @@ class Handler(BaseHTTPRequestHandler):
             note({"call": n, "verdict": "upstream_error", "stream": True, "error": str(e)[:120]})
             self.reply(502, b'{"error":"upstream"}')
             return
+
         self.send_response(200)
         self.send_header("Content-Type", resp.headers.get("Content-Type", "text/event-stream"))
         self.send_header("Cache-Control", "no-cache")
@@ -120,48 +126,59 @@ class Handler(BaseHTTPRequestHandler):
         out_tokens = 0
         real_in = est_in
         cut = False
-        for raw in resp:
-            line = raw.decode("utf-8", "ignore")
-            if line.startswith("data:"):
-                data = line[5:].strip()
-                if data and data != "[DONE]":
-                    try:
-                        obj = json.loads(data)
-                    except Exception:
-                        obj = {}
-                    u = obj.get("usage") or {}
-                    if u:
-                        out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
-                        real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
-                    if obj.get("type") == "message_start":
-                        uu = (obj.get("message") or {}).get("usage") or {}
-                        real_in = int(uu.get("input_tokens") or real_in)
-                    if obj.get("type") == "message_delta":
-                        uu = obj.get("usage") or {}
-                        out_tokens = int(uu.get("output_tokens") or out_tokens)
-            self.wfile.write(raw)
-            self.wfile.flush()
-            if out_tokens > reserve:
-                cut = True
-                break
-
-        model = ""
+        gone = False
         try:
-            model = json.loads(req.data or b"{}").get("model", "")
-        except Exception:
-            pass
-        cost = cost_of(model, real_in, out_tokens)
-        with LOCK:
-            STATE["reserved"] -= hold
-            STATE["tokens_in"] += real_in
-            STATE["tokens_out"] += out_tokens
-            STATE["spent"] += real_in + out_tokens
-            if cost:
-                STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
-        note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
-              "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
-              "clamped": clamped, "model": model, "cost_usd": cost,
-              "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
+            for raw in resp:
+                line = raw.decode("utf-8", "ignore")
+                if line.startswith("data:"):
+                    data = line[5:].strip()
+                    if data and data != "[DONE]":
+                        try:
+                            obj = json.loads(data)
+                        except Exception:
+                            obj = {}
+                        u = obj.get("usage") or {}
+                        if u:
+                            out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
+                            real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
+                        if obj.get("type") == "message_start":
+                            uu = (obj.get("message") or {}).get("usage") or {}
+                            real_in = int(uu.get("input_tokens") or real_in)
+                        if obj.get("type") == "message_delta":
+                            uu = obj.get("usage") or {}
+                            out_tokens = int(uu.get("output_tokens") or out_tokens)
+                try:
+                    self.wfile.write(raw)
+                    self.wfile.flush()
+                except (BrokenPipeError, ConnectionResetError):
+                    gone = True
+                    break
+                if out_tokens > reserve:
+                    cut = True
+                    break
+        finally:
+            try:
+                resp.close()
+            except Exception:
+                pass
+            model = ""
+            try:
+                model = json.loads(req.data or b"{}").get("model", "")
+            except Exception:
+                pass
+            cost = cost_of(model, real_in, out_tokens)
+            with LOCK:
+                STATE["reserved"] -= hold
+                STATE["tokens_in"] += real_in
+                STATE["tokens_out"] += out_tokens
+                STATE["spent"] += real_in + out_tokens
+                if cost:
+                    STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
+            note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
+                  "client_gone": gone,
+                  "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+                  "clamped": clamped, "model": model, "cost_usd": cost,
+                  "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)

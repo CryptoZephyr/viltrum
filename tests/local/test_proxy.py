@@ -32,7 +32,7 @@ def free_port() -> int:
 class Proxy:
     """A proxy process with its own port and ledger."""
 
-    def __init__(self, cap=500, ledger=None, delay=0.0, fresh=True):
+    def __init__(self, cap=500, ledger=None, delay=0.0, fresh=True, upstream=None):
         self.port = free_port()
         self.ledger = ledger or os.path.join(
             os.environ.get("TMPDIR", "/tmp"), "viltrum-ledger-%d" % self.port)
@@ -40,7 +40,10 @@ class Proxy:
                    LEDGER_PATH=self.ledger, STUB_DELAY=str(delay))
         if fresh:
             env["LEDGER_FRESH"] = "1"
-        env.pop("UPSTREAM", None)
+        if upstream:
+            env["UPSTREAM"] = upstream
+        else:
+            env.pop("UPSTREAM", None)
         self.proc = subprocess.Popen([sys.executable, "-u", PROXY], env=env,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.wait_up()

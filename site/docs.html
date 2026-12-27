@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Viltrum · docs</title>
-<meta name="description" content="What Viltrum is, how the cap is enforced, what the ledger holds, and how to run it. Five documents in reading order.">
+<meta name="description" content="Run a spend cap for a coding agent: quickstart, configuration, how the cap holds under load, the ledger format, and how to read the bill.">
 <link rel="icon" href="viltrum-32.png" sizes="32x32">
 <link rel="icon" href="viltrum.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,96 +10,274 @@
 <link rel="stylesheet" href="ds/tokens.css">
 <link rel="stylesheet" href="ds/components.css">
 <style>
-.docs { max-width: 760px; }
-.doc-list { border-top: 2px solid var(--ink); margin-top: var(--s-7); }
-.doc-list a { display: grid; grid-template-columns: 56px 1fr 20px; gap: var(--s-4); align-items: start;
-  padding: var(--s-5) 0; border-bottom: var(--border-hair); }
-.doc-list a:hover { text-decoration: none; background: var(--panel); }
-.doc-list b { font: var(--weight-bold) 19px/1.3 var(--font-serif); display: block; margin-bottom: 4px; }
-.doc-list span { font-size: 15px; color: var(--ink-2); line-height: 1.5; }
-.doc-list em { font: var(--weight-body) 10.5px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 5px; }
-.doc-list i { font: var(--weight-body) 16px/1 var(--font-mono); color: var(--muted); text-align: right; padding-top: 4px; }
-.doc-list a:hover i { color: var(--ink); }
-.run { border: var(--border-strong); margin-top: var(--s-7); }
-.run-head { padding: var(--s-3) var(--s-4); border-bottom: var(--border-hair); font: var(--weight-body) 10.5px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
-.run-body { padding: var(--s-4); }
-.run-body .code { margin-bottom: var(--s-2); font-size: 11.5px; }
+.docs-layout { display: grid; grid-template-columns: 216px minmax(0, 740px); gap: var(--s-8); align-items: start; margin-top: var(--s-7); }
+.docs-nav { position: sticky; top: calc(var(--header-h) + var(--s-6)); }
+.docs-nav .kicker { margin-bottom: var(--s-3); }
+.docs-nav ol { list-style: none; margin: 0; padding: 0; border-left: var(--border-hair); }
+.docs-nav a { display: block; padding: 7px 0 7px var(--s-3); font: var(--weight-body) 13px/1.4 var(--font-mono); color: var(--ink-2); border-left: 2px solid transparent; margin-left: -1px; }
+.docs-nav a:hover { color: var(--ink); border-left-color: var(--ink); text-decoration: none; }
+.sec { padding-bottom: var(--s-8); margin-bottom: var(--s-8); border-bottom: var(--border-hair); }
+.sec:last-of-type { border-bottom: 0; }
+.sec h2 { font: var(--weight-bold) 26px/1.2 var(--font-serif); letter-spacing: -0.015em; margin-bottom: var(--s-3); max-width: none; }
+.sec > p { color: var(--ink-2); margin-bottom: var(--s-4); max-width: 66ch; }
+.sec h3 { font: var(--weight-bold) 17px/1.3 var(--font-serif); margin: var(--s-6) 0 var(--s-2); }
+.step { display: grid; grid-template-columns: 30px 1fr; gap: var(--s-3); margin-bottom: var(--s-5); }
+.step > b { font: var(--weight-body) 11px/1.9 var(--font-mono); letter-spacing: .1em; color: var(--muted); }
+.step h3 { margin: 0 0 var(--s-2); }
+.codewrap { position: relative; margin-bottom: var(--s-3); }
+.codewrap .code { margin: 0; padding-right: 74px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+.copy { position: absolute; top: 6px; right: 6px; font: var(--weight-body) 10px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+  padding: 6px 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--muted); cursor: pointer; }
+.copy:hover { border-color: var(--ink); color: var(--ink); }
+.copy.done { border-color: var(--ink); color: var(--ink); background: var(--panel-2); }
+.spec-table { width: 100%; border-collapse: collapse; font: var(--weight-body) 12.5px/1.5 var(--font-mono); margin-bottom: var(--s-4); }
+.spec-table th { text-align: left; font: var(--weight-body) 10px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: var(--border-ink); }
+.spec-table td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: var(--border-hair-soft); vertical-align: top; }
+.spec-table td:first-child { white-space: nowrap; color: var(--ink); }
+.spec-table td:nth-child(2) { color: var(--ink-2); }
+.note { border-left: 2px solid var(--ink); padding: var(--s-2) 0 var(--s-2) var(--s-3); color: var(--ink-2); font-size: 15px; margin: var(--s-4) 0; }
+.note b { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; display: block; margin-bottom: 4px; color: var(--muted); }
+.deeplinks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin-top: var(--s-4); }
+.deeplinks a { border: var(--border-hair); background: var(--panel); padding: var(--s-3); }
+.deeplinks a:hover { text-decoration: none; border-color: var(--ink); }
+.deeplinks b { display: block; font: var(--weight-bold) 15px/1.3 var(--font-serif); margin-bottom: 3px; }
+.deeplinks span { font-size: 13px; color: var(--ink-2); }
+@media (max-width: 900px) {
+  .docs-layout { grid-template-columns: 1fr; gap: var(--s-6); }
+  .docs-nav { position: static; }
+  .docs-nav ol { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); border-left: 0; }
+  .docs-nav a { border-left: 0; padding-left: 0; }
+  .deeplinks { grid-template-columns: 1fr; }
+}
 </style></head><body>
 
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></a>
   <nav class="nav"><a href="index.html#what">What it is</a><a href="index.html#how">How it works</a><a href="index.html#proof">Proof</a><a href="docs.html">Docs</a><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></nav>
-  <a class="cta" href="index.html#try">Spend a call</a>
+  <a class="cta" href="index.html#try">Spend one call</a>
 </div></header>
 
 <div class="folio"><div class="wrap">
-  <span>Viltrum · documentation</span><span>five documents · one appendix</span><span>page 1 of 1</span>
+  <span>Viltrum · documentation</span><span>python 3 · no dependencies</span><span>page 1 of 1</span>
 </div></div>
 
-<main class="wrap section docs">
+<main class="wrap section">
   <p class="kicker">Docs</p>
-  <h1 style="font:700 clamp(30px,3.6vw,44px)/1.08 var(--font-serif);letter-spacing:-.02em">Read these in order</h1>
-  <p class="sub">Viltrum is a spend cap and a statement for coding agents. The cap is enforced by a proxy on the only network route out of the agent's machine, and every call it lets through is written to a ledger on a disk that outlives the machine.</p>
-  <p class="lead">Five documents: the argument, three pieces of engineering, and how to keep it alive. Then the deploy guide.</p>
+  <h1 style="font:700 clamp(30px,3.6vw,44px)/1.08 var(--font-serif);letter-spacing:-.02em;max-width:24ch">Run a spend cap on a coding agent</h1>
+  <p class="lead" style="margin-bottom:0">Everything on this page runs against the code in the repository. The proxy speaks the OpenAI chat shape and the Anthropic messages shape, holds the vendor key, and writes one line per call.</p>
 
-  <div class="doc-list">
-    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/README.md">
-      <em>01</em>
-      <span><b>What it is and how to run it</b><span>README. The claim, the measured numbers, three commands to a running cap, and the list of what it does not do yet.</span></span>
-      <i>&#8599;</i>
-    </a>
-    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/ARCHITECTURE.md">
-      <em>02</em>
-      <span><b>Architecture</b><span>One network, two machines, one gap. Where the key lives, what the proxy holds in memory, and why the ledger is on its own disk.</span></span>
-      <i>&#8599;</i>
-    </a>
-    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/THREAT_MODEL.md">
-      <em>03</em>
-      <span><b>Threat model</b><span>What the agent can and cannot do, the parallel-call race that was found and fixed, and the attacks this design does not stop.</span></span>
-      <i>&#8599;</i>
-    </a>
-    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md">
-      <em>04</em>
-      <span><b>The ledger</b><span>The line format, field by field, and how a bill is reconstructed from it with <code>bill.py</code>.</span></span>
-      <i>&#8599;</i>
-    </a>
-    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/RUNBOOK.md">
-      <em>05</em>
-      <span><b>Runbook</b><span>Start, stop, rewind, and what to do when the proxy dies mid-run or the vendor returns 429.</span></span>
-      <i>&#8599;</i>
-    </a>
-  </div>
+  <div class="docs-layout">
+    <aside class="docs-nav" aria-label="Contents">
+      <p class="kicker">Contents</p>
+      <ol>
+        <li><a href="#quickstart">01 Quickstart</a></li>
+        <li><a href="#configure">02 Configure</a></li>
+        <li><a href="#cap">03 How the cap holds</a></li>
+        <li><a href="#ledger">04 The ledger</a></li>
+        <li><a href="#bill">05 Read the bill</a></li>
+        <li><a href="#agents">06 Point an agent at it</a></li>
+        <li><a href="#failures">07 Failures</a></li>
+        <li><a href="#security">08 Security</a></li>
+        <li><a href="#deep">09 Deep docs</a></li>
+      </ol>
+    </aside>
 
-  <p class="kicker" style="margin-top:var(--s-7)">Appendix</p>
-  <div class="doc-list" style="border-top-width:1px">
-    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">
-      <em>A1</em>
-      <span><b>Deploy guide</b><span>Bare server to a running supervisor, with the commands in order and the failures to expect on the way.</span></span>
-      <i>&#8599;</i>
-    </a>
-  </div>
+    <div>
+      <section class="sec" id="quickstart">
+        <h2>Quickstart</h2>
+        <p>Four steps from nothing to a capped agent. The proxy is a single file with no dependencies beyond the Python standard library.</p>
 
-  <div class="run">
-    <div class="run-head"><span>run it</span><span>python 3, no dependencies</span></div>
-    <div class="run-body">
-      <code class="code">git clone https://github.com/CryptoZephyr/viltrum &amp;&amp; cd viltrum</code>
-      <code class="code">UPSTREAM=https://your-vendor/v1 API_KEY=... CAP_TOKENS=500 python3 proxy.py</code>
-      <code class="code">make bill LEDGER=./runs/ledger.jsonl</code>
-      <p class="fine" style="margin-top:var(--s-3)">The proxy speaks the OpenAI chat shape and the Anthropic messages shape, so Claude Code only needs its base URL pointed at it.</p>
+        <div class="step"><b>01</b><div>
+          <h3>Get the code</h3>
+          <div class="codewrap"><code class="code">git clone https://github.com/CryptoZephyr/viltrum
+cd viltrum</code><button class="copy" data-copy="git clone https://github.com/CryptoZephyr/viltrum&#10;cd viltrum">copy</button></div>
+        </div></div>
+
+        <div class="step"><b>02</b><div>
+          <h3>Start the proxy with a budget</h3>
+          <div class="codewrap"><code class="code">UPSTREAM=https://your-vendor/v1 \
+API_KEY=sk-your-vendor-key \
+CAP_TOKENS=500 \
+LEDGER_PATH=./runs/ledger.jsonl \
+python3 proxy.py</code><button class="copy" data-copy="UPSTREAM=https://your-vendor/v1 API_KEY=sk-... CAP_TOKENS=500 LEDGER_PATH=./runs/ledger.jsonl python3 proxy.py">copy</button></div>
+          <p class="fine">It listens on <code>:8080</code>. <code>CAP_TOKENS</code> is the budget for this process, not for the whole bill.</p>
+        </div></div>
+
+        <div class="step"><b>03</b><div>
+          <h3>Point the agent at it</h3>
+          <div class="codewrap"><code class="code">export ANTHROPIC_BASE_URL=http://127.0.0.1:8080
+export ANTHROPIC_AUTH_TOKEN=not-a-real-key</code><button class="copy" data-copy="export ANTHROPIC_BASE_URL=http://127.0.0.1:8080&#10;export ANTHROPIC_AUTH_TOKEN=not-a-real-key">copy</button></div>
+          <p class="fine">The agent never holds the vendor key. Any value works here, because the proxy supplies the real one upstream.</p>
+        </div></div>
+
+        <div class="step"><b>04</b><div>
+          <h3>Read the bill</h3>
+          <div class="codewrap"><code class="code">make bill LEDGER=./runs/ledger.jsonl</code><button class="copy" data-copy="make bill LEDGER=./runs/ledger.jsonl">copy</button></div>
+          <p class="fine">No cluster, no key, no network. It prints the lines, the totals and whether the bill reconciles.</p>
+        </div></div>
+      </section>
+
+      <section class="sec" id="configure">
+        <h2>Configure</h2>
+        <p>Every setting is an environment variable, so nothing needs a config file.</p>
+        <table class="spec-table">
+          <thead><tr><th>variable</th><th>default</th><th>what it does</th></tr></thead>
+          <tbody>
+            <tr><td>CAP_TOKENS</td><td>500</td><td>Token budget for this proxy process. A new process starts a new budget.</td></tr>
+            <tr><td>UPSTREAM</td><td>none</td><td>Base URL of the vendor, without a trailing slash. Required.</td></tr>
+            <tr><td>API_KEY</td><td>none</td><td>The vendor key. Lives only here.</td></tr>
+            <tr><td>LEDGER_PATH</td><td>/tmp/ledger</td><td>Where the ledger file is appended. Put it on a disk that outlives the machine.</td></tr>
+            <tr><td>PRICES_JSON</td><td>{}</td><td>Model to [dollars per million in, dollars per million out]. Unpriced models leave cost null.</td></tr>
+            <tr><td>MODEL_MAP</td><td>{}</td><td>Maps a requested model name to the vendor's model, so a client can ask for one thing and get another.</td></tr>
+            <tr><td>RESERVE</td><td>64</td><td>Tokens held for overhead before a call is allowed.</td></tr>
+            <tr><td>UPSTREAM_TIMEOUT</td><td>180</td><td>Seconds before an upstream call is abandoned. The reservation is released either way.</td></tr>
+            <tr><td>PORT</td><td>8080</td><td>Listen port.</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><b>prices</b>A model with no rate is left unpriced on purpose. A made-up rate is worse than a missing one, and the bill says <code>null</code> rather than guessing.</div>
+      </section>
+
+      <section class="sec" id="cap">
+        <h2>How the cap holds</h2>
+        <p>Three things happen in order on every call, and the order is the whole design.</p>
+        <table class="spec-table">
+          <thead><tr><th>step</th><th>what happens</th></tr></thead>
+          <tbody>
+            <tr><td>reserve</td><td>The proxy holds the reply size the request declares, clamped to what is left of the budget, plus an input estimate. The reservation is held for the whole call, not just computed before it.</td></tr>
+            <tr><td>clamp</td><td>A request that asks for more than remains is rewritten to ask for what remains. The ledger records <code>asked</code> and <code>clamped: true</code>.</td></tr>
+            <tr><td>decline</td><td>A request that cannot be served inside the budget is refused before it is forwarded, and costs nothing. The client gets a 429 with the remaining budget in the body.</td></tr>
+          </tbody>
+        </table>
+        <p>The reservation is the part most gateways get wrong. A gateway that checks a running total before each call lets ten simultaneous calls read the same total and spend the budget ten times over. Viltrum holds the reservation under a lock, so the ten calls see a falling balance.</p>
+        <table class="spec-table">
+          <thead><tr><th>measured</th><th>result</th></tr></thead>
+          <tbody>
+            <tr><td>serial run, cap 500</td><td>495 held, 8 allowed, 4 declined</td></tr>
+            <tr><td>one ask of 1000 against 300 spent</td><td>291 spent, clamped to what was left</td></tr>
+            <tr><td>ten parallel calls, cap 200, before the fix</td><td>600 spent, 0 declined</td></tr>
+            <tr><td>ten parallel calls, cap 200, after the fix</td><td>193 spent, 4 allowed, 6 declined</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="ledger">
+        <h2>The ledger</h2>
+        <p>One JSON object per line, appended, never rewritten. It is the bill, and it is the only record the proxy keeps: no prompt and no completion is stored.</p>
+        <div class="codewrap"><code class="code">{"call": 1, "verdict": "allowed", "tokens_in": 44, "tokens_out": 40, "asked": 64,
+ "clamped": false, "model": "MiniMaxAI/MiniMax-M2.7", "cost_usd": 0.0000612,
+ "spent": 84, "spent_usd": 0.0000612, "cap": 400}</code><button class="copy" data-copy='{"call": 1, "verdict": "allowed", "tokens_in": 44, "tokens_out": 40, "asked": 64, "clamped": false, "model": "MiniMaxAI/MiniMax-M2.7", "cost_usd": 0.0000612, "spent": 84, "spent_usd": 0.0000612, "cap": 400}'>copy</button></div>
+        <table class="spec-table">
+          <thead><tr><th>field</th><th>meaning</th></tr></thead>
+          <tbody>
+            <tr><td>verdict</td><td><code>allowed</code>, <code>refused</code> or <code>upstream_error</code>.</td></tr>
+            <tr><td>tokens_in / tokens_out</td><td>From the vendor's own usage block, both directions. An estimate on a refusal, zero when nothing was spent.</td></tr>
+            <tr><td>asked / clamped</td><td>The reply size the request declared, and whether it was cut to what was left.</td></tr>
+            <tr><td>cost_usd</td><td>This call's cost at the configured rate. Absent when the model has no price.</td></tr>
+            <tr><td>spent</td><td>Tokens in this run. A new proxy starts at zero, because a budget is granted per run.</td></tr>
+            <tr><td>spent_usd</td><td>Dollars on the whole ledger. Seeded from the lines it inherits, so the money accumulates across machines.</td></tr>
+            <tr><td>cap</td><td>This run's token budget.</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><b>two counters</b>The cap is per run and the bill is per ledger. A second proxy on the same disk keeps the dollars and gets a fresh token budget.</div>
+      </section>
+
+      <section class="sec" id="bill">
+        <h2>Read the bill</h2>
+        <p><code>bill.py</code> reads a ledger and prints what it adds up to. This is the output of the example ledger shipped in the repository, unedited.</p>
+        <div class="codewrap"><code class="code">$ python3 bill.py docs/runs/ledger-example.jsonl --cap 200
+ledger  docs/runs/ledger-example.jsonl
+lines   8  allowed 3  refused 5  upstream_error 0
+
+model                            calls      in     out      cost usd
+--------------------------------------------------------------------
+MiniMaxAI/MiniMax-M2.7               3      51     131     0.0001725
+--------------------------------------------------------------------
+total                                3      51     131     0.0001725
+
+cap     182 of 200  held
+clamped 1 call(s) were cut to what was left
+bill    consistent  (sum of calls 0.0001725, last line 0.0001725)</code><button class="copy" data-copy="python3 bill.py docs/runs/ledger-example.jsonl --cap 200">copy</button></div>
+        <p>The last line is the one that matters. If the sum of the calls and the last <code>spent_usd</code> disagree, the bill is not consistent and the tool says so instead of printing a total.</p>
+      </section>
+
+      <section class="sec" id="agents">
+        <h2>Point an agent at it</h2>
+        <p>Any client that speaks one of the two shapes works. Claude Code and the Anthropic SDKs post to <code>/v1/messages</code>; the proxy translates the request and the reply, including tool calls and streams.</p>
+        <h3>Claude Code</h3>
+        <div class="codewrap"><code class="code">ANTHROPIC_BASE_URL=http://127.0.0.1:8080 \
+ANTHROPIC_AUTH_TOKEN=not-a-real-key \
+claude</code><button class="copy" data-copy="ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=not-a-real-key claude">copy</button></div>
+        <h3>OpenAI-shaped clients</h3>
+        <div class="codewrap"><code class="code">OPENAI_BASE_URL=http://127.0.0.1:8080/v1 \
+OPENAI_API_KEY=not-a-real-key \
+python3 your_client.py</code><button class="copy" data-copy="OPENAI_BASE_URL=http://127.0.0.1:8080/v1 OPENAI_API_KEY=not-a-real-key python3 your_client.py">copy</button></div>
+        <div class="note"><b>the wall</b>In a virtax deployment the agent runs in a machine with <code>egress none</code>, so the proxy is not just the metered route, it is the only route. An agent that ignores its instructions still has nowhere else to go.</div>
+      </section>
+
+      <section class="sec" id="failures">
+        <h2>Failures</h2>
+        <table class="spec-table">
+          <thead><tr><th>what you see</th><th>what it means</th></tr></thead>
+          <tbody>
+            <tr><td>429 with a body</td><td>The call would cross the cap. The body carries what is left. Nothing was spent.</td></tr>
+            <tr><td>429 from upstream</td><td>The vendor is at capacity. It is a ledger line with nothing spent, never a phantom charge. Retry.</td></tr>
+            <tr><td>cost null</td><td>That model has no rate in <code>PRICES_JSON</code>. The token counts are still correct.</td></tr>
+            <tr><td>proxy dies mid-run</td><td>The ledger does not. The next proxy seeds its dollar total from the lines on the disk and carries on with a fresh token budget.</td></tr>
+            <tr><td>clamped: true</td><td>The reply was cut to what remained. The client got less than it asked for, and the bill says so.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="security">
+        <h2>Security</h2>
+        <p>Three properties, each enforced somewhere the agent cannot reach.</p>
+        <table class="spec-table">
+          <thead><tr><th>property</th><th>how</th></tr></thead>
+          <tbody>
+            <tr><td>the agent holds no key</td><td>The vendor key is in the proxy's environment. The agent's machine has no key variable and no file with one; the client's token is a placeholder the proxy replaces upstream.</td></tr>
+            <tr><td>the meter is not readable</td><td><code>/state</code> answers on loopback only, so the agent cannot read its own remaining budget and cannot plan around it.</td></tr>
+            <tr><td>there is no other route</td><td>The machine is started with <code>egress none</code>. The wall is the platform's rule, not the agent's goodwill, and it holds for code the agent writes itself.</td></tr>
+          </tbody>
+        </table>
+        <p class="fine">What this does not stop: an agent that finds a bug in the proxy itself, and an operator who hands the same vendor key to something else. Both are in the threat model, written down rather than glossed.</p>
+      </section>
+
+      <section class="sec" id="deep">
+        <h2>Deep docs</h2>
+        <p>This page is the working guide. These four go further, and they are the ones a reviewer should read.</p>
+        <div class="deeplinks">
+          <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/ARCHITECTURE.md"><b>Architecture</b><span>One network, two machines, one gap. Where the key lives and why the ledger has its own disk.</span></a>
+          <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/THREAT_MODEL.md"><b>Threat model</b><span>What the agent can and cannot do, the race that was found and fixed, and what this does not stop.</span></a>
+          <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md"><b>The ledger</b><span>The line format field by field, and how to reconcile against a vendor invoice.</span></a>
+          <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/RUNBOOK.md"><b>Runbook</b><span>Start, stop, rewind, and what to do when the proxy dies or the vendor rate-limits.</span></a>
+        </div>
+        <p class="fine" style="margin-top:var(--s-5)">Apache-2.0. The deploy guide that takes a bare server to a running supervisor is <a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">deploy.md</a>.</p>
+      </section>
     </div>
   </div>
-
-  <p class="fine" style="margin-top:var(--s-6)">Apache-2.0. Everything in the repository was written inside the hackathon window. The full set also exists as a Notion hub with one page per document, for reading without a clone.</p>
 </main>
 
 <footer class="foot"><div class="wrap">
   <div class="cols">
     <div><div class="brand"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></div><p>A spend cap and a statement for coding agents, built on virtax by boxd.</p></div>
     <div><h4>Product</h4><ul><li><a href="index.html#what">What it is</a></li><li><a href="index.html#how">How it works</a></li><li><a href="index.html#proof">Proof</a></li></ul></div>
-    <div><h4>Docs</h4><ul><li><a href="docs.html">Reading order</a></li><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li></ul></div>
+    <div><h4>Docs</h4><ul><li><a href="docs.html#quickstart">Quickstart</a></li><li><a href="docs.html#configure">Configure</a></li><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/LICENSE">Apache-2.0</a></li></ul></div>
   </div>
   <div class="base"><span>Apache-2.0 · a working name</span><span>Built on virtax, from boxd</span></div>
 </div></footer>
 
+<script>
+  for (const b of document.querySelectorAll(".copy")) {
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy.replace(/&#10;/g, "\n"));
+        const was = b.textContent;
+        b.textContent = "copied";
+        b.classList.add("done");
+        setTimeout(() => { b.textContent = was; b.classList.remove("done"); }, 1600);
+      } catch (e) { b.textContent = "select it"; }
+    });
+  }
+</script>
 </body></html>

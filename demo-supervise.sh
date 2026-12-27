@@ -1,5 +1,6 @@
 #!/bin/sh
-# The demo proxy. It restarts on the hour so the token budget refills, and it
+# The demo proxy. A small budget on purpose, so a visitor can reach the line in a
+# few clicks. It restarts on the hour so the budget refills, and it
 # restarts within a second if the process dies, so a judge never meets a dead port.
 set -a
 . /home/boxd/upstream.env
@@ -7,7 +8,7 @@ set +a
 cd /home/boxd/vil || exit 1
 
 while true; do
-  CAP_TOKENS=20000 \
+  CAP_TOKENS=5000 \
   LEDGER_PATH=/home/boxd/demo-ledger.jsonl \
   PORT=8080 \
   UPSTREAM="$DAHL_BASE" \

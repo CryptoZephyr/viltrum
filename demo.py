@@ -40,13 +40,13 @@ CSS_PATHS = {"/ds/tokens.css", "/ds/components.css"}
 RATE = {"_all": []}
 RATE_LOCK = threading.Lock()
 RATE_WINDOW = 600
-RATE_PER_VISITOR = 5
+RATE_PER_VISITOR = 12
 RATE_PER_HOUR = 240
 PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
 PORT = int(os.environ.get("DEMO_PORT", "8000"))
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
-ASK_TOKENS = int(os.environ.get("ASK_TOKENS", "40"))
+ASK_TOKENS = int(os.environ.get("ASK_TOKENS", "1200"))
 MODEL = os.environ.get("MODEL", "MiniMaxAI/MiniMax-M2.7")
 PROMPT = os.environ.get(
     "PROMPT",
@@ -116,9 +116,17 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(502, json.dumps({"error": str(e)}))
             return
         if self.path == "/api/who":
-            self._send(200, json.dumps({"model": MODEL, "ask_tokens": ASK_TOKENS}))
+            self._send(200, json.dumps({"model": MODEL, "ask_tokens": ASK_TOKENS, "cap": self._cap()}))
             return
         self._send(404, '{"error":"not found"}')
+
+    def _cap(self):
+        """The limit the proxy is actually enforcing, so the copy cannot drift."""
+        try:
+            with urllib.request.urlopen(PROXY + "/state", timeout=5) as r:
+                return json.loads(r.read())["cap"]
+        except Exception:
+            return None
 
     def _throttled(self):
         """Five calls per visitor per ten minutes, and a ceiling for the hour.
@@ -151,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("content-type", "application/json")
             self.send_header("retry-after", str(RATE_WINDOW))
             body = json.dumps({"error": "throttled",
-                               "detail": "five calls per visitor per ten minutes"}).encode()
+                               "detail": "twelve calls per visitor per ten minutes"}).encode()
             self.send_header("content-length", str(len(body)))
             self.end_headers()
             try:

@@ -29,14 +29,14 @@ class Throttle(unittest.TestCase):
         demo.RATE.clear()
         demo.RATE["_all"] = []
 
-    def test_twelve_calls_then_refused(self):
+    def test_fifteen_calls_then_refused(self):
         v = Visitor("10.0.0.1")
-        allowed = [demo.Handler._throttled(v) for _ in range(14)]
-        self.assertEqual(allowed, [False] * 12 + [True, True])
+        allowed = [demo.Handler._throttled(v) for _ in range(17)]
+        self.assertEqual(allowed, [False] * 15 + [True, True])
 
     def test_one_visitor_does_not_block_another(self):
         a, b = Visitor("10.0.0.1"), Visitor("10.0.0.2")
-        for _ in range(12):
+        for _ in range(15):
             demo.Handler._throttled(a)
         self.assertFalse(demo.Handler._throttled(b))
 
@@ -51,7 +51,7 @@ class Throttle(unittest.TestCase):
 
     def test_old_hits_age_out(self):
         v = Visitor("10.0.0.9")
-        for _ in range(12):
+        for _ in range(15):
             demo.Handler._throttled(v)
         self.assertTrue(demo.Handler._throttled(v))
         # pretend the window has passed

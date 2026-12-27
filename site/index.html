@@ -65,7 +65,7 @@
         <div class="field"><span>verdict</span><b><span class="word" id="l-verdict">waiting</span></b></div>
         <div class="field"><span>last reply</span><b id="l-cost">none yet</b></div>
       </div>
-      <p class="fine" style="margin-bottom:var(--s-3)">A click spends about <b id="ask-n">1200</b> of the <b id="cap-n">5000</b> tokens this page is allowed, through the same proxy the agent uses. Keep clicking and it declines at the line.</p>
+      <p class="fine" style="margin-bottom:var(--s-3)">A click spends what the reply actually costs, a few hundred tokens, out of the <b id="cap-n">2500</b> this page is allowed, through the same proxy the agent uses. Keep clicking and it declines at the line.</p>
       <button id="ask" class="cta block" type="button">spend one call</button>
       <p class="meter-out" id="live-out">Nothing spent on this page yet.</p>
     </div>
@@ -179,7 +179,7 @@
     <details open><summary>Which agents work?</summary><p>Any client that speaks the OpenAI chat shape or the Anthropic messages shape, which covers Claude Code, the Anthropic SDKs, Codex and most frameworks. The proxy translates between the two, including tool calls and streams.</p></details>
     <details><summary>What happens if the proxy dies mid-run?</summary><p>The statement does not. It is on a data disk, so the next proxy seeds its dollar total from the lines already there and continues. The token limit starts fresh, because a limit is granted per run.</p></details>
     <details><summary>Do you store prompts?</summary><p>No. A line has the call number, verdict, token counts, cost, model and running total. The request body and the reply are never written.</p></details>
-    <details><summary>What does the demo on this page cost?</summary><p>Each click draws about <b id="ask-n2">1200</b> of a <b id="cap-n2">5000</b> token limit on the demo machine, and the statement is public in the repository. When the limit is reached the meter declines, which is the point. The limit is small on purpose, so you can reach it in a few clicks; it refills every hour.</p></details>
+    <details><summary>What does the demo on this page cost?</summary><p>Each click draws what the reply costs, a few hundred tokens, out of a <b id="cap-n2">2500</b> token limit on the demo machine, and the statement is public in the repository. When the limit is reached the meter declines, which is the point. The limit is small on purpose, so you can reach it in about ten clicks; it refills every hour.</p></details>
     <details><summary>Can the agent get around the cap?</summary><p>It has no route to the internet and no key, so the only way to spend is through the proxy, and the proxy counts every call. Ten parallel calls are capped, an oversized reply is clamped to what is left, and a decline costs nothing.</p></details>
   </div>
 </div></section>
@@ -282,7 +282,7 @@
         const body = await r.json().catch(() => ({}));
         setWord("declined", "no");
         out.textContent = body.error === "throttled"
-          ? "Twelve calls per visitor per ten minutes, so this one was not sent. Nothing was spent."
+          ? "Fifteen calls per visitor per ten minutes, so this one was not sent. Nothing was spent."
           : "429 " + (body.error || "declined") + ". The proxy refused before it forwarded, so this click cost nothing.";
       } else if (!r.ok) {
         const body = await r.json().catch(() => ({}));

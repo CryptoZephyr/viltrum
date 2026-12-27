@@ -6,9 +6,10 @@ set -a
 . /home/boxd/upstream.env
 set +a
 cd /home/boxd/vil || exit 1
+echo $$ > /home/boxd/supervise.pid
 
 while true; do
-  CAP_TOKENS=5000 \
+  CAP_TOKENS=2500 \
   LEDGER_PATH=/home/boxd/demo-ledger.jsonl \
   PORT=8080 \
   UPSTREAM="$DAHL_BASE" \

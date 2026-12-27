@@ -40,7 +40,7 @@ CSS_PATHS = {"/ds/tokens.css", "/ds/components.css"}
 RATE = {"_all": []}
 RATE_LOCK = threading.Lock()
 RATE_WINDOW = 600
-RATE_PER_VISITOR = 12
+RATE_PER_VISITOR = 15
 RATE_PER_HOUR = 240
 PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
@@ -159,7 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("content-type", "application/json")
             self.send_header("retry-after", str(RATE_WINDOW))
             body = json.dumps({"error": "throttled",
-                               "detail": "twelve calls per visitor per ten minutes"}).encode()
+                               "detail": "fifteen calls per visitor per ten minutes"}).encode()
             self.send_header("content-length", str(len(body)))
             self.end_headers()
             try:

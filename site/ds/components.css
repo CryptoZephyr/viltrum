@@ -196,7 +196,13 @@ h3 { font: var(--weight-bold) var(--size-h3)/1.3 var(--font-serif); margin-botto
 .meter.dark .word.ok { background: var(--on-ink); color: var(--ink); }
 .meter.dark .word.mid { background: var(--mid); color: var(--mid-ink); }
 .meter.dark .word.no { background: var(--accent-bright); color: #FFF3F0; }
-.meter.dark #l-state, .meter.dark .meter-head b { color: var(--accent-bright); }
+.meter.dark #l-state, .meter.dark .meter-head b { color: var(--on-ink); }
+/* the live signal is a red square, not red text: #F5223E on emerald is 2.4:1 */
+.meter.dark #l-state[data-state="live"]::before {
+  content: ""; display: inline-block; width: 6px; height: 6px;
+  background: var(--accent-bright); margin-right: 6px; vertical-align: 1px;
+}
+.meter.dark #l-state[data-state="asleep"] { color: var(--on-ink-faint); }
 .meter { border: var(--border-strong); background: var(--panel); }
 .meter-head {
   display: flex; justify-content: space-between; align-items: center;

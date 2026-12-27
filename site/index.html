@@ -241,13 +241,13 @@
       const st = await r.json();
       paint(st);
       const state = $("l-state");
-      if (state) { state.textContent = "live"; state.style.color = "var(--accent)"; }
+      if (state) { state.textContent = "live"; state.dataset.state = "live"; }
       return true;
     } catch (e) {
       if (!offline) {
         offline = true; ask.disabled = true; setWord("asleep");
         const badge = $("l-state");
-        if (badge) { badge.textContent = "asleep"; badge.style.color = "var(--muted)"; }
+        if (badge) { badge.textContent = "asleep"; badge.dataset.state = "asleep"; }
         out.textContent = "The meter is asleep right now. It wakes on the next click, or reload in a moment.";
       }
       return false;

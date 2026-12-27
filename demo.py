@@ -55,6 +55,17 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def _send_bytes(self, code, raw, ctype="application/octet-stream"):
+        self.send_response(code)
+        self.send_header("content-type", ctype)
+        self.send_header("content-length", str(len(raw)))
+        self.send_header("cache-control", "no-store")
+        self.end_headers()
+        try:
+            self.wfile.write(raw)
+        except BrokenPipeError:
+            pass
+
     def _send(self, code, body, ctype="application/json"):
         raw = body.encode()
         self.send_response(code)
@@ -68,10 +79,20 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_GET(self):
-        page = PAGES.get(self.path.split("?")[0])
+        path = self.path.split("?")[0]
+        # static assets beside the pages: icons, the og image, the mark
+        if path.endswith((".png", ".svg", ".ico")) and ".." not in path:
+            asset = os.path.join(SITE, path.lstrip("/"))
+            if os.path.isfile(asset):
+                ctype = ("image/svg+xml" if path.endswith(".svg") else
+                         "image/x-icon" if path.endswith(".ico") else "image/png")
+                with open(asset, "rb") as f:
+                    self._send_bytes(200, f.read(), ctype)
+                return
+        page = PAGES.get(path)
         if page:
             try:
-                ctype = ("text/css; charset=utf-8" if self.path.split("?")[0] in CSS_PATHS
+                ctype = ("text/css; charset=utf-8" if path in CSS_PATHS
                          else "text/html; charset=utf-8")
                 with open(page, "rb") as f:
                     self._send(200, f.read().decode(), ctype)

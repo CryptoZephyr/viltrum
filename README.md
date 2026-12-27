@@ -268,12 +268,15 @@ vx machine create "$CD" --point "$P" --net eth0="$NET" --name rewound
 
 ## What it does not do yet
 
-- Anthropic's stream shape is relayed by the same code path but has not been
-  exercised against a real Anthropic endpoint.
 - Prices ship as a small table of example rates. A real bill needs the vendor's
   published rate for the model you use.
 - No CI yet, and no install script: `deploy.md` is the install script.
 - No web UI. The ledger is a file.
+
+Anthropic's messages shape is served by `anthropic_adapter.py`, which translates
+both ways, including tool calls and streams. It is exercised against the real
+vendor for text and for a tool call, and the Anthropic path is covered by the
+local suite.
 
 ## Built for
 

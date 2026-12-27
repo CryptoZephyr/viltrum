@@ -1,6 +1,6 @@
 # Viltrum
 
-**Stop your coding agent from overspending. The bill proves it.**
+**Put your agent on an allowance.** A hard token cap it cannot reach around, and a bill it cannot avoid.
 
 An agent gets a repo, a job and an API key. It reads files, runs commands and calls a
 model, and three things can go wrong without anything inside the agent noticing: it can

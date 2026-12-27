@@ -69,7 +69,7 @@
       <button id="ask" class="cta block" type="button">spend one call</button>
       <p class="meter-out" id="live-out">Nothing spent on this page yet.</p>
     </div>
-    <div class="meter-foot">limit 20000 · one ledger line per call · declined calls cost nothing</div>
+    <div class="meter-foot">limit <span id="cap-foot">2500</span> · one ledger line per call · declined calls cost nothing</div>
   </div>
 </div>
 
@@ -215,7 +215,7 @@
       <rect x="216" y="4" width="16" height="3"/><rect x="216" y="19" width="16" height="3"/><rect x="216" y="4" width="3" height="18"/><rect x="229" y="4" width="3" height="18"/>
     </g>
   </svg>
-  <span>Viltrum · 0001 · 2026-12-26 · limit 20000 · authorised</span>
+  <span>Viltrum · 0001 · 2026-12-26 · limit <span id="cap-folio">2500</span> · authorised</span>
 </div></div>
 
 <script>
@@ -334,7 +334,7 @@
     .then((w) => {
       if (!w) return;
       if (w.ask_tokens) ask.textContent = `spend ${w.ask_tokens} tokens`;
-      for (const [k, v] of [["ask-n", w.ask_tokens], ["ask-n2", w.ask_tokens], ["cap-n", w.cap], ["cap-n2", w.cap]]) {
+      for (const [k, v] of [["ask-n", w.ask_tokens], ["ask-n2", w.ask_tokens], ["cap-n", w.cap], ["cap-n2", w.cap], ["cap-foot", w.cap], ["cap-folio", w.cap]]) {
         const el = document.getElementById(k);
         if (el && v) el.textContent = v;
       }

@@ -193,7 +193,7 @@ token budget refills and restarts it within a second if the process dies. The de
 throttles a visitor to five calls per ten minutes, because the endpoint spends real tokens:
 
 ```console
-$ ./demo-supervise.sh      # the proxy, 20000 tokens an hour
+$ ./demo-supervise.sh      # the proxy, 2500 tokens an hour, small so you can reach the line
 $ python3 demo.py          # the page on :8000, five calls per visitor
 ```
 

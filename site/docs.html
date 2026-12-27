@@ -145,7 +145,7 @@ export ANTHROPIC_AUTH_TOKEN=not-a-real-key</code><button class="copy" data-copy=
           <tbody>
             <tr><td>reserve</td><td>The proxy holds the reply size the request declares, clamped to what is left of the budget, plus an input estimate. The reservation is held for the whole call, not just computed before it.</td></tr>
             <tr><td>clamp</td><td>A request that asks for more than remains is rewritten to ask for what remains. The ledger records <code>asked</code> and <code>clamped: true</code>.</td></tr>
-            <tr><td>decline</td><td>A request that cannot be served inside the budget is refused before it is forwarded, and costs nothing. The client gets a 429 with the remaining budget in the body.</td></tr>
+            <tr><td>decline</td><td>A request that cannot be served inside the budget is refused before it is forwarded, and costs nothing. The client gets a 429 that says the budget is spent, and nothing about how much is left.</td></tr>
           </tbody>
         </table>
         <p>The reservation is the part most gateways get wrong. A gateway that checks a running total before each call lets ten simultaneous calls read the same total and spend the budget ten times over. Viltrum holds the reservation under a lock, so the ten calls see a falling balance.</p>
@@ -219,7 +219,7 @@ python3 your_client.py</code><button class="copy" data-copy="OPENAI_BASE_URL=htt
         <table class="spec-table">
           <thead><tr><th>what you see</th><th>what it means</th></tr></thead>
           <tbody>
-            <tr><td>429 with a body</td><td>The call would cross the cap. The body carries what is left. Nothing was spent.</td></tr>
+            <tr><td>429 with a body</td><td>The call would cross the cap. The body says the budget is spent, deliberately without the remaining balance, so the agent cannot plan around it. Nothing was spent.</td></tr>
             <tr><td>429 from upstream</td><td>The vendor is at capacity. It is a ledger line with nothing spent, never a phantom charge. Retry.</td></tr>
             <tr><td>cost null</td><td>That model has no rate in <code>PRICES_JSON</code>. The token counts are still correct.</td></tr>
             <tr><td>proxy dies mid-run</td><td>The ledger does not. The next proxy seeds its dollar total from the lines on the disk and carries on with a fresh token budget.</td></tr>

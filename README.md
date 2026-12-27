@@ -1,11 +1,12 @@
 # Viltrum
 
-**Put a hard cap on what a coding agent can spend, and keep a bill that outlives the machine.**
+**Stop your coding agent from overspending. The bill proves it.**
 
 An agent gets a repo, a job and an API key. It reads files, runs commands and calls a
 model, and three things can go wrong without anything inside the agent noticing: it can
 reach whatever the machine can reach, it can spend without a ceiling, and the key sits
-next to the code it is spending on. Viltrum closes all three, then writes down every call.
+next to the code it is spending on. Viltrum closes all three. The bill is how you check
+that it did.
 
 The agent runs in a machine of its own with `egress none`. A proxy on the same network is
 its only route out, it holds the vendor key, it reserves before it allows, and it refuses
@@ -13,6 +14,32 @@ a call that would cross the budget instead of forwarding it. Every call lands as
 line on a ledger kept on a disk that outlives the machine.
 
 [Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
+
+**Do this, see that, in about a minute:**
+
+1. Open [viltrum.fast-wave.boxd.sh](https://viltrum.fast-wave.boxd.sh) and press **Spend one call**. The meter reserves, forwards to the vendor, counts the reply and writes a ledger line. Keep pressing: at the limit it declines and nothing is spent.
+2. Clone the repo and run `make check`. 23 checks on the cap, the clamp, ten parallel calls and the bill, with no cluster, no key and no network.
+3. Run `make bill LEDGER=docs/runs/ledger-example.jsonl`. That is a real ledger from a recorded run, read back as a bill.
+
+The wall itself needs a machine to demonstrate, so it is written down rather than clickable:
+
+```console
+$ curl -sS -m 5 https://api.openai.com/v1/models      # inside the agent's machine
+curl: (7) Failed to connect to api.openai.com port 443
+$ ping -c1 -W2 1.1.1.1
+1 packets transmitted, 0 packets received
+```
+
+The same call through the one route the agent was given:
+
+```console
+$ curl -sS -m 20 http://10.64.0.2:8080/v1/chat/completions \
+    -H 'content-type: application/json' \
+    -d '{"model":"MiniMaxAI/MiniMax-M2.7","max_tokens":64,
+         "messages":[{"role":"user","content":"say hi"}]}'
+{"choices":[{"message":{"content":"hi"}}],
+ "usage":{"prompt_tokens":44,"completion_tokens":40,"total_tokens":84}}
+```
 
 ## The problem
 
@@ -102,26 +129,30 @@ is what happens when calls arrive at once.
 
 `docs/ARCHITECTURE.md` has the request path and every decision with its reason.
 
-## Measured
+## Claims, and where each one is checked
 
-From `test_all.py`, `selftest.py`, the local suite and the live runs in this repository, on a
-nested virtax cluster (Ubuntu 24.04, kernel 6.18, 16 vCPU):
+Every number below comes from a run in this repository, and each row names the file that
+produced it. `make check` reproduces the local ones in about ten seconds with no cluster and
+no key.
 
-| Claim | Result |
-| --- | --- |
-| The wall holds both ways | egress all reaches HTTP and ICMP, egress none reaches neither |
-| The meter sees every call | 12 of 12 calls in the ledger |
-| The cap holds | 495 of 500 tokens spent, 8 allowed, 4 refused |
-| An oversized ask is clamped | asked 1000 with 300 left, spent 291, `clamped: true` |
-| The key is not in the agent | 0 key variables, 0 files matching a key pattern |
-| The meter is hidden | the agent's `GET /state` is refused |
-| Hibernate and wake keep the run | counter 5 before, 17 after |
-| The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block |
-| Streaming is metered | 63 chunks relayed, ended in `data: [DONE]`, count from the usage event |
-| A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 |
-| The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on the same disk |
-| Parallel calls cannot overrun the cap | 10 calls against 200 tokens: 193 spent, 4 allowed, 6 refused |
-| The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` afterwards |
+| Claim | Result | Proof | Real or simulated |
+| --- | --- | --- | --- |
+| The wall holds both ways | egress all reaches HTTP and ICMP, egress none reaches neither | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster |
+| The meter sees every call | 12 of 12 calls in the ledger | `test_all.py` | real cluster, real vendor |
+| The cap holds | 495 of 500 spent, 8 allowed, 4 refused | `test_all.py` | real cluster |
+| An oversized ask is clamped | asked 1000 with 300 left, spent 291, `clamped: true` | `tests/local/test_proxy.py` | simulated upstream |
+| Parallel calls cannot overrun the cap | 10 calls against 200 tokens: 193 spent, 4 allowed, 6 refused | `tests/local/test_proxy.py` | simulated upstream |
+| The key is not in the agent | 0 key variables, 0 files matching a key pattern | `test_all.py` | real cluster |
+| The meter is hidden | the agent's `GET /state` is refused | `test_all.py` | real cluster |
+| Hibernate and wake keep the run | counter 5 before, 17 after | `test_all.py` | real cluster |
+| The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block | `test_all.py`, [ledger](docs/runs/ledger-example.jsonl) | real vendor |
+| Streaming is metered | 63 chunks relayed, ended in `data: [DONE]`, count from the usage event | `tests/local/test_stream.py` | simulated upstream |
+| A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 | `test_all.py` | real cluster |
+| The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `docs/LEDGER.md`, [example ledger](docs/runs/ledger-example.jsonl) | real cluster |
+| The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
+| The local suite passes | 23 checks in about 12 seconds | [run log](docs/runs/local-23-checks.txt) | no cluster needed |
+
+![The live page in the Statement system, with the meter spending a real call](docs/img/hero.png)
 
 ## Repository layout
 

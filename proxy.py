@@ -138,11 +138,17 @@ class Handler(BaseHTTPRequestHandler):
         real_in = est_in
         cut = False
         gone = False
+        # A vendor that trickles bytes never trips the socket timeout, so the call also
+        # carries a wall-clock deadline: the reservation is released either way.
+        deadline = time.time() + UPSTREAM_TIMEOUT
         if translator:
             self.wfile.write("".join(translator.start()).encode())
             self.wfile.flush()
         try:
             for raw in resp:
+                if time.time() > deadline:
+                    cut = True
+                    break
                 line = raw.decode("utf-8", "ignore")
                 if line.startswith("data:"):
                     data = line[5:].strip()
@@ -290,7 +296,17 @@ class Handler(BaseHTTPRequestHandler):
                 return
             try:
                 with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT) as r:
-                    payload = r.read()
+                    # A trickle never trips the socket timeout, so bound the whole read.
+                    deadline = time.time() + UPSTREAM_TIMEOUT
+                    parts = []
+                    while True:
+                        if time.time() > deadline:
+                            raise TimeoutError("upstream past the deadline")
+                        part = r.read1(65536)
+                        if not part:
+                            break
+                        parts.append(part)
+                    payload = b"".join(parts)
             except Exception as e:
                 with LOCK:
                     STATE["reserved"] -= hold

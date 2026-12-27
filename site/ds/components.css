@@ -106,7 +106,7 @@ h3 { font: var(--weight-bold) var(--size-h3)/1.3 var(--font-serif); margin-botto
   font: var(--weight-body) 12px/var(--leading-loose) var(--font-mono);
   color: var(--ink); background: var(--panel);
   border-left: 2px solid var(--ink); padding: var(--s-2) var(--s-3);
-  word-break: break-word;
+  word-break: break-word; overflow-wrap: anywhere;
 }
 
 /* a field: the printed label above a ruled box, the statement's basic unit */

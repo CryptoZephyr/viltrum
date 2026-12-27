@@ -190,6 +190,7 @@ h3 { font: var(--weight-bold) var(--size-h3)/1.3 var(--font-serif); margin-botto
 .meter.dark .field > b { color: var(--on-ink); }
 .meter.dark .meter-foot { border-top: 1px solid var(--on-ink-faint); color: var(--on-ink-dim); }
 .meter.dark .meter-out { color: var(--on-ink-dim); }
+.meter.dark .fine, .meter.dark p { color: var(--on-ink-dim); }
 .meter.dark .meter-out.answer { color: var(--on-ink); }
 .meter.dark .cta { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .meter.dark .cta:hover { background: transparent; color: var(--paper); }

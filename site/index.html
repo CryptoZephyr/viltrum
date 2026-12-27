@@ -33,8 +33,8 @@
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></a>
-  <nav class="nav"><a href="#how">How it works</a><a href="#wall">The wall</a><a href="#bill">The bill</a><a href="#proof">Proof</a><a href="https://github.com/CryptoZephyr/viltrum">Docs</a></nav>
-  <a class="cta" href="#try">Try the meter</a>
+  <nav class="nav"><a href="#what">What it is</a><a href="#how">How it works</a><a href="#bill">The statement</a><a href="#proof">Proof</a><a href="docs.html">Docs</a></nav>
+  <a class="cta" href="#try">Spend one call</a>
 </div></header>
 
 <div class="folio"><div class="wrap">
@@ -44,20 +44,20 @@
 </div></div>
 
 <main>
-<div class="wrap hero">
+<div class="wrap hero" id="what">
   <div>
     <p class="kicker">Spend caps for coding agents</p>
     <h1>Put a hard cap on what your agent can spend.</h1>
     <p class="sub">Your agent runs in a machine with no internet. One proxy is its only way out, it holds the vendor key, and it stops at the line. The bill lands on a disk that outlives the machine.</p>
     <div class="actions">
-      <a class="cta" href="#try">Try the live meter</a>
-      <a class="cta ghost" href="https://github.com/CryptoZephyr/viltrum">Read the docs</a>
+      <a class="cta" href="#try">Spend one call</a>
+      <a class="cta ghost" href="docs.html">Read the docs</a>
     </div>
     <p class="fine">Apache-2.0 · runs on virtax · 22 checks on a live cluster, 23 with no cluster at all</p>
   </div>
 
   <div class="meter dark" id="try">
-    <div class="meter-head"><span>the meter</span><b id="l-state">live</b></div>
+    <div class="meter-head"><span>one real call, counted</span><b id="l-state">live</b></div>
     <div class="meter-body">
       <div class="meter-figs">
         <div class="field"><span>drawn of limit</span><b id="l-spent">0 / 0</b></div>
@@ -65,10 +65,11 @@
         <div class="field"><span>verdict</span><b><span class="word" id="l-verdict">waiting</span></b></div>
         <div class="field"><span>last reply</span><b id="l-cost">none yet</b></div>
       </div>
-      <button id="ask" class="cta block" type="button">ask the proxy</button>
+      <p class="fine" style="margin-bottom:var(--s-3)">A click spends about 600 of the 20000 tokens this page is allowed, through the same proxy the agent uses. Keep clicking and it declines at the line.</p>
+      <button id="ask" class="cta block" type="button">spend one call</button>
       <p class="meter-out" id="live-out">This is a real proxy on a real machine. A click reserves a reply, forwards it to the vendor, counts what came back and writes a ledger line. Keep going until the limit is reached.</p>
     </div>
-    <div class="meter-foot">a real proxy, a real vendor, a 20000 token limit for this page</div>
+    <div class="meter-foot">limit 20000 · one ledger line per call · declined calls cost nothing</div>
   </div>
 </div>
 
@@ -188,7 +189,7 @@
   <div class="cols">
     <div><div class="brand"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></div><p>A spend cap and a statement for coding agents, built on virtax by boxd.</p></div>
     <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#wall">The wall</a></li><li><a href="#bill">The statement</a></li><li><a href="#proof">Proof</a></li></ul></div>
-    <div><h4>Resources</h4><ul><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/README.md">README</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li><li><a href="ds/">Design system</a></li></ul></div>
+    <div><h4>Docs</h4><ul><li><a href="docs.html">Reading order</a></li><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li><li><a href="ds/">Design system</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/LICENSE">Apache-2.0</a></li></ul></div>
   </div>
   <div class="base"><span>Apache-2.0 · a working name</span><span>Built on virtax, from boxd</span></div>

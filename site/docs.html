@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viltrum · docs</title>
+<meta name="description" content="What Viltrum is, how the cap is enforced, what the ledger holds, and how to run it. Five documents in reading order.">
+<link rel="icon" href="viltrum-32.png" sizes="32x32">
+<link rel="icon" href="viltrum.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds/tokens.css">
+<link rel="stylesheet" href="ds/components.css">
+<style>
+.docs { max-width: 760px; }
+.doc-list { border-top: 2px solid var(--ink); margin-top: var(--s-7); }
+.doc-list a { display: grid; grid-template-columns: 56px 1fr 20px; gap: var(--s-4); align-items: start;
+  padding: var(--s-5) 0; border-bottom: var(--border-hair); }
+.doc-list a:hover { text-decoration: none; background: var(--panel); }
+.doc-list b { font: var(--weight-bold) 19px/1.3 var(--font-serif); display: block; margin-bottom: 4px; }
+.doc-list span { font-size: 15px; color: var(--ink-2); line-height: 1.5; }
+.doc-list em { font: var(--weight-body) 10.5px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-top: 5px; }
+.doc-list i { font: var(--weight-body) 16px/1 var(--font-mono); color: var(--muted); text-align: right; padding-top: 4px; }
+.doc-list a:hover i { color: var(--ink); }
+.run { border: var(--border-strong); margin-top: var(--s-7); }
+.run-head { padding: var(--s-3) var(--s-4); border-bottom: var(--border-hair); font: var(--weight-body) 10.5px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.run-body { padding: var(--s-4); }
+.run-body .code { margin-bottom: var(--s-2); }
+</style></head><body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></a>
+  <nav class="nav"><a href="index.html#what">What it is</a><a href="index.html#how">How it works</a><a href="index.html#proof">Proof</a><a href="docs.html">Docs</a><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></nav>
+  <a class="cta" href="index.html#try">Spend a call</a>
+</div></header>
+
+<div class="folio"><div class="wrap">
+  <span>Viltrum · documentation</span><span>five documents · two appendices</span><span>page 1 of 1</span>
+</div></div>
+
+<main class="wrap section docs">
+  <p class="kicker">Docs</p>
+  <h1 style="font:700 clamp(30px,3.6vw,44px)/1.08 var(--font-serif);letter-spacing:-.02em">Read these in order</h1>
+  <p class="sub">Viltrum is a spend cap and a statement for coding agents. The cap is enforced by a proxy on the only network route out of the agent's machine, and every call it lets through is written to a ledger on a disk that outlives the machine.</p>
+  <p class="lead">Five documents: the argument, three pieces of engineering, and how to keep it alive. Then two appendices.</p>
+
+  <div class="doc-list">
+    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/README.md">
+      <em>01</em>
+      <span><b>What it is and how to run it</b><span>README. The claim, the measured numbers, three commands to a running cap, and the list of what it does not do yet.</span></span>
+      <i>&#8599;</i>
+    </a>
+    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/ARCHITECTURE.md">
+      <em>02</em>
+      <span><b>Architecture</b><span>One network, two machines, one gap. Where the key lives, what the proxy holds in memory, and why the ledger is on its own disk.</span></span>
+      <i>&#8599;</i>
+    </a>
+    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/THREAT_MODEL.md">
+      <em>03</em>
+      <span><b>Threat model</b><span>What the agent can and cannot do, the parallel-call race that was found and fixed, and the attacks this design does not stop.</span></span>
+      <i>&#8599;</i>
+    </a>
+    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md">
+      <em>04</em>
+      <span><b>The ledger</b><span>The line format, field by field, and how a bill is reconstructed from it with <code>bill.py</code>.</span></span>
+      <i>&#8599;</i>
+    </a>
+    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/RUNBOOK.md">
+      <em>05</em>
+      <span><b>Runbook</b><span>Start, stop, rewind, and what to do when the proxy dies mid-run or the vendor returns 429.</span></span>
+      <i>&#8599;</i>
+    </a>
+  </div>
+
+  <p class="kicker" style="margin-top:var(--s-7)">Appendices</p>
+  <div class="doc-list" style="border-top-width:1px">
+    <a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">
+      <em>A1</em>
+      <span><b>Deploy guide</b><span>Bare server to a running supervisor, with the commands in order and the failures to expect on the way.</span></span>
+      <i>&#8599;</i>
+    </a>
+    <a href="ds/index.html">
+      <em>A2</em>
+      <span><b>Design system</b><span>Statement: the tokens, the fourteen components, the 60/30/10 split and how it is measured.</span></span>
+      <i>&#8594;</i>
+    </a>
+  </div>
+
+  <div class="run">
+    <div class="run-head"><span>run it</span><span>python 3, no dependencies</span></div>
+    <div class="run-body">
+      <code class="code">git clone https://github.com/CryptoZephyr/viltrum &amp;&amp; cd viltrum</code>
+      <code class="code">UPSTREAM=https://your-vendor/v1 API_KEY=... CAP_TOKENS=500 python3 proxy.py</code>
+      <code class="code">make bill LEDGER=./runs/ledger.jsonl</code>
+      <p class="fine" style="margin-top:var(--s-3)">The proxy speaks the OpenAI chat shape and the Anthropic messages shape, so Claude Code only needs its base URL pointed at it.</p>
+    </div>
+  </div>
+
+  <p class="fine" style="margin-top:var(--s-6)">Apache-2.0. Everything in the repository was written inside the hackathon window. The full set also exists as a Notion hub with one page per document, for reading without a clone.</p>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <div class="cols">
+    <div><div class="brand"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></div><p>A spend cap and a statement for coding agents, built on virtax by boxd.</p></div>
+    <div><h4>Product</h4><ul><li><a href="index.html#what">What it is</a></li><li><a href="index.html#how">How it works</a></li><li><a href="index.html#proof">Proof</a></li></ul></div>
+    <div><h4>Docs</h4><ul><li><a href="docs.html">Reading order</a></li><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li><li><a href="ds/index.html">Design system</a></li></ul></div>
+    <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/LICENSE">Apache-2.0</a></li></ul></div>
+  </div>
+  <div class="base"><span>Apache-2.0 · a working name</span><span>Built on virtax, from boxd</span></div>
+</div></footer>
+
+</body></html>

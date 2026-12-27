@@ -26,6 +26,7 @@ PAGES = {
     "/index.html": os.path.join(SITE, "index.html"),
     "/terms.html": os.path.join(SITE, "terms.html"),
     "/privacy.html": os.path.join(SITE, "privacy.html"),
+    "/docs.html": os.path.join(SITE, "docs.html"),
     "/ds/": os.path.join(SITE, "ds", "index.html"),
     "/ds/index.html": os.path.join(SITE, "ds", "index.html"),
     "/ds/tokens.css": os.path.join(SITE, "ds", "tokens.css"),

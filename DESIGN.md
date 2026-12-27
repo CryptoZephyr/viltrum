@@ -155,6 +155,56 @@ middle sizes and no third family.
 - Mobile at 360px with zero horizontal scroll; the nav becomes one scrollable row.
 - Every outbound link is real. Terms and Privacy exist as pages.
 
+
+## Logo
+
+**The tally.** Four strokes counted, and a fifth crossing them: spend is a tally, and the
+cap is the stroke that closes the group. Chosen from three concepts (the cut, the gate,
+the tally) and locked on 27 December 2026. The cut was the cleaner silhouette but lost
+the ledger half of the product; the gate collapsed into a cursor at 16 px.
+
+Geometry, on a 64 by 64 grid, one filled path, five subpaths, clockwise so nonzero fill
+unions them:
+
+| Part | Coordinates |
+| --- | --- |
+| four strokes | x 11 to 16, 23 to 28, 35 to 40, 47 to 52; y 8 to 56 |
+| the crossing bar | a 6-unit bar from (5.3, 48.7) to (57.3, 22.7), drawn as the quadrilateral (5.3 48.7) (2.7 43.3) (54.7 17.3) (57.3 22.7) |
+
+The exact file, which is the only definition that counts:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <path fill="#064E3B" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/>
+</svg>
+```
+
+SHA-256 of `brand/export/viltrum.svg`:
+`3d4b351ca6f216856669e06b2395fb6270eb1ed109178e8edcd74fdc8f61a8b1`
+
+Verified: `check_mark.py --strict` passes with no blocking problems; the two-path working
+version and the locked single path differ by 0.001 percent of area at 1024 px (7 pixels),
+so the conversion did not move the shape. Coverage is 29 percent of the box at 256 px.
+
+Colour: the mark is `#064E3B`, the emerald ink, in every context. Inverted it is
+`#F7E5C7`, the champagne. It is never the accent red, because the mark is not a verdict.
+
+Usage:
+
+- The mark alone, without the wordmark, for the favicon, the app icon and the 1920 by
+  1080 frame. It is square and it sits on its own grid.
+- The lockup is the mark at 22 px followed by 9 px of space and the wordmark, which stays
+  live text in Source Serif 4 at weight 700, 20 px, tracking -0.015em. The wordmark is
+  never outlined, traced or redrawn.
+- Minimum size 16 px. Below that, use the 16 px PNG rather than the SVG.
+- Clear space on all sides is a quarter of the mark's height.
+- Retired: the abstract three-bar placeholder used before this lock, in `site/index.html`
+  and the guide. It is replaced everywhere.
+
+Files, in `brand/export/`: `viltrum.svg` (ink), `viltrum-paper.svg` (inverted), `viltrum.png`
+(1024 transparent), `viltrum-paper.png`, `viltrum-16.png`, `viltrum-32.png`, `viltrum-48.png`,
+`viltrum-180.png`, `viltrum-512.png`, `viltrum-frame-1920x1080.png`.
+
 ## What changed in v3, and why
 
 1. **Palette A applied:** champagne `#F7E5C7`, emerald ink `#064E3B`, signal red

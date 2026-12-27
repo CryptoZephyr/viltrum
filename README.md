@@ -309,6 +309,24 @@ Three defects found while building this are filed upstream with reproductions:
 [2369](https://github.com/boxd-sh/virtax/issues/2369) egress dropped under a `DROP` forward
 policy. `deploy.md` carries the workaround for each.
 
+## What is new
+
+Written during the hackathon, on top of virtax rather than inside it:
+
+- **The cap reserves instead of checking.** A gateway that reads a running total before each
+  call lets simultaneous calls spend the same budget again. This one holds the reservation
+  under a lock for the whole call, which is what makes ten parallel calls land on 193 of 200
+  instead of 600.
+- **One proxy, two shapes.** `anthropic_adapter.py` translates messages to chat and back,
+  including tool calls and streams, so Claude Code points at the same meter an OpenAI client
+  does.
+- **Two counters on one bill.** The token cap is per run and the dollars are per ledger, so a
+  second proxy on the same disk keeps the money and gets a fresh budget. `bill.py` reconciles
+  the result and exits non-zero when it does not add up.
+- **A wall that is the platform's rule.** The agent is started with `egress none`, so the
+  refusal comes from virtax, not from anything this repository maintains.
+- **Three defects found in virtax and filed with reproductions:** 2189, 2200, 2369.
+
 ## Built for
 
 The virtax holiday hackathon, December 2026. Everything in this repository was written inside

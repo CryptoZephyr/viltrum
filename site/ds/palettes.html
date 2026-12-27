@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viltrum · palettes from your references</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* three complete palettes, same markup, only the tokens change */
+.pal { border-top: var(--border-strong); padding-block: var(--s-8); }
+.pal-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); flex-wrap: wrap; margin-bottom: var(--s-5); }
+.pal-head h2 { margin: 0; }
+.pal-head .src { font: 400 11px/1.6 var(--font-mono); color: var(--muted); letter-spacing: .04em; text-align: right; }
+.strip { display: grid; grid-template-columns: 60fr 30fr 10fr; border: var(--border-strong); margin-bottom: var(--s-5); }
+.strip > div { padding: var(--s-4); min-height: 84px; display: flex; flex-direction: column; justify-content: space-between; }
+.strip b { font: 700 22px/1 var(--font-serif); }
+.strip span { font: 400 9.5px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.sw { display: grid; grid-template-columns: repeat(5, 1fr); border-top: var(--border-hair); border-left: var(--border-hair); margin-bottom: var(--s-6); }
+.sw > div { border-right: var(--border-hair); border-bottom: var(--border-hair); padding: var(--s-3); }
+.sw i { display: block; height: 44px; border: var(--border-hair); margin-bottom: var(--s-2); }
+.sw code { font: 400 10.5px/1.5 var(--font-mono); display: block; }
+.sw em { font-style: normal; font: 400 10.5px/1.5 var(--font-mono); color: var(--muted); display: block; }
+.specimen { border: var(--border-strong); padding: var(--s-5); background: var(--paper); }
+.specimen h3 { font: 700 30px/1.08 var(--font-serif); letter-spacing: -.02em; margin-bottom: var(--s-3); max-width: 22ch; }
+.specimen .fine { margin-bottom: var(--s-5); }
+.verdicts { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-5); }
+/* a verdict is a filled block, not coloured text: it survives any ground and reads as a stamp */
+.v { font: 400 10.5px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; padding: 6px 8px 5px; }
+.v.ok { background: var(--ok); color: var(--ok-ink); }
+.v.mid { background: var(--mid); color: var(--mid-ink); }
+.v.no { background: var(--no); color: var(--no-ink); }
+.ask { display: block; width: 100%; font: 500 14px/1 var(--font-mono); padding: var(--s-3); border: var(--border-strong); background: var(--ink); color: var(--paper); text-align: center; }
+
+/* palette A · Ink & Champagne */
+.pa { --paper:#F7E5C7; --panel:#FCF1DE; --panel-2:#EFDAB4; --ink:#064E3B; --ink-2:#0F5B47; --muted:#5F5E45;
+      --rule:#D9C49C; --rule-soft:#E6D5B6; --accent:#C81B2B; --accent-bright:#F5223E;
+      --ok:#064E3B; --ok-ink:#F7E5C7; --mid:#FCD3A2; --mid-ink:#3A2A10; --no:#C81B2B; --no-ink:#FFF3F0; --stamp:#C81B2B; }
+/* palette B · Midnight & Lime */
+.pb { --paper:#F6F4F2; --panel:#FFFFFF; --panel-2:#E9E7E4; --ink:#0B104D; --ink-2:#1B2160; --muted:#5F6280;
+      --rule:#D3D2DC; --rule-soft:#E3E2E8; --accent:#A4FC7F; --accent-bright:#A4FC7F;
+      --ok:#0B104D; --ok-ink:#F6F4F2; --mid:#FCF074; --mid-ink:#22223A; --no:#C81B2B; --no-ink:#FFF3F0; --stamp:#C81B2B; }
+/* palette C · Teal & Seafoam */
+.pc { --paper:#D3EBDA; --panel:#E6F4EC; --panel-2:#BFDFD0; --ink:#132A33; --ink-2:#1E3C46; --muted:#41615F;
+      --rule:#A9CBB8; --rule-soft:#C0DCCB; --accent:#1A4CF4; --accent-bright:#1A4CF4;
+      --ok:#1A4CF4; --ok-ink:#EAF0FF; --mid:#FCD3A2; --mid-ink:#3A2A10; --no:#C81B2B; --no-ink:#FFF3F0; --stamp:#C81B2B; }
+</style></head><body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="../index.html"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.6" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="19" y="1.6" width="2.4" height="20.8" fill="currentColor"/><rect x="9.4" y="8.8" width="5.2" height="6.4" fill="currentColor"/></svg><span>Viltrum</span></a>
+  <nav class="nav"><a href="../index.html">Website</a><a href="index.html">System</a><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></nav>
+  <a class="cta" href="../index.html">Live meter</a>
+</div></header>
+
+<div class="folio"><div class="wrap"><span>Viltrum · palette candidates</span><span>built from your reference hexes</span><span>pick one</span></div></div>
+
+<main class="wrap">
+
+<p class="kicker" style="margin-top:var(--s-8)">Colour</p>
+<h1 style="font:700 clamp(30px,3.4vw,42px)/1.08 var(--font-serif);letter-spacing:-.02em;max-width:26ch">Three palettes, all from the reels you sent</h2>
+<p class="lead">Every hex below is sampled from the cards in your three videos. The only thing I invented is the mapping onto a 60/30/10 split and onto four verdicts. Same markup in all three, so the difference is only colour.</p>
+<p class="fine" style="margin-bottom:var(--s-6);max-width:78ch">One rule was needed: your Signal Red #F5223E carries white text at 3.73:1, which fails AA, so any fill that carries a word is darkened to #C81B2B (5.3:1). The pure reference hex stays on the strip and on marks with no text over them. Every other pair passes at 4.5:1 or better.</p>
+
+<section class="pal pa" id="a">
+  <div class="pal-head"><h2>A · Ink &amp; Champagne</h2><div class="src">Champagne #F7E5C7 · Emerald Ink #064E3B<br>Signal Red #F5223E · Soft Apricot #FCD3A2</div></div>
+  <div class="strip">
+    <div style="background:var(--paper);color:var(--ink);border-right:var(--border-hair)"><b>60</b><span>champagne</span></div>
+    <div style="background:var(--ink);color:var(--paper);border-right:var(--border-hair)"><b>30</b><span>emerald ink</span></div>
+    <div style="background:var(--accent-bright);color:#fff"><b>10</b><span>signal red</span></div>
+  </div>
+  <div class="sw">
+    <div><i style="background:var(--paper)"></i><code>#F7E5C7</code><em>ground</em></div>
+    <div><i style="background:var(--panel)"></i><code>#FCF1DE</code><em>field</em></div>
+    <div><i style="background:var(--ink)"></i><code>#064E3B</code><em>ink</em></div>
+    <div><i style="background:var(--accent)"></i><code>#F5223E</code><em>accent</em></div>
+    <div><i style="background:var(--mid)"></i><code>#FCD3A2</code><em>partial</em></div>
+  </div>
+  <div class="specimen">
+    <h3>A hard cap on what your agent can spend.</h3>
+    <p class="fine">one proxy · one limit · one statement</p>
+    <div class="verdicts"><span class="v ok">authorised</span><span class="v mid">partial</span><span class="v no">declined</span></div>
+    <div class="meter" style="margin-bottom:var(--s-4)">
+      <div class="meter-head"><span>the meter</span><b style="color:var(--ink)">live</b></div>
+      <div class="meter-body">
+        <div class="meter-figs">
+          <div class="field"><span>drawn of limit</span><b>344 / 20000</b></div>
+          <div class="field"><span>calls</span><b>1</b></div>
+        </div>
+        <div class="ask">ask the proxy</div>
+      </div>
+    </div>
+    <table class="table">
+      <thead><tr><th>ref</th><th>verdict</th><th class="num">cost $</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><span class="v ok">authorised</span></td><td class="num">0.0000612</td></tr>
+        <tr><td>02</td><td><span class="v mid">partial</span></td><td class="num">0.0003624</td></tr>
+        <tr><td>03</td><td><span class="v no">declined</span></td><td class="num">nothing</td></tr>
+        <tr class="total"><td>total</td><td></td><td class="num">0.0004236</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="pal pb" id="b">
+  <div class="pal-head"><h2>B · Midnight &amp; Lime</h2><div class="src">Porcelain #F6F4F2 · Cosmic Navy #0B104D<br>Lime Glow #A4FC7F · Butter Yellow #FCF074</div></div>
+  <div class="strip">
+    <div style="background:var(--paper);color:var(--ink);border-right:var(--border-hair)"><b>60</b><span>porcelain</span></div>
+    <div style="background:var(--ink);color:var(--paper);border-right:var(--border-hair)"><b>30</b><span>cosmic navy</span></div>
+    <div style="background:var(--accent-bright);color:var(--ink)"><b>10</b><span>lime glow</span></div>
+  </div>
+  <div class="sw">
+    <div><i style="background:var(--paper)"></i><code>#F6F4F2</code><em>ground</em></div>
+    <div><i style="background:var(--panel)"></i><code>#FFFFFF</code><em>field</em></div>
+    <div><i style="background:var(--ink)"></i><code>#0B104D</code><em>ink</em></div>
+    <div><i style="background:var(--accent)"></i><code>#A4FC7F</code><em>accent</em></div>
+    <div><i style="background:var(--mid)"></i><code>#FCF074</code><em>partial</em></div>
+  </div>
+  <div class="specimen">
+    <h3>A hard cap on what your agent can spend.</h3>
+    <p class="fine">one proxy · one limit · one statement</p>
+    <div class="verdicts"><span class="v ok">authorised</span><span class="v mid">partial</span><span class="v no">declined</span></div>
+    <div class="meter" style="margin-bottom:var(--s-4)">
+      <div class="meter-head"><span>the meter</span><b style="color:var(--ink)">live</b></div>
+      <div class="meter-body">
+        <div class="meter-figs">
+          <div class="field"><span>drawn of limit</span><b>344 / 20000</b></div>
+          <div class="field"><span>calls</span><b>1</b></div>
+        </div>
+        <div class="ask">ask the proxy</div>
+      </div>
+    </div>
+    <table class="table">
+      <thead><tr><th>ref</th><th>verdict</th><th class="num">cost $</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><span class="v ok">authorised</span></td><td class="num">0.0000612</td></tr>
+        <tr><td>02</td><td><span class="v mid">partial</span></td><td class="num">0.0003624</td></tr>
+        <tr><td>03</td><td><span class="v no">declined</span></td><td class="num">nothing</td></tr>
+        <tr class="total"><td>total</td><td></td><td class="num">0.0004236</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="pal pc" id="c">
+  <div class="pal-head"><h2>C · Teal &amp; Seafoam</h2><div class="src">Soft Sage #D3EBDA · Deep Teal #132A33<br>Vivid Azure #1A4CF4 · Signal Red #F5223E</div></div>
+  <div class="strip">
+    <div style="background:var(--paper);color:var(--ink);border-right:var(--border-hair)"><b>60</b><span>soft sage</span></div>
+    <div style="background:var(--ink);color:var(--paper);border-right:var(--border-hair)"><b>30</b><span>deep teal</span></div>
+    <div style="background:var(--accent);color:#fff"><b>10</b><span>vivid azure</span></div>
+  </div>
+  <div class="sw">
+    <div><i style="background:var(--paper)"></i><code>#D3EBDA</code><em>ground</em></div>
+    <div><i style="background:var(--panel)"></i><code>#E6F4EC</code><em>field</em></div>
+    <div><i style="background:var(--ink)"></i><code>#132A33</code><em>ink</em></div>
+    <div><i style="background:var(--accent)"></i><code>#1A4CF4</code><em>accent</em></div>
+    <div><i style="background:var(--mid)"></i><code>#FCD3A2</code><em>partial</em></div>
+  </div>
+  <div class="specimen">
+    <h3>A hard cap on what your agent can spend.</h3>
+    <p class="fine">one proxy · one limit · one statement</p>
+    <div class="verdicts"><span class="v ok">authorised</span><span class="v mid">partial</span><span class="v no">declined</span></div>
+    <div class="meter" style="margin-bottom:var(--s-4)">
+      <div class="meter-head"><span>the meter</span><b style="color:var(--ink)">live</b></div>
+      <div class="meter-body">
+        <div class="meter-figs">
+          <div class="field"><span>drawn of limit</span><b>344 / 20000</b></div>
+          <div class="field"><span>calls</span><b>1</b></div>
+        </div>
+        <div class="ask">ask the proxy</div>
+      </div>
+    </div>
+    <table class="table">
+      <thead><tr><th>ref</th><th>verdict</th><th class="num">cost $</th></tr></thead>
+      <tbody>
+        <tr><td>01</td><td><span class="v ok">authorised</span></td><td class="num">0.0000612</td></tr>
+        <tr><td>02</td><td><span class="v mid">partial</span></td><td class="num">0.0003624</td></tr>
+        <tr><td>03</td><td><span class="v no">declined</span></td><td class="num">nothing</td></tr>
+        <tr class="total"><td>total</td><td></td><td class="num">0.0004236</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main>
+</body></html>

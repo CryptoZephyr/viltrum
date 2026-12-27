@@ -30,6 +30,7 @@ PAGES = {
     "/ds/index.html": os.path.join(SITE, "ds", "index.html"),
     "/ds/tokens.css": os.path.join(SITE, "ds", "tokens.css"),
     "/ds/components.css": os.path.join(SITE, "ds", "components.css"),
+    "/ds/palettes.html": os.path.join(SITE, "ds", "palettes.html"),
 }
 CSS_PATHS = {"/ds/tokens.css", "/ds/components.css"}
 PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")

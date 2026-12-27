@@ -40,25 +40,55 @@ print it.
 
 | Share | Role | Value | Where |
 | --- | --- | --- | --- |
-| 60 | statement paper | `#F3EFE4` | page ground, fields, tables |
-| 30 | statement ink | `#16150F` | type, rules, the closing slab |
-| 10 | bank ink blue | `#1E3A5F` | authorised, the live badge, one link |
+| 60 | champagne | `#F7E5C7` | page ground, fields, tables |
+| 30 | emerald ink | `#064E3B` | type, every rule, the ink meter, two ink bands, the footer slab |
+| 10 | signal red | `#C81B2B` | declined, the live badge, the stamp, one accent band |
 
-Support: panel `#FBF8F0`, filled panel `#EDE7D7`, body `#38342A`, label `#6E6555`,
-hairline `#C9C0AB`, soft hairline `#DED6C3`.
+Support: panel `#FCF1DE`, filled panel `#EFDAB4`, body `#0F5B47`, label `#5F5E45`,
+hairline `#D9C49C`, soft hairline `#E6D5B6`. The pure reference red is `#F5223E` and
+it only appears where no text sits on it.
+
+The palette is taken from the reference set: champagne and emerald ink are two of the
+pairs, and signal red is the accent. Nothing here was invented by taste.
 
 Verdicts sit outside the split, because a verdict is never decoration:
 
 | Word | Colour | Means |
 | --- | --- | --- |
-| `authorised` | `#1E3A5F` the accent | the call was allowed and paid for |
-| `partial` | `#7A5A10` | the reply was clamped to what was left |
-| `held` | `#7A5A10` | a reservation is held while the call runs |
-| `declined` | `#9E2B25` stamp red | refused before forwarding, nothing spent |
-| `limit reached` | `#9E2B25` | the budget is gone |
+| `authorised` | emerald ink fill, champagne text | the call was allowed and paid for |
+| `partial` | soft apricot `#FCD3A2` fill, `#3A2A10` text | the reply was clamped to what was left |
+| `held` | soft apricot fill | a reservation is held while the call runs |
+| `declined` | signal red fill, `#FFF3F0` text | refused before forwarding, nothing spent |
+| `limit reached` | signal red fill | the budget is gone |
 
-Approval takes the accent on purpose: it is the system's own colour doing its own job,
-not a second green invented for the occasion.
+A verdict is a filled block, not coloured text. That is what lets the accent carry its
+own word at 5.3:1 instead of failing at 3.73:1, and it reads as a stamp rather than a
+label. Approval uses the ink itself, so the product needs no fourth colour.
+
+## The split is measured, not asserted
+
+`site/ds/audit_colour.py` rasterises the page, assigns every pixel to the nearest of the
+three roles and prints the share of area each one covers. Run it after any change:
+
+```
+python3 site/ds/audit_colour.py page.png --paper "#F7E5C7" --ink "#064E3B" --accent "#C81B2B"
+```
+
+The first pass of this page measured **97.8 / 2.1 / 0.1**. A page of type is almost all
+paper, so a split by area was a claim with nothing behind it. The fix was mass, not
+tolerance: the meter became a dark block, the wall and proof sections became ink bands,
+and the limit became an accent band carrying the four figures. It now measures:
+
+| Run | ground | ink | accent | verdict |
+| --- | --- | --- | --- | --- |
+| v2, type only | 97.8 | 2.1 | 0.1 | failed |
+| v3, with mass | 56.8 | 32.8 | 10.3 | within 6 points of target |
+
+Rules that keep it honest:
+
+- The accent is a fill, never a text colour, and it may appear once per band.
+- Ink needs ballast: one dark meter, two ink bands and the footer slab carry the third.
+- Ground stays above half the page or the page stops reading as a document.
 
 ## Type
 
@@ -124,6 +154,17 @@ middle sizes and no third family.
 - Light only, body 17px or more, every pair passes AA.
 - Mobile at 360px with zero horizontal scroll; the nav becomes one scrollable row.
 - Every outbound link is real. Terms and Privacy exist as pages.
+
+## What changed in v3, and why
+
+1. **Palette A applied:** champagne `#F7E5C7`, emerald ink `#064E3B`, signal red
+   `#C81B2B`. Chosen from the reference reels, not invented.
+2. **The 60/30/10 became a measurement.** A first audit showed the page at 97.8 / 2.1 /
+   0.1, which is what a page of type always is. Composition changed until it measured
+   56.8 / 32.8 / 10.3.
+3. **Verdicts became filled blocks.** Coloured text at 10.5px failed AA on the bright
+   red; a fill with its own ink colour passes at 5.3:1 and reads as a stamp.
+4. **One ink meter, two ink bands, one accent band.** The split needs mass to exist.
 
 ## What changed from v1, and why
 

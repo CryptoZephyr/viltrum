@@ -49,7 +49,7 @@
     <p class="fine">Apache-2.0 · runs on virtax · 22 checks on a live cluster, 23 with no cluster at all</p>
   </div>
 
-  <div class="meter" id="try">
+  <div class="meter dark" id="try">
     <div class="meter-head"><span>the meter</span><b id="l-state">live</b></div>
     <div class="meter-body">
       <div class="meter-figs">
@@ -76,7 +76,7 @@
   </div>
 </div></section>
 
-<section id="wall" class="section"><div class="wrap">
+<section id="wall" class="section band ink" style="border-top:0"><div class="wrap">
   <p class="kicker">02 · The wall</p>
   <h2>No route out, so no clever workaround</h2>
   <div class="twocol">
@@ -125,6 +125,17 @@
   </svg><figcaption class="figcap">One machine, one gap, one counter. The wall is virtax's egress rule and the bill is virtax's data disk.</figcaption></div>
 </div></section>
 
+<section class="band accent"><div class="wrap">
+  <p class="kicker">The limit</p>
+  <p class="big">500 tokens for the run. Not one more, and every call that tries is declined before it is forwarded.</p>
+  <div class="facts" style="border-top:1px solid #F6C9CE;margin-top:var(--s-6)">
+    <div><b style="color:#FFF3F0">495<span style="color:#F6C9CE">/</span>500</b><span style="color:#F6C9CE">tokens held</span></div>
+    <div><b style="color:#FFF3F0">4</b><span style="color:#F6C9CE">declined</span></div>
+    <div><b style="color:#FFF3F0">0</b><span style="color:#F6C9CE">spent on a decline</span></div>
+    <div><b style="color:#FFF3F0">13</b><span style="color:#F6C9CE">lines in the ledger</span></div>
+  </div>
+</div></section>
+
 <section id="bill" class="section"><div class="wrap">
   <p class="kicker">03 · The statement</p>
   <h2>Every call, with its verdict and its price</h2>
@@ -143,16 +154,10 @@
   <p class="fine" style="margin-top:var(--s-3)">From a recorded run. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md">The ledger format</a> and the <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/ledger-example.jsonl">example file</a>.</p>
 </div></section>
 
-<section id="proof" class="section"><div class="wrap">
+<section id="proof" class="section band ink" style="border-top:0"><div class="wrap">
   <p class="kicker">04 · Proof</p>
   <h2>Every number here comes from a run</h2>
   <p class="lead">Twenty two checks on a live cluster and twenty three with no cluster at all, from one command each. The run logs are in the repository.</p>
-  <div class="facts">
-    <div><b>495<span style="color:var(--muted)">/</span>500</b><span>tokens held, serial run</span></div>
-    <div><b>600<span style="color:var(--muted)">/</span>200</b><span>drawn before the parallel fix</span></div>
-    <div><b>193<span style="color:var(--muted)">/</span>200</b><span>held under ten parallel calls</span></div>
-    <div><b>0</b><span>keys in the agent</span></div>
-  </div>
   <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
     <p class="lead">The hard part was the limit under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
     <div><p class="lead" style="margin-bottom:var(--s-4)">Viltrum reserves before it allows and holds the reservation until the call finishes. A call that would cross the line is declined before it is forwarded, and costs nothing.</p><div class="stamp">declined at the line<span>egress none · enforced by the platform</span></div></div>

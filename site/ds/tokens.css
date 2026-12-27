@@ -10,41 +10,50 @@
      · card-network vocabulary for state: AUTHORISED / DECLINED / HELD / PARTIAL
      · money columns right aligned in tabular figures, currency in its own cell
 
-   The 60/30/10 split is by area:
-     60%  statement paper   the ground and every field
-     30%  statement ink     type, rules, the closing slab
-     10%  bank ink blue     the accent: authorised, live, the one link that matters
 
-   Red and ochre are not accent. They are verdicts, and they never decorate.
+   The 60/30/10 split is by area, and it is audited, not asserted:
+     60%  statement paper   #F7E5C7   the ground and every field
+     30%  emerald ink       #064E3B   type, rules, the closing slab
+     10%  signal red        #C81B2B   declined, live, the stamp
+
+   Rules that keep the split honest:
+     · The accent is a FILL, never a text colour, so it can carry a word safely.
+     · #F5223E is the pure reference red; it is only used where no text sits on it.
+       A fill that carries text uses #C81B2B, which reaches 5.3:1 with cream.
+     · The accent may appear at most once per band of the page. A page with five
+       red marks has no accent, it has a second ink.
+     · Ink covers about a third: type, every rule, the table heads and the footer
+       slab. If a page measures under 25% ink it looks washed out, over 35% it
+       looks heavy, so the slab is the ballast.
    --------------------------------------------------------------------------- */
 
 :root {
   /* 60 · ground ------------------------------------------------------------ */
-  --paper: #F3EFE4;          /* statement stock */
-  --panel: #FBF8F0;          /* a field, a table, a printed block */
-  --panel-2: #EDE7D7;        /* a filled field, the folio strip */
+  --paper: #F7E5C7;          /* statement stock */
+  --panel: #FCF1DE;          /* a field, a table, a printed block */
+  --panel-2: #EFDAB4;        /* a filled field, the folio strip */
 
   /* 30 · ink --------------------------------------------------------------- */
-  --ink: #16150F;            /* type, rules, the closing slab */
-  --ink-2: #38342A;          /* body copy */
-  --muted: #6E6555;          /* field labels, captions */
-  --rule: #C9C0AB;           /* hairline between rows */
-  --rule-soft: #DED6C3;      /* hairline inside a table */
+  --ink: #064E3B;            /* type, rules, the closing slab */
+  --ink-2: #0F5B47;          /* body copy */
+  --muted: #5F5E45;          /* field labels, captions */
+  --rule: #D9C49C;           /* hairline between rows */
+  --rule-soft: #E6D5B6;      /* hairline inside a table */
   --rule-strong: #16150F;    /* the rule above a total */
-  --on-ink: #F3EFE4;
-  --on-ink-dim: #BDB4A0;
-  --on-ink-faint: #8C8371;
-  --on-ink-link: #E8E2D2;
+  --on-ink: #F7E5C7;
+  --on-ink-dim: #D8C6A2;
+  --on-ink-faint: #B5A480;
+  --on-ink-link: #F3E6CC;
 
   /* 10 · accent ------------------------------------------------------------ */
-  --accent: #1E3A5F;         /* bank ink blue */
-  --accent-soft: #C9D6E4;    /* tint of the accent, for a filled state */
+  --accent: #C81B2B;         /* signal red, darkened for text */
+  --accent-soft: #F6C9CE;    /* tint of the accent, for a quiet filled state */
 
   /* verdicts, semantic only ------------------------------------------------ */
-  --ok: #1E3A5F;             /* AUTHORISED, in the accent: approval is the system's own colour */
-  --no: #9E2B25;             /* DECLINED, stamp red */
-  --mid: #7A5A10;            /* PARTIAL, HELD, in ochre */
-  --stamp: #9E2B25;
+  --ok: #064E3B;             /* AUTHORISED: the ink itself, so approval needs no new colour */
+  --no: #C81B2B;             /* DECLINED: the accent, filled */
+  --mid: #FCD3A2;            /* PARTIAL, HELD: soft apricot, ink text */
+  --stamp: #C81B2B;          /* the stamp is the accent, because it is a verdict */
 
   /* type ------------------------------------------------------------------- */
   --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;

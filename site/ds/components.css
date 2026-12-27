@@ -71,15 +71,22 @@ img, svg { max-width: 100%; }
 }
 
 /* 5 · verdict word -------------------------------------------------------- */
+/* a verdict is a filled block, not coloured text: it survives any ground,
+   reads as a stamp, and lets the accent carry its own word at AA contrast */
 .word {
   display: inline-block;
-  font: var(--weight-body) 11px/1 var(--font-mono);
+  font: var(--weight-body) 10.5px/1 var(--font-mono);
   letter-spacing: var(--track-label); text-transform: uppercase;
-  padding-bottom: 3px; border-bottom: 1px solid currentColor;
+  padding: 6px 8px 5px;
 }
-.word.ok { color: var(--ok); }
-.word.no { color: var(--no); }
-.word.mid { color: var(--mid); }
+.word.ok { background: var(--ok); color: var(--ok-ink); }
+.word.no { background: var(--no); color: var(--no-ink); }
+.word.mid { background: var(--mid); color: var(--mid-ink); }
+/* the quiet variant, for a verdict inside a sentence */
+.word.line { background: none; padding: 0 0 3px; border-bottom: 1px solid currentColor; }
+.word.line.ok { color: var(--ok); }
+.word.line.no { color: var(--no); }
+.word.line.mid { color: var(--mid-ink); }
 
 /* 6 · type helpers -------------------------------------------------------- */
 .kicker {
@@ -172,6 +179,24 @@ h3 { font: var(--weight-bold) var(--size-h3)/1.3 var(--font-serif); margin-botto
 .facts span { display: block; font: var(--weight-body) 10px/1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin-top: var(--s-2); }
 
 /* 11 · meter -------------------------------------------------------------- */
+/* the ink variant: the meter is the one dark block on the page, so the split
+   has real mass instead of a few hairlines */
+.meter.dark { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.meter.dark .meter-head { border-bottom: 1px solid var(--on-ink-faint); color: var(--on-ink-dim); }
+.meter.dark .meter-head b { color: var(--on-ink); }
+.meter.dark .meter-body { background: var(--ink); }
+.meter.dark .field { background: transparent; border-color: var(--on-ink-faint); }
+.meter.dark .field > span { color: var(--on-ink-faint); }
+.meter.dark .field > b { color: var(--on-ink); }
+.meter.dark .meter-foot { border-top: 1px solid var(--on-ink-faint); color: var(--on-ink-dim); }
+.meter.dark .meter-out { color: var(--on-ink-dim); }
+.meter.dark .meter-out.answer { color: var(--on-ink); }
+.meter.dark .cta { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.meter.dark .cta:hover { background: transparent; color: var(--paper); }
+.meter.dark .word.ok { background: var(--on-ink); color: var(--ink); }
+.meter.dark .word.mid { background: var(--mid); color: var(--mid-ink); }
+.meter.dark .word.no { background: var(--accent-bright); color: #FFF3F0; }
+.meter.dark #l-state, .meter.dark .meter-head b { color: var(--accent-bright); }
 .meter { border: var(--border-strong); background: var(--panel); }
 .meter-head {
   display: flex; justify-content: space-between; align-items: center;
@@ -194,6 +219,23 @@ h3 { font: var(--weight-bold) var(--size-h3)/1.3 var(--font-serif); margin-botto
 .accordion summary::after { content: "+"; font: var(--weight-body) 18px/1 var(--font-mono); color: var(--muted); }
 .accordion details[open] summary::after { content: "\2212"; }
 .accordion p { margin-top: var(--s-3); color: var(--ink-2); max-width: 70ch; }
+
+/* 12b · bands ------------------------------------------------------------- */
+.band { padding-block: var(--s-8); }
+.band.ink { background: var(--ink); color: var(--on-ink); }
+.band.ink h2, .band.ink .kicker { color: var(--on-ink); }
+.band.ink .kicker { color: var(--on-ink-faint); }
+.band.ink p { color: var(--on-ink-dim); }
+.band.accent { background: var(--accent); color: var(--no-ink); }
+.band.accent .kicker { color: #F6C9CE; }
+.band.accent h2 { color: var(--no-ink); }
+.band.ink .fig svg { color: var(--on-ink); }
+.band.ink .fg-t { fill: var(--on-ink); }
+.band.ink .fg-s { fill: var(--on-ink-dim); }
+.band.ink .fg-l { fill: var(--on-ink-faint); }
+.band.ink .figcap { color: var(--on-ink-dim); }
+.band.ink .panel { background: transparent; border-color: var(--on-ink-faint); }
+.band.accent .big { font: var(--weight-bold) clamp(30px,4vw,54px)/1.04 var(--font-serif); letter-spacing: -.02em; max-width: 26ch; }
 
 /* 13 · footer and machine line -------------------------------------------- */
 .foot { background: var(--ink); color: var(--paper); padding: var(--s-9) 0 var(--s-7); }

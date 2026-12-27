@@ -101,9 +101,12 @@ $ vx whoami && vx node list
 
 This step is not optional and it is not obvious. virtax sends a machine's traffic
 out through the host's own routing, so if the host's `FORWARD` policy is `DROP`
-(which Docker sets), every machine with `egress all` is silently cut off: no
-error, no log, just timeouts from inside the machine. The proxy machine needs
-egress, so this must be right before anything else runs.
+(which Docker sets), every machine with `egress all` is cut off. On virtax 0.1.21
+and 0.1.22 that happens silently: no error, no log, just timeouts from inside the
+machine. From 0.1.23 the worker says so in its log when the host's own rules drop
+what machines send out, and it still does not touch your firewall, so the rules
+below remain the fix. The proxy machine needs egress, so this must be right before
+anything else runs.
 
 ```console
 $ sudo iptables -S FORWARD | head -1

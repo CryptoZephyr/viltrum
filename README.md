@@ -144,7 +144,8 @@ no key.
 
 | Claim | Result | Proof | Real or simulated |
 | --- | --- | --- | --- |
-| The wall holds both ways | egress all reaches HTTP and ICMP, egress none reaches neither | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster |
+| The wall holds both ways | egress all reaches HTTP and ICMP, egress none reaches neither | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster, virtax 0.1.21 |
+| A defect this repo found was fixed upstream | [2369](https://github.com/boxd-sh/virtax/issues/2369) closed, fixed in virtax 0.1.23 | the issue thread, [release 0.1.23](https://github.com/boxd-sh/virtax/releases/tag/v0.1.23) | upstream, not ours |
 | The meter sees every call | 12 of 12 calls in the ledger | `test_all.py` | real cluster, real vendor |
 | The cap holds | 495 of 500 spent, 8 allowed, 4 refused | `test_all.py` | real cluster |
 | An oversized ask is clamped | asked 1000 with 300 left, spent 291, `clamped: true` | `tests/local/test_proxy.py` | simulated upstream |
@@ -279,7 +280,9 @@ vx machine create "$CD" --point "$P" --net eth0="$NET" --name rewound
 
 `deploy.md` goes from a bare server to a running supervisor, including the two firewall rules
 that egress needs on a host whose `FORWARD` policy is `DROP`. That step is required, not a
-footnote, and the guide ends with a check that proves egress works before anyone runs a match.
+footnote: virtax 0.1.21 and 0.1.22 cut those machines off without saying anything, and 0.1.23
+warns in the worker log but leaves the fix to you. The guide ends with a check that proves
+egress works before anyone runs a match.
 
 ## Environment variables
 
@@ -325,7 +328,9 @@ Three defects found while building this are filed upstream with reproductions:
 [2189](https://github.com/boxd-sh/virtax/issues/2189) points and logs,
 [2200](https://github.com/boxd-sh/virtax/issues/2200) the single-node install, and
 [2369](https://github.com/boxd-sh/virtax/issues/2369) egress dropped under a `DROP` forward
-policy. `deploy.md` carries the workaround for each.
+policy. 2369 was fixed in virtax 0.1.23, which now logs when the host's rules drop what
+machines send out; this repository runs on 0.1.21, so `deploy.md` carries the two rules that
+make egress work there. `deploy.md` carries the workaround for the other two.
 
 ## What is new
 
@@ -344,6 +349,8 @@ Written during the hackathon, on top of virtax rather than inside it:
 - **A wall that is the platform's rule.** The agent is started with `egress none`, so the
   refusal comes from virtax, not from anything this repository maintains.
 - **Three defects found in virtax and filed with reproductions:** 2189, 2200, 2369.
+  The third was closed by the maintainer and fixed in 0.1.23, which now logs when the host's
+  own rules drop what machines send out.
 
 ## Built for
 

@@ -1,6 +1,6 @@
 # Viltrum
 
-**Put your agent on an allowance.** A hard token cap it cannot reach around, and a bill it cannot avoid.
+**Put your agent on an allowance.** A hard token cap it cannot reach around, and a bill it cannot avoid. Open source, Apache-2.0, all of it.
 
 An agent gets a repo, a job and an API key. It reads files, runs commands and calls a
 model, and three things can go wrong without anything inside the agent noticing: it can
@@ -72,6 +72,13 @@ dependencies outside the standard library.
 
 It is not a fork of virtax, it has no token, and there is no hosted service: the wall, the
 bill and the sleep are platform primitives that this design leans on deliberately.
+
+Everything in this repository is Apache-2.0, including the supervisor, the proxy, the
+adapter and the site. That is worth saying plainly because virtax itself is three licences:
+its edge, meaning the SDK, the CLI, the API and the protocol, is Apache-2.0, and its core,
+the virtual machine monitor and the control plane, is source-available under PolyForm
+Noncommercial with a small-company exception. Nothing here depends on the noncommercial
+part being open, and nothing here re-licenses it.
 
 ## How it works
 

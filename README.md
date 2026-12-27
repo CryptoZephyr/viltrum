@@ -13,7 +13,7 @@ its only route out, it holds the vendor key, it reserves before it allows, and i
 a call that would cross the budget instead of forwarding it. Every call lands as one JSON
 line on a ledger kept on a disk that outlives the machine.
 
-[Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
+[Watch it, 2:08](https://youtu.be/BMG9sx_Ew6A) · [Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
 
 **Do this, see that, in about a minute:**
 

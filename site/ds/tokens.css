@@ -48,6 +48,7 @@
   /* 10 · accent ------------------------------------------------------------ */
   --accent: #C81B2B;         /* signal red, darkened for text */
   --accent-soft: #F6C9CE;    /* tint of the accent, for a quiet filled state */
+  --accent-bright: #F5223E;  /* the pure reference red: no text ever sits on it */
 
   /* verdicts, semantic only ------------------------------------------------ */
   --ok: #064E3B;             /* AUTHORISED: the ink itself, so approval needs no new colour */

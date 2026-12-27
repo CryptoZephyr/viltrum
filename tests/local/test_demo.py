@@ -18,10 +18,11 @@ spec.loader.exec_module(demo)
 
 
 class Visitor:
-    """Stands in for a request: the limiter only reads client_address."""
+    """Stands in for a request: the limiter reads the forwarded header, then the socket."""
 
-    def __init__(self, ip):
+    def __init__(self, ip, forwarded=None):
         self.client_address = (ip, 1234)
+        self.headers = {"x-forwarded-for": forwarded} if forwarded else {}
 
 
 class Throttle(unittest.TestCase):
@@ -48,6 +49,15 @@ class Throttle(unittest.TestCase):
             self.assertEqual(allowed, [False, False, False, True, True])
         finally:
             demo.RATE_PER_HOUR = 240
+
+    def test_the_forwarded_visitor_is_counted_not_the_ingress(self):
+        # behind the ingress every request arrives from the proxy address
+        a = Visitor("127.0.0.1", forwarded="203.0.113.7")
+        b = Visitor("127.0.0.1", forwarded="203.0.113.8, 10.0.0.1")
+        for _ in range(15):
+            demo.Handler._throttled(a)
+        self.assertTrue(demo.Handler._throttled(a))
+        self.assertFalse(demo.Handler._throttled(b))
 
     def test_old_hits_age_out(self):
         v = Visitor("10.0.0.9")

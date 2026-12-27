@@ -136,7 +136,10 @@ class Handler(BaseHTTPRequestHandler):
         clears it, and a restart is also what gives the proxy a fresh budget.
         """
         now = time.time()
-        ip = self.client_address[0]
+        # behind the ingress every request arrives from the proxy, so the visitor is
+        # whoever the forwarded header names; without it everyone shares one bucket
+        ip = (self.headers.get("x-forwarded-for") or "").split(",")[0].strip() \
+            or self.client_address[0]
         with RATE_LOCK:
             hits = [t for t in RATE.get(ip, []) if now - t < RATE_WINDOW]
             hourly = [t for t in RATE["_all"] if now - t < 3600]

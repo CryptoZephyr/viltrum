@@ -102,6 +102,9 @@ def render(s, path):
     ok = s["reconciles"] and not over and not s["unreadable_lines"]
     out.append(f"bill    {'consistent' if ok else 'INCONSISTENT'}"
                f"  (sum of calls {s['spent_usd_from_calls']:.7f}, last line {s['spent_usd']:.7f})")
+    # Say where the dollars came from, so nobody reads them as the vendor's invoice.
+    out.append("rates   from the proxy's PRICES_JSON when the line was written,"
+               " not the vendor's published rate")
     return "\n".join(out), ok
 
 

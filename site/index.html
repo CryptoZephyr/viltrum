@@ -53,7 +53,7 @@
       <a class="cta" href="#try">Spend one call</a>
       <a class="cta ghost" href="docs.html">Read the docs</a>
     </div>
-    <p class="fine">Apache-2.0 · runs on virtax · 22 checks on a live cluster, 23 with no cluster at all</p>
+    <p class="fine">Apache-2.0 · runs on virtax · 22 checks on a live cluster, 28 with no cluster at all</p>
   </div>
 
   <div class="meter dark" id="try">
@@ -281,7 +281,9 @@
       if (r.status === 429) {
         const body = await r.json().catch(() => ({}));
         setWord("declined", "no");
-        out.textContent = "429 " + (body.error || "declined") + ". The proxy refused before it forwarded, so this click cost nothing.";
+        out.textContent = body.error === "throttled"
+          ? "Five calls per visitor per ten minutes, so this one was not sent. Nothing was spent."
+          : "429 " + (body.error || "declined") + ". The proxy refused before it forwarded, so this click cost nothing.";
       } else if (!r.ok) {
         const body = await r.json().catch(() => ({}));
         setWord("vendor busy", "mid");

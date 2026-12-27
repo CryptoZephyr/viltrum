@@ -17,6 +17,7 @@ import os
 import time
 import urllib.error
 import urllib.request
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,13 @@ PAGES = {
     "/ds/palettes.html": os.path.join(SITE, "ds", "palettes.html"),
 }
 CSS_PATHS = {"/ds/tokens.css", "/ds/components.css"}
+
+# demo throttle: five calls per visitor per ten minutes, 240 an hour in total
+RATE = {"_all": []}
+RATE_LOCK = threading.Lock()
+RATE_WINDOW = 600
+RATE_PER_VISITOR = 5
+RATE_PER_HOUR = 240
 PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
 PORT = int(os.environ.get("DEMO_PORT", "8000"))
@@ -112,9 +120,44 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send(404, '{"error":"not found"}')
 
+    def _throttled(self):
+        """Five calls per visitor per ten minutes, and a ceiling for the hour.
+
+        The demo spends real tokens, so an unlimited endpoint is a way to burn
+        the budget a judge was going to use. In memory on purpose: a restart
+        clears it, and a restart is also what gives the proxy a fresh budget.
+        """
+        now = time.time()
+        ip = self.client_address[0]
+        with RATE_LOCK:
+            hits = [t for t in RATE.get(ip, []) if now - t < RATE_WINDOW]
+            hourly = [t for t in RATE["_all"] if now - t < 3600]
+            RATE["_all"] = hourly
+            if len(hits) >= RATE_PER_VISITOR or len(hourly) >= RATE_PER_HOUR:
+                RATE[ip] = hits
+                return True
+            hits.append(now)
+            RATE[ip] = hits
+            hourly.append(now)
+            RATE["_all"] = hourly
+            return False
+
     def do_POST(self):
         if self.path != "/api/ask":
             self._send(404, '{"error":"not found"}')
+            return
+        if self._throttled():
+            self.send_response(429)
+            self.send_header("content-type", "application/json")
+            self.send_header("retry-after", str(RATE_WINDOW))
+            body = json.dumps({"error": "throttled",
+                               "detail": "five calls per visitor per ten minutes"}).encode()
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except BrokenPipeError:
+                pass
             return
         length = int(self.headers.get("content-length") or 0)
         if length:

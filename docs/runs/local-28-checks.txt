@@ -5,15 +5,15 @@ test_a_cut_reply_says_max_tokens (test_anthropic.TheTranslation.test_a_cut_reply
 test_a_messages_request_becomes_a_chat_request (test_anthropic.TheTranslation.test_a_messages_request_becomes_a_chat_request) ... ok
 test_a_plain_reply_ends_the_turn (test_anthropic.TheTranslation.test_a_plain_reply_ends_the_turn) ... ok
 test_a_messages_call_comes_back_as_a_message (test_anthropic.ThroughTheProxy.test_a_messages_call_comes_back_as_a_message) ... ok
-/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 46753)>
+/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 51237)>
   for index, test in enumerate(self):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 test_a_streamed_messages_call_is_anthropic_events_all_the_way (test_anthropic.ThroughTheProxy.test_a_streamed_messages_call_is_anthropic_events_all_the_way) ... ok
-/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 33749)>
+/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 44581)>
   for index, test in enumerate(self):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 test_the_meter_counts_it_like_any_other_call (test_anthropic.ThroughTheProxy.test_the_meter_counts_it_like_any_other_call) ... ok
-/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:84: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 53475)>
+/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:84: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 41837)>
   return self.run(*args, **kwds)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 test_a_missing_ledger_fails_loudly (test_bill.TheBill.test_a_missing_ledger_fails_loudly) ... ok
@@ -24,6 +24,13 @@ ok
 test_it_prints_a_table_a_person_can_read (test_bill.TheBill.test_it_prints_a_table_a_person_can_read) ... ok
 test_the_cap_shows_as_held (test_bill.TheBill.test_the_cap_shows_as_held) ... ok
 test_the_command_runs_on_a_file (test_bill.TheBill.test_the_command_runs_on_a_file) ... ok
+test_a_hundred_calls_cannot_overrun_the_budget (test_burst.Burst.test_a_hundred_calls_cannot_overrun_the_budget) ... 
+  100 calls, cap 400: 5 allowed, 95 refused, 285 spent
+ok
+test_five_calls_then_refused (test_demo.Throttle.test_five_calls_then_refused) ... ok
+test_old_hits_age_out (test_demo.Throttle.test_old_hits_age_out) ... ok
+test_one_visitor_does_not_block_another (test_demo.Throttle.test_one_visitor_does_not_block_another) ... ok
+test_the_hour_ceiling_stops_everyone (test_demo.Throttle.test_the_hour_ceiling_stops_everyone) ... ok
 test_a_call_under_the_cap_is_allowed (test_proxy.TheCap.test_a_call_under_the_cap_is_allowed) ... ok
 test_an_oversized_ask_is_clamped_not_refused (test_proxy.TheCap.test_an_oversized_ask_is_clamped_not_refused) ... ok
 test_parallel_calls_cannot_spend_the_same_budget (test_proxy.TheCap.test_parallel_calls_cannot_spend_the_same_budget) ... ok
@@ -32,15 +39,15 @@ test_a_second_proxy_continues_the_bill (test_proxy.TheLedger.test_a_second_proxy
 test_no_prompt_text_is_stored (test_proxy.TheLedger.test_no_prompt_text_is_stored) ... ok
 test_one_line_per_call_with_the_fields_a_bill_needs (test_proxy.TheLedger.test_one_line_per_call_with_the_fields_a_bill_needs) ... ok
 test_a_lost_client_does_not_leak_the_reservation (test_stream.TheStream.test_a_lost_client_does_not_leak_the_reservation) ... ok
-/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 47631)>
+/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 60501)>
   for index, test in enumerate(self):
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 test_a_lost_client_still_gets_billed (test_stream.TheStream.test_a_lost_client_still_gets_billed) ... ok
-/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:84: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 50487)>
+/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/unittest/suite.py:84: ResourceWarning: unclosed <socket.socket fd=3, family=2, type=1, proto=0, laddr=('127.0.0.1', 54745)>
   return self.run(*args, **kwds)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 
 ----------------------------------------------------------------------
-Ran 23 tests in 12.534s
+Ran 28 tests in 10.250s
 
 OK

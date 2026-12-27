@@ -18,7 +18,7 @@ line on a ledger kept on a disk that outlives the machine.
 **Do this, see that, in about a minute:**
 
 1. Open [viltrum.fast-wave.boxd.sh](https://viltrum.fast-wave.boxd.sh) and press **Spend one call**. The meter reserves, forwards to the vendor, counts the reply and writes a ledger line. Keep pressing: at the limit it declines and nothing is spent.
-2. Clone the repo and run `make check`. 23 checks on the cap, the clamp, ten parallel calls and the bill, with no cluster, no key and no network.
+2. Clone the repo and run `make check`. 28 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
 3. Run `make bill LEDGER=docs/runs/ledger-example.jsonl`. That is a real ledger from a recorded run, read back as a bill.
 
 The wall itself needs a machine to demonstrate, so it is written down rather than clickable:
@@ -150,7 +150,8 @@ no key.
 | A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 | `test_all.py` | real cluster |
 | The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `docs/LEDGER.md`, [example ledger](docs/runs/ledger-example.jsonl) | real cluster |
 | The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
-| The local suite passes | 23 checks in about 12 seconds | [run log](docs/runs/local-23-checks.txt) | no cluster needed |
+| The local suite passes | 28 checks in about 10 seconds | [run log](docs/runs/local-28-checks.txt) | no cluster needed |
+| A hundred calls at once | 100 calls against 400 tokens: 5 allowed, 95 refused, 285 spent | `tests/local/test_burst.py` | simulated upstream |
 
 ![The live page in the Statement system, with the meter spending a real call](docs/img/hero.png)
 
@@ -165,7 +166,7 @@ no key.
 | `harness.py` | the test rig: one primitive for a machine run, with cleanup |
 | `test_all.py` | the platform guarantees, one check each, needs a cluster |
 | `selftest.py` | the rig testing itself, needs a cluster |
-| `tests/local/` | 23 checks that need no cluster and no key |
+| `tests/local/` | 28 checks that need no cluster and no key |
 | `demo.py` | serves the site and forwards `/api/ask` to the proxy |
 | `site/` | the page, the docs, the terms and privacy pages, the design tokens |
 | `docs/` | architecture, threat model, ledger, runbook, recorded runs |
@@ -178,6 +179,15 @@ Two ways in. The proxy alone needs no cluster and no virtax.
 $ UPSTREAM=https://your-vendor/v1 API_KEY=sk-... CAP_TOKENS=500 \
     LEDGER_PATH=./runs/ledger.jsonl python3 proxy.py
 $ ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=x claude
+```
+
+The public demo runs the proxy under `demo-supervise.sh`, which restarts it on the hour so the
+token budget refills and restarts it within a second if the process dies. The demo server
+throttles a visitor to five calls per ten minutes, because the endpoint spends real tokens:
+
+```console
+$ ./demo-supervise.sh      # the proxy, 20000 tokens an hour
+$ python3 demo.py          # the page on :8000, five calls per visitor
 ```
 
 The whole supervisor needs a Linux host with KVM and virtax installed, which `deploy.md`
@@ -196,7 +206,7 @@ machine with `egress none`. When the run ends the ledger disk stays, with the bi
 
 | Command | What it covers | Needs |
 | --- | --- | --- |
-| `make check` | 23 checks: the cap, the clamp, ten parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter | nothing |
+| `make check` | 28 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter, the demo's throttle | nothing |
 | `python3 selftest.py` | 9 checks on the rig itself | a cluster |
 | `python3 test_all.py` | 22 checks on the platform guarantees | a cluster |
 | `make bill LEDGER=...` | reconciles a ledger and exits non-zero when the numbers disagree | a ledger file |
@@ -236,6 +246,7 @@ total                                3      51     131     0.0001725
 cap     182 of 200  held
 clamped 1 call(s) were cut to what was left
 bill    consistent  (sum of calls 0.0001725, last line 0.0001725)
+rates   from the proxy's PRICES_JSON when the line was written, not the vendor's published rate
 ```
 
 It exits non-zero when the numbers disagree, when a call went over the cap, or when a line

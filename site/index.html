@@ -67,7 +67,7 @@
       </div>
       <p class="fine" style="margin-bottom:var(--s-3)">A click spends about 600 of the 20000 tokens this page is allowed, through the same proxy the agent uses. Keep clicking and it declines at the line.</p>
       <button id="ask" class="cta block" type="button">spend one call</button>
-      <p class="meter-out" id="live-out">This is a real proxy on a real machine. A click reserves a reply, forwards it to the vendor, counts what came back and writes a ledger line. Keep going until the limit is reached.</p>
+      <p class="meter-out" id="live-out">Nothing spent on this page yet.</p>
     </div>
     <div class="meter-foot">limit 20000 · one ledger line per call · declined calls cost nothing</div>
   </div>
@@ -329,7 +329,7 @@
 
   fetch("/api/who", { cache: "no-store" })
     .then((r) => r.ok ? r.json() : null)
-    .then((w) => { if (w && w.ask_tokens) ask.textContent = `ask for ${w.ask_tokens} tokens`; })
+    .then((w) => { if (w && w.ask_tokens) ask.textContent = `spend ${w.ask_tokens} tokens`; })
     .catch(() => {})
     .finally(() => state());
 })();

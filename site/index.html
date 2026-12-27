@@ -245,6 +245,12 @@
       if (state) { state.textContent = "live"; state.dataset.state = "live"; }
       return true;
     } catch (e) {
+      if (e && e.name === "AbortError") {
+        // the call was cut, not the demo: leave the button alive and say what happened
+        setWord("declined", "no");
+        out.textContent = "The vendor did not answer within a hundred seconds, so this call was cut. The ledger has the rest.";
+        return;
+      }
       if (!offline) {
         offline = true; ask.disabled = true; setWord("asleep");
         const badge = $("l-state");
@@ -277,7 +283,15 @@
     timer = setInterval(state, 2000);
     let raw = "", usage = null;
     try {
-      const r = await fetch("/api/ask", { method: "POST", cache: "no-store" });
+      // a vendor that never answers must not leave the button disabled forever
+      const cut = new AbortController();
+      const timer = setTimeout(() => cut.abort(), 100000);
+      let r;
+      try {
+        r = await fetch("/api/ask", { method: "POST", cache: "no-store", signal: cut.signal });
+      } finally {
+        clearTimeout(timer);
+      }
       if (r.status === 429) {
         const body = await r.json().catch(() => ({}));
         setWord("declined", "no");

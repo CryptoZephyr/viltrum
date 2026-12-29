@@ -64,43 +64,47 @@ def disk_for(name: str, image: str) -> str:
     raise SystemExit(f"disk {name} never became ready")
 
 
+def list_machines() -> dict:
+    """Every machine's name by its id."""
+    return {l.split()[0]: l.split()[1] for l in vx("vx machine list 2>/dev/null").splitlines()
+            if l.startswith("mch_")}
+
+
+def remove_machines(ids, timeout: int = 150) -> list:
+    """Stop machines and wait until they are gone. Returns any that would not go.
+
+    A machine can't be removed while it is still stopping, and it holds its disks until
+    it is gone, so a removal is asked for again until the machine leaves the list.
+    """
+    left, said = list(ids), ""
+    for m in left:
+        vx(f"vx machine stop {m} >/dev/null 2>&1")
+    end = time.time() + timeout
+    while left:
+        for m in left:
+            said = vx(f"vx machine remove {m} 2>&1").strip() or said
+        time.sleep(2)
+        there = list_machines()
+        left = [m for m in left if m in there]
+        if left and time.time() > end:
+            print(f"still there after {timeout}s: {', '.join(left)}. The last answer: {said[-300:]}", flush=True)
+            break
+    if ids:
+        time.sleep(4)  # the disks are let go a moment after the machine
+    return left
+
+
 def drop_machines(names) -> None:
-    out = vx("vx machine list 2>/dev/null")
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and parts[0].startswith("mch_") and parts[1] in names:
-            vx(f"vx machine stop {parts[0]} >/dev/null 2>&1")
-            vx(f"vx machine remove {parts[0]} >/dev/null 2>&1")
+    remove_machines([m for m, name in list_machines().items() if name in names])
 
 
 def remove_all_machines() -> None:
-    """Stop every machine, wait for it, remove it, and wait for the disk release."""
-    ids = [l.split()[0] for l in vx("vx machine list 2>/dev/null").splitlines()
-           if l.startswith("mch_")]
-    for m in ids:
-        vx(f"vx machine stop {m} >/dev/null 2>&1")
-    for _ in range(20):
-        time.sleep(2)
-        if "stopped" in vx("vx machine list 2>/dev/null") or not ids:
-            break
-    for m in ids:
-        vx(f"vx machine remove {m} >/dev/null 2>&1")
-    for _ in range(20):
-        time.sleep(2)
-        if not vx("vx machine list 2>/dev/null").strip().count("mch_"):
-            break
-    time.sleep(6)
+    remove_machines(list(list_machines()))
 
 
 def drop_all() -> None:
     """Clear the cluster: every machine, then every disk. A test run owns it."""
-    out = vx("vx machine list 2>/dev/null")
-    for line in out.splitlines():
-        parts = line.split()
-        if parts and parts[0].startswith("mch_"):
-            vx(f"vx machine stop {parts[0]} >/dev/null 2>&1")
-            vx(f"vx machine remove {parts[0]} >/dev/null 2>&1")
-    time.sleep(6)
+    remove_all_machines()
     out = vx("vx disk list 2>/dev/null")
     for line in out.splitlines():
         parts = line.split()
@@ -139,8 +143,12 @@ def create(disk: str, net: str, name: str, script: str, egress: str, mem: str = 
         if mid:
             break
         if "has the disk as a block" in out:
-            remove_all_machines()
-            time.sleep(8)
+            # Only the machine that holds it goes. Clearing them all once took the proxy
+            # out from under the agent that was about to use it.
+            wanted = [disk] + ([block.split("=", 1)[1]] if block else [])
+            remove_machines([m for m in list_machines()
+                             if any(d in vx(f"vx machine get {m} 2>/dev/null") for d in wanted)])
+            time.sleep(4)
             continue
         break
     if not mid:

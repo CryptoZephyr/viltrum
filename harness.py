@@ -23,6 +23,8 @@ import shlex
 import subprocess
 import time
 
+import viltrum
+
 LOCAL = os.environ.get("VIRTAX_LOCAL") == "1"
 SSH = [] if LOCAL else ["ssh", "-o", "StrictHostKeyChecking=no", "-p", "2222", "ubuntu@127.0.0.1"]
 API = os.environ.get("VIRTAX_API", "10.0.2.15")
@@ -106,18 +108,7 @@ class Rig:
         for p in [l.split()[0] for l in vx("vx point list 2>/dev/null").splitlines()
                   if l.startswith("pnt_")]:
             vx(f"vx point remove {p} >/dev/null 2>&1")
-        ids = self.machines()
-        for m in ids:
-            vx(f"vx machine stop {m} >/dev/null 2>&1")
-        for m in ids:
-            self.wait_phase(m, "stopped", timeout=40)
-        for m in ids:
-            vx(f"vx machine remove {m} >/dev/null 2>&1")
-        for _ in range(20):
-            if not self.machines():
-                break
-            time.sleep(2)
-        time.sleep(4)
+        viltrum.remove_machines(self.machines())
         for line in vx("vx disk list 2>/dev/null").splitlines():
             parts = line.split()
             if len(parts) >= 2 and parts[0].startswith("dsk_") and parts[1] not in keep_disks:
@@ -230,19 +221,6 @@ class Rig:
             time.sleep(2)
 
         if not keep:
-            vx(f"vx machine stop {mid} >/dev/null 2>&1")
-            self.wait_phase(mid, "stopped", timeout=40)
-            gone = False
-            for _ in range(12):
-                vx(f"vx machine remove {mid} >/dev/null 2>&1")
-                for _ in range(5):
-                    if mid not in self.machines():
-                        gone = True
-                        break
-                    time.sleep(2)
-                if gone:
-                    break
-                time.sleep(3)
-            time.sleep(3)
+            viltrum.remove_machines([mid])
             vx(f"vx disk remove {boot} >/dev/null 2>&1")
         return Result(name, mid, log.replace(SENTINEL, ""), time.time() - started, ok)

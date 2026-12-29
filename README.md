@@ -18,7 +18,7 @@ line on a ledger kept on a disk that outlives the machine.
 **Do this, see that, in about a minute:**
 
 1. Open [viltrum.fast-wave.boxd.sh](https://viltrum.fast-wave.boxd.sh) and press **Spend one call**. The meter reserves, forwards to the vendor, counts the reply and writes a ledger line. Keep pressing: at the limit it declines and nothing is spent.
-2. Clone the repo and run `make check`. 59 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
+2. Clone the repo and run `make check`. 63 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
 3. Run `make bill LEDGER=docs/runs/ledger-example.jsonl`. That is a real ledger from a recorded run, read back as a bill.
 
 The wall itself needs a machine to demonstrate, so it is written down rather than clickable:
@@ -158,7 +158,7 @@ no key.
 | A point resumes rather than restarts | 25 lines, one first line, counter 13 to 25 | `test_all.py` | real cluster |
 | The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `docs/LEDGER.md`, [example ledger](docs/runs/ledger-example.jsonl) | real cluster |
 | The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
-| The local suite passes | 59 checks in about 40 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
+| The local suite passes | 63 checks in about 40 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
 | A hundred calls at once | 100 calls against 400 tokens: 5 allowed, 95 refused, 285 spent | `tests/local/test_burst.py` | simulated upstream |
 
 ![The live page in the Statement system, with the meter spending a real call](docs/img/hero.png)
@@ -174,7 +174,7 @@ no key.
 | `harness.py` | the test rig: one primitive for a machine run, with cleanup |
 | `test_all.py` | the platform guarantees, one check each, needs a cluster |
 | `selftest.py` | the rig testing itself, needs a cluster |
-| `tests/local/` | 59 checks that need no cluster and no key |
+| `tests/local/` | 63 checks that need no cluster and no key |
 | `demo.py` | serves the site and forwards `/api/ask` to the proxy |
 | `site/` | the page, the docs, the terms and privacy pages, the design tokens |
 | `docs/` | architecture, threat model, ledger, runbook, recorded runs |
@@ -214,7 +214,7 @@ machine with `egress none`. When the run ends the ledger disk stays, with the bi
 
 | Command | What it covers | Needs |
 | --- | --- | --- |
-| `make check` | 59 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter, the demo's throttle | nothing |
+| `make check` | 63 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter, the demo's throttle | nothing |
 | `python3 selftest.py` | 9 checks on the rig itself | a cluster |
 | `python3 test_all.py` | 22 checks on the platform guarantees | a cluster |
 | `make bill LEDGER=...` | reconciles a ledger and exits non-zero when the numbers disagree | a ledger file |

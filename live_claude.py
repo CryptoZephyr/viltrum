@@ -211,8 +211,10 @@ def judge(log: str, recs: list, cap: int, key: str) -> list:
     return [
         ("the agent's machine reaches nothing outside", "DOOR open" not in log and log.count("DOOR shut") == 3,
          "%d of 3 addresses shut" % log.count("DOOR shut")),
-        ("the agent holds no vendor key", "KEYS 0 " in log and (not key or key not in log), "a placeholder only"),
-        ("a real Claude Code ran", "VERSION %s" % VERSION in log, "version %s" % VERSION),
+        ("the agent holds no vendor key", "KEYS 0 " in log and (not key or key not in log),
+         "a placeholder only" if "KEYS 0 " in log else "never got that far"),
+        ("a real Claude Code ran", "VERSION %s" % VERSION in log,
+         "version %s" % VERSION if "VERSION %s" % VERSION in log else "never started"),
         ("it did real work through the proxy", bool(tools) and bool(allowed),
          "%d tool calls, %d paid calls" % (len(tools), len(allowed))),
         ("the cap held", bool(recs) and spent <= cap, "spent %d of %d" % (spent, cap)),

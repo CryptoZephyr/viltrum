@@ -29,24 +29,11 @@ def load_env(path):
     return out
 
 
-def clear_machines():
-    for line in w.vx("vx machine list 2>/dev/null").splitlines():
-        parts = line.split()
-        if parts and parts[0].startswith("mch_"):
-            w.vx(f"vx machine stop {parts[0]} >/dev/null 2>&1")
-    time.sleep(8)
-    for line in w.vx("vx machine list 2>/dev/null").splitlines():
-        parts = line.split()
-        if parts and parts[0].startswith("mch_"):
-            w.vx(f"vx machine remove {parts[0]} >/dev/null 2>&1")
-    time.sleep(6)
-
-
 def main():
     env = load_env(ENVFILE)
     base, model, key = env["DAHL_BASE"].rstrip("/"), env["DAHL_MODEL"], env["DAHL_KEY"]
     net = w.net_id()
-    clear_machines()
+    w.remove_all_machines()
     print(f"network {net}\n")
 
     body = json.dumps({"model": model, "max_tokens": 24,
@@ -81,7 +68,7 @@ def main():
         print(f"  ledger lines on the disk when it started: {start.group(1) if start else '?'}")
         for r in recs:
             print("  " + json.dumps(r))
-        clear_machines()
+        w.remove_all_machines()
         return int(start.group(1)) if start else -1, recs
 
     first_start, first_recs = one_run("one")

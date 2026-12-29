@@ -15,6 +15,10 @@ test_the_command_runs_on_a_file (test_bill.TheBill.test_the_command_runs_on_a_fi
 test_a_hundred_calls_cannot_overrun_the_budget (test_burst.Burst.test_a_hundred_calls_cannot_overrun_the_budget) ... 
   100 calls, cap 400: 2 allowed, 98 refused, 98 spent
 ok
+test_a_dropped_machine_is_gone_when_the_call_returns (test_cluster.TheDriver.test_a_dropped_machine_is_gone_when_the_call_returns) ... ok
+test_a_held_disk_costs_only_the_machine_that_holds_it (test_cluster.TheDriver.test_a_held_disk_costs_only_the_machine_that_holds_it) ... ok
+test_a_machine_that_will_not_go_is_named (test_cluster.TheDriver.test_a_machine_that_will_not_go_is_named) ... ok
+test_the_harness_leaves_nothing_behind (test_cluster.TheDriver.test_the_harness_leaves_nothing_behind) ... ok
 test_a_plain_call_is_cut_too (test_deadline.Deadline.test_a_plain_call_is_cut_too) ... 
   plain call cut after 1.2s, 502, one ledger line
 ok
@@ -83,6 +87,6 @@ test_a_lost_client_does_not_leak_the_reservation (test_stream.TheStream.test_a_l
 test_a_lost_client_still_gets_billed (test_stream.TheStream.test_a_lost_client_still_gets_billed) ... ok
 
 ----------------------------------------------------------------------
-Ran 59 tests in 39.170s
+Ran 63 tests in 38.342s
 
 OK

@@ -49,7 +49,7 @@ def test_wall(net):
 
 def test_meter(net):
     """The proxy meters tokens and the budget cannot be overrun."""
-    w.drop_machines({"wprox", "wagent"})
+    w.drop_machines({"wprox", "wagent", "t-open", "t-wall"})
     time.sleep(8)
     pm, ip = w.start_proxy(net, 500)
     am = w.run_agent(net, ip, 12)
@@ -126,7 +126,7 @@ def test_hibernate(net):
 
 def test_max_tokens(net):
     """A call asking for more than the budget gets clamped, not honoured."""
-    w.drop_machines({"wprox", "wagent"})
+    w.drop_machines({"wprox", "wagent", "t-key", "t-hib"})
     time.sleep(8)
     pm, ip = w.start_proxy(net, 300, upstream="stub")
     w.run_agent(net, ip, 4, max_tokens=1000)
@@ -223,6 +223,7 @@ def test_parallel(net):
     the same remaining budget and the cap ends up three times over.
     """
     print("\n-- parallel calls")
+    w.drop_machines({"wprox", "wagent", "t-probe"})
     pm, ip = w.start_proxy(net, 200, upstream="stub", disk_name="wprox-par",
                            stub_delay=1.5, name="wprox-par")
     loop = (

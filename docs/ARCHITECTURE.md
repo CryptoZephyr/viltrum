@@ -20,7 +20,7 @@ why it is built that way.
                                         |
                               +---------------------------+
                               | agent machine  10.64.0.3  |   egress none
-                              |   Claude Code, Codex,     |
+                              |   Claude Code,            |
                               |   or any client           |
                               +---------------------------+
 

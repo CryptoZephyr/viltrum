@@ -1,7 +1,7 @@
 .PHONY: help check bill rig test clean
 
 help:
-	@echo "make check   the promise, no cluster needed (7 tests, about 4 seconds)"
+	@echo "make check   the promise, no cluster needed (about half a minute)"
 	@echo "make bill    LEDGER=path  read a ledger and print the bill (no cluster)"
 	@echo "make rig     the harness testing itself (9 checks, about 3 minutes)"
 	@echo "make test    the guarantees on a live cluster (22 checks, about 10 minutes)"

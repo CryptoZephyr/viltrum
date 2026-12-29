@@ -18,7 +18,12 @@ usage block is what gets counted. With UPSTREAM unset, a local stub answers in
 OpenAI's shape, so the meter, the cap and the ledger can be tested for nothing.
 
     CAP_TOKENS=500 UPSTREAM=https://api.example.com API_KEY=... python3 proxy.py
+    python3 proxy.py --cap 500 --port 8080 --ledger /tmp/ledger
+
+An argument wins over its variable. The key has no argument, because arguments
+can be read by every process on the machine.
 """
+import argparse
 import json
 import os
 import socket
@@ -64,14 +69,18 @@ DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL", "")
 # The name of the output limit this vendor obeys on a chat call. OpenAI's newer
 # models refuse max_tokens; other vendors ignore max_completion_tokens in silence,
 # which is the worse way to be wrong, so max_tokens is the default.
-CHAT_LIMIT_FIELD = os.environ.get("CHAT_LIMIT_FIELD") or (
-    "max_completion_tokens" if "//api.openai.com" in UPSTREAM else "max_tokens")
+CHAT_LIMIT_FIELD = os.environ.get("CHAT_LIMIT_FIELD", "")
+# Other vendors to try when the first is full or down. See routes().
+FALLBACKS = json.loads(os.environ.get("FALLBACKS") or "[]")
+# How long the first vendor may stay silent before the next one is tried.
+FIRST_TIMEOUT = float(os.environ.get("FIRST_TIMEOUT") or UPSTREAM_TIMEOUT)
 
 
 LOCK = threading.Lock()
-ADDED = {}      # model -> the most input it has billed beyond our estimate
 STATE = {"calls": 0, "allowed": 0, "refused": 0, "tokens_in": 0, "tokens_out": 0,
-         "spent": 0, "reserved": 0, "spent_usd": 0.0, "cap": 0}
+         "spent": 0, "reserved": 0, "spent_usd": 0.0, "cap": 0,
+         # the most input a vendor has billed past twice our estimate
+         "added": 0}
 
 
 def cost_of(model, tin, tout):
@@ -96,6 +105,35 @@ def note(rec: dict) -> None:
     print("LEDGER " + line, flush=True)
 
 
+def routes():
+    """Where a call may go, in order: UPSTREAM, then each entry of FALLBACKS.
+
+    FALLBACKS is a JSON list of {"url", "model", "key_env", "timeout"}. Everything is
+    optional: no url means the same vendor, and key_env names the variable that holds
+    the key, so no key is ever written in the list.
+    """
+    if not UPSTREAM:
+        return []
+    out = [{"url": UPSTREAM, "key": API_KEY, "model": "", "timeout": FIRST_TIMEOUT}]
+    for extra in FALLBACKS:
+        url = (extra.get("url") or UPSTREAM).rstrip("/")
+        key = os.environ.get(extra["key_env"], "") if extra.get("key_env") else (
+            API_KEY if url == UPSTREAM else "")
+        out.append({"url": url, "key": key, "model": extra.get("model", ""),
+                    "timeout": float(extra.get("timeout") or UPSTREAM_TIMEOUT)})
+    for route in out:
+        route["limit_field"] = CHAT_LIMIT_FIELD or (
+            "max_completion_tokens" if "//api.openai.com" in route["url"] else "max_tokens")
+    return out
+
+
+def worth_another(error) -> bool:
+    """A vendor that is full, broken or gone. A request it calls wrong stays wrong."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (401, 402, 403, 404, 408, 429) or error.code >= 500
+    return True
+
+
 def never_ran(error) -> bool:
     """True when the vendor cannot have generated anything for this call."""
     if isinstance(error, urllib.error.HTTPError):
@@ -104,16 +142,21 @@ def never_ran(error) -> bool:
     return isinstance(reason, (ConnectionRefusedError, socket.gaierror))
 
 
+ROUTES = routes()
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *a):
         pass
 
-    def reply(self, code: int, payload: bytes) -> None:
+    def reply(self, code: int, payload: bytes, extra=None) -> None:
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
+        for name, value in (extra or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(payload)
 
@@ -129,8 +172,7 @@ class Handler(BaseHTTPRequestHandler):
         cost = cost_of(call["billed_model"], tokens_in, tokens_out)
         with LOCK:
             STATE["reserved"] -= call["hold"]
-            model = call["billed_model"]
-            ADDED[model] = max(ADDED.get(model, 0), tokens_in - call["est_in"])
+            STATE["added"] = max(STATE["added"], tokens_in - 2 * call["est_in"])
             STATE["tokens_in"] += tokens_in
             STATE["tokens_out"] += tokens_out
             STATE["spent"] += tokens_in + tokens_out
@@ -144,6 +186,8 @@ class Handler(BaseHTTPRequestHandler):
                 "spent": spent, "spent_usd": spent_usd, "cap": CAP}
         if call["dropped"]:
             line["dropped"] = len(call["dropped"])
+        if call["passed_over"]:
+            line["passed_over"] = call["passed_over"]
         if call["billed_model"] and call["billed_model"] != call["model"]:
             line["upstream_model"] = call["billed_model"]
         note(line)
@@ -157,7 +201,46 @@ class Handler(BaseHTTPRequestHandler):
             self.settle(call, call["est_in"], call["reserve"], "held", "upstream_error",
                         error=text, **extra)
 
-    def relay(self, req, call, translator=None):
+    def hold(self, est_in, wanted, model, dropped):
+        """Set the budget for one call aside, or write a refusal and return None."""
+        with LOCK:
+            STATE["calls"] += 1
+            n = STATE["calls"]
+            # Hold twice the input estimate and what the vendor adds, because the
+            # real input count is only known from the reply, and the reply itself.
+            # Held, not just computed: with a slow upstream, ten parallel calls
+            # all read the same `left` and the cap ends up three times over.
+            left = CAP - STATE["spent"] - STATE["reserved"]
+            need = 2 * est_in + max(INPUT_OVERHEAD, STATE["added"]) + 1
+            reserve = min(wanted, left - need)
+            held, spent = reserve + need, STATE["spent"]
+            if reserve < 1:
+                STATE["refused"] += 1
+            else:
+                STATE["allowed"] += 1
+                STATE["reserved"] += held
+        if reserve < 1:
+            note({"call": n, "verdict": "refused", "tokens_in": est_in, "asked": wanted,
+                  "spent": spent, "cap": CAP})
+            return None
+        return {"n": n, "est_in": est_in, "wanted": wanted, "reserve": reserve, "hold": held,
+                "model": model, "billed_model": model, "dropped": dropped, "passed_over": 0}
+
+    def refuse_budget(self, is_messages):
+        """The 429 at the line, in the shape the caller reads."""
+        if not is_messages:
+            self.reply(429, b'{"error":"cap","detail":"budget spent"}')
+            return
+        # Anthropic's clients retry a 429 for minutes unless they are told not to.
+        # While other calls hold budget a retry may fit, so only then is it left open.
+        with LOCK:
+            final = STATE["reserved"] == 0
+        self.reply(429, json.dumps({"type": "error", "error": {
+            "type": "rate_limit_error",
+            "message": "Viltrum: this run's budget is spent, so the call was not sent."}}).encode(),
+            {"x-should-retry": "false"} if final else None)
+
+    def relay(self, resp, call, translator=None):
         """Pass a stream through as it arrives, counting it on the way.
 
         A client that goes away mid-stream does not stop the vendor, and the bill
@@ -165,13 +248,6 @@ class Handler(BaseHTTPRequestHandler):
         nobody listening: the call was limited and held before it left, and the
         exact count is worth more than hanging up early.
         """
-        try:
-            resp = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
-        except Exception as e:
-            self.fail(call, e, stream=True)
-            self.reply(502, b'{"error":"upstream"}')
-            return
-
         tally = meter.Tally()
         cut = gone = False
         self.close_connection = True
@@ -290,54 +366,59 @@ class Handler(BaseHTTPRequestHandler):
                 billed_model, outgoing, target = model, parsed, path
             # Shaped once with the ask, so a bad request is refused before it holds
             # anything. The limit is written again below, when it is known.
-            shaped, dropped = meter.shape(outgoing, target, wanted, CHAT_LIMIT_FIELD)
+            _, dropped = meter.shape(outgoing, target, wanted)
         except meter.Refused as why:
             self.reject(400, str(why), est_in)
             return
 
-        with LOCK:
-            STATE["calls"] += 1
-            n = STATE["calls"]
-            # Hold twice the input estimate and what the vendor adds, because the
-            # real input count is only known from the reply, and the reply itself.
-            # Held, not just computed: with a slow upstream, ten parallel calls
-            # all read the same `left` and the cap ends up three times over.
-            left = CAP - STATE["spent"] - STATE["reserved"]
-            need = 2 * est_in + max(INPUT_OVERHEAD, ADDED.get(billed_model, 0)) + 1
-            reserve = min(wanted, max(0, left - need))
-            over = left < need or reserve < 1
-            hold = 0 if over else reserve + need
-            spent = STATE["spent"]
-            if over:
-                STATE["refused"] += 1
-            else:
-                STATE["allowed"] += 1
-                STATE["reserved"] += hold
-
-        if over:
-            note({"call": n, "verdict": "refused", "tokens_in": est_in, "asked": wanted,
-                  "spent": spent, "cap": CAP})
-            self.reply(429, b'{"error":"cap","detail":"budget spent"}')
+        call = self.hold(est_in, wanted, model, dropped)
+        if not call:
+            self.refuse_budget(is_messages)
             return
-
-        call = {"n": n, "est_in": est_in, "wanted": wanted, "reserve": reserve, "hold": hold,
-                "model": model, "billed_model": billed_model, "dropped": dropped}
         if dropped:
-            print("DROPPED call=%d fields=%s" % (n, ",".join(dropped)), flush=True)
-        # Hold the reply to what is left, whatever the caller asked for.
-        shaped, _ = meter.shape(outgoing, target, reserve, CHAT_LIMIT_FIELD)
+            print("DROPPED call=%d fields=%s" % (call["n"], ",".join(dropped)), flush=True)
 
-        if UPSTREAM:
-            headers = {"Content-Type": "application/json"}
-            if API_KEY:
-                headers["Authorization"] = "Bearer " + API_KEY
-            req = urllib.request.Request(UPSTREAM + target, data=json.dumps(shaped).encode(),
-                                         headers=headers)
+        if ROUTES:
+            resp = None
+            for i, route in enumerate(ROUTES):
+                if not call:
+                    # The last route may have billed for a call that never came back, so
+                    # this one is a new call against what is left.
+                    call = self.hold(est_in, wanted, model, dropped)
+                    if not call:
+                        self.refuse_budget(is_messages)
+                        return
+                call["billed_model"] = route.get("model") or billed_model
+                call["passed_over"] = i
+                # Hold the reply to what is left, whatever the caller asked for.
+                shaped, _ = meter.shape(dict(outgoing, model=call["billed_model"]), target,
+                                        call["reserve"], route["limit_field"])
+                headers = {"Content-Type": "application/json"}
+                if route["key"]:
+                    headers["Authorization"] = "Bearer " + route["key"]
+                req = urllib.request.Request(route["url"] + target, data=json.dumps(shaped).encode(),
+                                             headers=headers)
+                try:
+                    resp = urllib.request.urlopen(req, timeout=route["timeout"])
+                    break
+                except Exception as e:
+                    more = i + 1 < len(ROUTES) and worth_another(e)
+                    print("ROUTE call=%d model=%s failed: %s%s" % (
+                        call["n"], call["billed_model"], str(e)[:120], ", trying the next" if more else ""),
+                        flush=True)
+                    if more and never_ran(e):
+                        continue        # nothing was spent, so the hold carries over
+                    self.fail(call, e, **({"stream": True} if shaped.get("stream") else {}))
+                    call = None
+                    if not more:
+                        self.reply(502, b'{"error":"upstream"}')
+                        return
+            billed_model = call["billed_model"]
             if shaped.get("stream"):
-                self.relay(req, call, adapter.Stream(None, billed_model, est_in) if is_messages else None)
+                self.relay(resp, call, adapter.Stream(None, billed_model, est_in) if is_messages else None)
                 return
             try:
-                with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT) as r:
+                with resp as r:
                     # A trickle never trips the socket timeout, so bound the whole read.
                     deadline = time.time() + UPSTREAM_TIMEOUT
                     parts = []
@@ -353,24 +434,25 @@ class Handler(BaseHTTPRequestHandler):
                 self.fail(call, e)
                 self.reply(502, b'{"error":"upstream"}')
                 return
-            tokens_in, tokens_out, counted = meter.count_reply(payload, reserve)
+            tokens_in, tokens_out, counted = meter.count_reply(payload, call["reserve"])
             tokens_in = est_in if tokens_in is None else tokens_in
         else:
             # A real upstream takes time; the stub can pretend to, so the
             # parallel-calls test has something to race against.
             if STUB_DELAY:
                 time.sleep(STUB_DELAY)
-            tokens_in, tokens_out, counted = est_in, min(reserve, 60), "stub"
+            call["billed_model"] = billed_model
+            tokens_in, tokens_out, counted = est_in, min(call["reserve"], 60), "stub"
             payload = json.dumps({
-                "id": "stub-%d" % n,
-                "content": "OK_%d" % n,
+                "id": "stub-%d" % call["n"],
+                "content": "OK_%d" % call["n"],
                 "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out},
             }).encode()
 
         # The vendor has been paid by now, so the line is written before the reply is
         # translated: a reply this proxy cannot read is still a reply it bought.
         self.settle(call, tokens_in, tokens_out, counted)
-        if UPSTREAM and is_messages:
+        if ROUTES and is_messages:
             try:
                 payload = json.dumps(adapter.to_anthropic(json.loads(payload), billed_model)).encode()
             except Exception:
@@ -411,10 +493,16 @@ class Server(ThreadingHTTPServer):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Meter and cap an agent's model calls.")
+    ap.add_argument("--cap", type=int, default=CAP, help="token budget for this run (CAP_TOKENS)")
+    ap.add_argument("--port", type=int, default=PORT, help="port to listen on (PORT)")
+    ap.add_argument("--ledger", default=LEDGER, help="the ledger file (LEDGER_PATH)")
+    args = ap.parse_args()
+    CAP, PORT, LEDGER = args.cap, args.port, args.ledger
     # A ledger on a disk outlives the run; only a fresh one is emptied.
     if os.environ.get("LEDGER_FRESH") == "1":
         open(LEDGER, "w").close()
     seed_from_ledger()
-    where = UPSTREAM or "the local stub"
+    where = " then ".join("%s %s" % (x["url"], x["model"]) for x in ROUTES).strip() or "the local stub"
     print(f"proxy on {PORT}, cap {CAP} tokens, upstream {where}", flush=True)
     Server(("0.0.0.0", PORT), Handler).serve_forever()

@@ -36,7 +36,7 @@ PAGES = {
 }
 CSS_PATHS = {"/ds/tokens.css", "/ds/components.css"}
 
-# demo throttle: five calls per visitor per ten minutes, 240 an hour in total
+# demo throttle: fifteen calls per visitor per ten minutes, 240 an hour in total
 RATE = {"_all": []}
 RATE_LOCK = threading.Lock()
 RATE_WINDOW = 600
@@ -129,7 +129,7 @@ class Handler(BaseHTTPRequestHandler):
             return None
 
     def _throttled(self):
-        """Five calls per visitor per ten minutes, and a ceiling for the hour.
+        """Fifteen calls per visitor per ten minutes, and a ceiling for the hour.
 
         The demo spends real tokens, so an unlimited endpoint is a way to burn
         the budget a judge was going to use. In memory on purpose: a restart

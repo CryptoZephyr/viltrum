@@ -18,7 +18,7 @@ line on a ledger kept on a disk that outlives the machine.
 **Do this, see that, in about a minute:**
 
 1. Open [viltrum.fast-wave.boxd.sh](https://viltrum.fast-wave.boxd.sh) and press **Spend one call**. The meter reserves, forwards to the vendor, counts the reply and writes a ledger line. Keep pressing: at the limit it declines and nothing is spent.
-2. Clone the repo and run `make check`. 31 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
+2. Clone the repo and run `make check`. 58 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
 3. Run `make bill LEDGER=docs/runs/ledger-example.jsonl`. That is a real ledger from a recorded run, read back as a bill.
 
 The wall itself needs a machine to demonstrate, so it is written down rather than clickable:
@@ -152,13 +152,13 @@ no key.
 | Parallel calls cannot overrun the cap | 10 calls against 200 tokens: 193 spent, 4 allowed, 6 refused | `tests/local/test_proxy.py` | simulated upstream |
 | The key is not in the agent | 0 key variables, 0 files matching a key pattern | `test_all.py` | real cluster |
 | The meter is hidden | the agent's `GET /state` is refused | `test_all.py` | real cluster |
-| Hibernate and wake keep the run | counter 5 before, 17 after | `test_all.py` | real cluster |
+| Hibernate and wake keep the run | counter 11 before, 23 after | `test_all.py` | real cluster |
 | The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block | `test_all.py`, [ledger](docs/runs/ledger-example.jsonl) | real vendor |
 | Streaming is metered | 63 chunks relayed, ended in `data: [DONE]`, count from the usage event | `tests/local/test_stream.py` | simulated upstream |
-| A point resumes rather than restarts | 21 lines, one first line, counter 8 to 21 | `test_all.py` | real cluster |
+| A point resumes rather than restarts | 25 lines, one first line, counter 13 to 25 | `test_all.py` | real cluster |
 | The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `docs/LEDGER.md`, [example ledger](docs/runs/ledger-example.jsonl) | real cluster |
 | The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
-| The local suite passes | 31 checks in about 10 seconds | [run log](docs/runs/local-31-checks.txt) | no cluster needed |
+| The local suite passes | 58 checks in about 40 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
 | A hundred calls at once | 100 calls against 400 tokens: 5 allowed, 95 refused, 285 spent | `tests/local/test_burst.py` | simulated upstream |
 
 ![The live page in the Statement system, with the meter spending a real call](docs/img/hero.png)
@@ -174,7 +174,7 @@ no key.
 | `harness.py` | the test rig: one primitive for a machine run, with cleanup |
 | `test_all.py` | the platform guarantees, one check each, needs a cluster |
 | `selftest.py` | the rig testing itself, needs a cluster |
-| `tests/local/` | 31 checks that need no cluster and no key |
+| `tests/local/` | 58 checks that need no cluster and no key |
 | `demo.py` | serves the site and forwards `/api/ask` to the proxy |
 | `site/` | the page, the docs, the terms and privacy pages, the design tokens |
 | `docs/` | architecture, threat model, ledger, runbook, recorded runs |
@@ -191,11 +191,11 @@ $ ANTHROPIC_BASE_URL=http://127.0.0.1:8080 ANTHROPIC_AUTH_TOKEN=x claude
 
 The public demo runs the proxy under `demo-supervise.sh`, which restarts it on the hour so the
 token budget refills and restarts it within a second if the process dies. The demo server
-throttles a visitor to five calls per ten minutes, because the endpoint spends real tokens:
+throttles a visitor to fifteen calls per ten minutes, because the endpoint spends real tokens:
 
 ```console
 $ ./demo-supervise.sh      # the proxy, 2500 tokens an hour, small so you can reach the line
-$ python3 demo.py          # the page on :8000, five calls per visitor
+$ python3 demo.py          # the page on :8000, fifteen calls per visitor
 ```
 
 The whole supervisor needs a Linux host with KVM and virtax installed, which `deploy.md`
@@ -214,7 +214,7 @@ machine with `egress none`. When the run ends the ledger disk stays, with the bi
 
 | Command | What it covers | Needs |
 | --- | --- | --- |
-| `make check` | 31 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter, the demo's throttle | nothing |
+| `make check` | 58 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter, the demo's throttle | nothing |
 | `python3 selftest.py` | 9 checks on the rig itself | a cluster |
 | `python3 test_all.py` | 22 checks on the platform guarantees | a cluster |
 | `make bill LEDGER=...` | reconciles a ledger and exits non-zero when the numbers disagree | a ledger file |
@@ -295,6 +295,8 @@ egress works before anyone runs a match.
 | `PRICES_JSON` | `{}` | model to `[dollars per million in, dollars per million out]` |
 | `MODEL_MAP` | `{}` | maps a requested model name to the vendor's model |
 | `RESERVE` | `4096` | the reply a call may have when it names no limit; it is held and sent to the vendor |
+| `FALLBACKS` | `[]` | other vendors to try when the first is full or down, a JSON list of `{"url", "model", "key_env", "timeout"}` |
+| `FIRST_TIMEOUT` | `UPSTREAM_TIMEOUT` | seconds the first vendor may stay silent before the next is tried |
 | `INPUT_OVERHEAD` | `128` | input tokens held for what the vendor adds to a prompt |
 | `CHAT_LIMIT_FIELD` | `max_tokens` | the output limit this vendor obeys; `max_completion_tokens` for api.openai.com |
 | `UPSTREAM_TIMEOUT` | `180` | seconds before an upstream call is abandoned; the reservation is released either way |

@@ -54,6 +54,9 @@
   --ok: #064E3B;             /* AUTHORISED: the ink itself, so approval needs no new colour */
   --no: #C81B2B;             /* DECLINED: the accent, filled */
   --mid: #FCD3A2;            /* PARTIAL, HELD: soft apricot, ink text */
+  --ok-ink: #F7E5C7;         /* the words on those fills, each past 4.5:1 */
+  --no-ink: #FFF3F0;
+  --mid-ink: #3A2A10;
   --stamp: #C81B2B;          /* the stamp is the accent, because it is a verdict */
 
   /* type ------------------------------------------------------------------- */

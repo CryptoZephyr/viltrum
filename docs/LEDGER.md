@@ -24,6 +24,7 @@ One JSON object per line, appended, never rewritten. It is the bill.
 | `spent` | tokens spent in this run, after this call |
 | `spent_usd` | dollars on the whole ledger, after this call |
 | `cap` | this run's token budget |
+| `passed_over` | how many vendors turned the call away before this one took it |
 | `why` | on a refusal that is not about the budget: what could not be metered |
 | `dropped` | how many request fields were left out because the meter does not know them |
 

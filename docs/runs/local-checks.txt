@@ -1,0 +1,87 @@
+test_text_then_a_tool_call_opens_two_blocks_in_order (test_anthropic.TheStreamTranslation.test_text_then_a_tool_call_opens_two_blocks_in_order) ... ok
+test_a_chat_reply_becomes_a_message (test_anthropic.TheTranslation.test_a_chat_reply_becomes_a_message) ... ok
+test_a_cut_reply_says_max_tokens (test_anthropic.TheTranslation.test_a_cut_reply_says_max_tokens) ... ok
+test_a_messages_request_becomes_a_chat_request (test_anthropic.TheTranslation.test_a_messages_request_becomes_a_chat_request) ... ok
+test_a_plain_reply_ends_the_turn (test_anthropic.TheTranslation.test_a_plain_reply_ends_the_turn) ... ok
+test_a_messages_call_comes_back_as_a_message (test_anthropic.ThroughTheProxy.test_a_messages_call_comes_back_as_a_message) ... ok
+test_a_streamed_messages_call_is_anthropic_events_all_the_way (test_anthropic.ThroughTheProxy.test_a_streamed_messages_call_is_anthropic_events_all_the_way) ... ok
+test_the_meter_counts_it_like_any_other_call (test_anthropic.ThroughTheProxy.test_the_meter_counts_it_like_any_other_call) ... ok
+test_a_missing_ledger_fails_loudly (test_bill.TheBill.test_a_missing_ledger_fails_loudly) ... ok
+test_an_overrun_is_reported_as_one (test_bill.TheBill.test_an_overrun_is_reported_as_one) ... ok
+test_it_counts_what_was_spent_and_what_was_refused (test_bill.TheBill.test_it_counts_what_was_spent_and_what_was_refused) ... ok
+test_it_prints_a_table_a_person_can_read (test_bill.TheBill.test_it_prints_a_table_a_person_can_read) ... ok
+test_the_cap_shows_as_held (test_bill.TheBill.test_the_cap_shows_as_held) ... ok
+test_the_command_runs_on_a_file (test_bill.TheBill.test_the_command_runs_on_a_file) ... ok
+test_a_hundred_calls_cannot_overrun_the_budget (test_burst.Burst.test_a_hundred_calls_cannot_overrun_the_budget) ... 
+  100 calls, cap 400: 2 allowed, 98 refused, 98 spent
+ok
+test_a_plain_call_is_cut_too (test_deadline.Deadline.test_a_plain_call_is_cut_too) ... 
+  plain call cut after 1.2s, 502, one ledger line
+ok
+test_a_stream_is_cut_and_the_hold_released (test_deadline.Deadline.test_a_stream_is_cut_and_the_hold_released) ... 
+  stream cut after 1.2s, one ledger line, hold released
+ok
+test_fifteen_calls_then_refused (test_demo.Throttle.test_fifteen_calls_then_refused) ... ok
+test_old_hits_age_out (test_demo.Throttle.test_old_hits_age_out) ... ok
+test_one_visitor_does_not_block_another (test_demo.Throttle.test_one_visitor_does_not_block_another) ... ok
+test_the_forwarded_visitor_is_counted_not_the_ingress (test_demo.Throttle.test_the_forwarded_visitor_is_counted_not_the_ingress) ... ok
+test_the_hour_ceiling_stops_everyone (test_demo.Throttle.test_the_hour_ceiling_stops_everyone) ... ok
+test_the_cluster_numbers_are_in_the_run_log (test_docs.TheNumbers.test_the_cluster_numbers_are_in_the_run_log) ... ok
+test_the_command_on_the_site_does_what_it_says (test_docs.TheNumbers.test_the_command_on_the_site_does_what_it_says) ... ok
+test_the_local_count_is_the_size_of_this_suite (test_docs.TheNumbers.test_the_local_count_is_the_size_of_this_suite) ... ok
+test_the_throttle_is_the_one_in_the_code (test_docs.TheNumbers.test_the_throttle_is_the_one_in_the_code) ... ok
+test_a_bad_request_is_not_passed_around (test_fallback.Fallback.test_a_bad_request_is_not_passed_around) ... ok
+test_a_full_vendor_hands_the_call_to_the_next (test_fallback.Fallback.test_a_full_vendor_hands_the_call_to_the_next) ... ok
+test_a_silent_vendor_is_charged_and_then_passed_over (test_fallback.Fallback.test_a_silent_vendor_is_charged_and_then_passed_over) ... ok
+test_claude_code_is_told_not_to_retry_at_the_line (test_fallback.Fallback.test_claude_code_is_told_not_to_retry_at_the_line) ... ok
+test_everyone_down_is_one_free_line (test_fallback.Fallback.test_everyone_down_is_one_free_line) ... ok
+test_the_cap_holds_on_the_spare (test_fallback.Fallback.test_the_cap_holds_on_the_spare) ... ok
+test_every_module_the_proxy_imports_is_shipped_with_it (test_leaks.TheMachine.test_every_module_the_proxy_imports_is_shipped_with_it) ... ok
+test_1_no_limit_in_the_request (test_leaks.TheSixLeaks.test_1_no_limit_in_the_request) ... 
+  no max_tokens: vendor billed 345, ledger counted 345, cap 500
+ok
+test_2_two_limits_that_disagree (test_leaks.TheSixLeaks.test_2_two_limits_that_disagree) ... 
+  max_tokens 1, max_completion_tokens 5000: vendor billed 5, ledger counted 5, cap 500
+ok
+test_3_many_replies_for_one_ask (test_leaks.TheSixLeaks.test_3_many_replies_for_one_ask) ... 
+  n=10, max_tokens 100: vendor billed 0, ledger counted 0, cap 500
+ok
+test_4_a_stream_told_not_to_report_usage (test_leaks.TheSixLeaks.test_4_a_stream_told_not_to_report_usage) ... 
+  include_usage false, 10 calls: vendor billed 305, ledger counted 305, cap 500
+ok
+test_5_a_client_that_hangs_up_before_the_usage (test_leaks.TheSixLeaks.test_5_a_client_that_hangs_up_before_the_usage) ... 
+  client hangs up, 8 calls: vendor billed 327, ledger counted 327, cap 500
+ok
+test_6_a_responses_stream (test_leaks.TheSixLeaks.test_6_a_responses_stream) ... 
+  /v1/responses stream, 10 calls: vendor billed 353, ledger counted 353, cap 500
+ok
+test_a_plain_call_that_times_out_is_charged (test_leaks.WhatElseCouldLeak.test_a_plain_call_that_times_out_is_charged) ... 
+  4 plain calls, each timed out: vendor billed 319, ledger counted 351, cap 500
+ok
+test_a_vendor_that_adds_more_is_learned (test_leaks.WhatElseCouldLeak.test_a_vendor_that_adds_more_is_learned) ... 
+  vendor adds 200, second call: vendor billed 499, ledger counted 499, cap 500
+ok
+test_a_vendor_that_ignores_the_limit_is_cut (test_leaks.WhatElseCouldLeak.test_a_vendor_that_ignores_the_limit_is_cut) ... ok
+test_a_vendor_that_never_reports_usage (test_leaks.WhatElseCouldLeak.test_a_vendor_that_never_reports_usage) ... ok
+test_an_image_is_left_out_and_named (test_leaks.WhatElseCouldLeak.test_an_image_is_left_out_and_named) ... ok
+test_counting_tokens_is_free (test_leaks.WhatElseCouldLeak.test_counting_tokens_is_free) ... ok
+test_input_the_proxy_cannot_see_is_refused (test_leaks.WhatElseCouldLeak.test_input_the_proxy_cannot_see_is_refused) ... ok
+test_only_metered_paths_are_forwarded (test_leaks.WhatElseCouldLeak.test_only_metered_paths_are_forwarded) ... ok
+test_the_input_a_vendor_adds_is_held_too (test_leaks.WhatElseCouldLeak.test_the_input_a_vendor_adds_is_held_too) ... 
+  vendor adds 87 input tokens: vendor billed 432, ledger counted 432, cap 500
+ok
+test_the_vendor_sees_one_limit_and_only_known_fields (test_leaks.WhatElseCouldLeak.test_the_vendor_sees_one_limit_and_only_known_fields) ... ok
+test_a_call_under_the_cap_is_allowed (test_proxy.TheCap.test_a_call_under_the_cap_is_allowed) ... ok
+test_an_oversized_ask_is_clamped_not_refused (test_proxy.TheCap.test_an_oversized_ask_is_clamped_not_refused) ... ok
+test_parallel_calls_cannot_spend_the_same_budget (test_proxy.TheCap.test_parallel_calls_cannot_spend_the_same_budget) ... ok
+test_the_cap_holds_under_a_flood (test_proxy.TheCap.test_the_cap_holds_under_a_flood) ... ok
+test_a_second_proxy_continues_the_bill (test_proxy.TheLedger.test_a_second_proxy_continues_the_bill) ... ok
+test_no_prompt_text_is_stored (test_proxy.TheLedger.test_no_prompt_text_is_stored) ... ok
+test_one_line_per_call_with_the_fields_a_bill_needs (test_proxy.TheLedger.test_one_line_per_call_with_the_fields_a_bill_needs) ... ok
+test_a_lost_client_does_not_leak_the_reservation (test_stream.TheStream.test_a_lost_client_does_not_leak_the_reservation) ... ok
+test_a_lost_client_still_gets_billed (test_stream.TheStream.test_a_lost_client_still_gets_billed) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 39.120s
+
+OK

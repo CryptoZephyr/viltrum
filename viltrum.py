@@ -10,6 +10,8 @@ before the upstream is reached, and a ledger line for every call.
 Everything is driven over SSH to a virtax cluster running on a nested VM.
 """
 import argparse
+import base64
+import gzip
 import json
 import os
 import re
@@ -107,18 +109,23 @@ def drop_all() -> None:
     time.sleep(4)
 
 
+def packed(script: str, path: str = "/tmp/run.sh") -> str:
+    """A script as one command: compressed, base64, unpacked in the machine and run.
+
+    Nothing in it is expanded by the shells it passes through on the way. It is
+    compressed because a single argument stops at 128 KiB, and the proxy travels in it.
+    """
+    blob = base64.b64encode(gzip.compress(script.encode(), mtime=0)).decode()
+    return (f"B={blob}; echo $B | base64 -d 2>/dev/null | gunzip > {path} 2>/dev/null || "
+            f"B=$B python3 -c \"import base64,gzip,os;open('{path}','wb').write("
+            f"gzip.decompress(base64.b64decode(os.environ['B'])))\"; /bin/sh {path}")
+
+
 def create(disk: str, net: str, name: str, script: str, egress: str, mem: str = "256M",
            block: str = "") -> str:
     out = ""
     mid = ""
-    # The script travels base64-encoded, so nothing in it is expanded by the
-    # shells it passes through on the way to the machine.
-    import base64 as _b64
-    blob = _b64.b64encode(script.encode()).decode()
-    # base64 is in busybox; the fallback covers images that ship it differently.
-    runner = (f"echo {blob} | base64 -d > /tmp/run.sh 2>/dev/null || "
-              f"python3 -c \"import base64;open('/tmp/run.sh','wb').write(base64.b64decode('{blob}'))\"; "
-              f"/bin/sh /tmp/run.sh")
+    runner = packed(script)
     extra = f"--block {block} " if block else ""
     for attempt in range(4):
         out = vx(
@@ -230,7 +237,7 @@ def ledger_disk(name: str = "wbill") -> str:
 
 def start_proxy(net: str, cap: int, upstream: str = "", api_key: str = "", egress: str = "none",
                 prices: str = "", disk_name: str = "wprox-py", fresh: bool = True,
-                stub_delay: float = 0.0, name: str = "wprox"):
+                stub_delay: float = 0.0, name: str = "wprox", env: dict = None):
     disk = disk_for(disk_name, "docker.io/library/python:3.12-alpine")
     ldisk = ledger_disk()
     pre = ("mkdir -p /mnt; mount /dev/vdb /mnt 2>/dev/null; "
@@ -250,6 +257,7 @@ def start_proxy(net: str, cap: int, upstream: str = "", api_key: str = "", egres
         + ("export UPSTREAM=" + upstream + "\n" if upstream else "")
         + ("export API_KEY=" + api_key + "\n" if api_key else "")
         + ("export STUB_DELAY=" + str(stub_delay) + "\n" if stub_delay else "")
+        + "".join("export %s=%s\n" % (k, shlex.quote(v)) for k, v in (env or {}).items())
         + "python3 /tmp/proxy.py\n"
     )
     mid = create(disk, net, name, script, egress, block=f"data={ldisk}")

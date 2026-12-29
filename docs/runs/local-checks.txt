@@ -37,6 +37,7 @@ test_claude_code_is_told_not_to_retry_at_the_line (test_fallback.Fallback.test_c
 test_everyone_down_is_one_free_line (test_fallback.Fallback.test_everyone_down_is_one_free_line) ... ok
 test_the_cap_holds_on_the_spare (test_fallback.Fallback.test_the_cap_holds_on_the_spare) ... ok
 test_every_module_the_proxy_imports_is_shipped_with_it (test_leaks.TheMachine.test_every_module_the_proxy_imports_is_shipped_with_it) ... ok
+test_the_proxy_fits_in_the_command_that_starts_it (test_leaks.TheMachine.test_the_proxy_fits_in_the_command_that_starts_it) ... ok
 test_1_no_limit_in_the_request (test_leaks.TheSixLeaks.test_1_no_limit_in_the_request) ... 
   no max_tokens: vendor billed 345, ledger counted 345, cap 500
 ok
@@ -82,6 +83,6 @@ test_a_lost_client_does_not_leak_the_reservation (test_stream.TheStream.test_a_l
 test_a_lost_client_still_gets_billed (test_stream.TheStream.test_a_lost_client_still_gets_billed) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 39.120s
+Ran 59 tests in 39.170s
 
 OK

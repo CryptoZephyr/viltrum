@@ -54,7 +54,7 @@
       <a class="cta ghost" href="docs.html">Read the docs</a>
       <a class="cta ghost" href="https://youtu.be/BMG9sx_Ew6A" target="_blank" rel="noopener">Watch it, 2:08</a>
     </div>
-    <p class="fine">Open source, Apache-2.0 · runs on virtax · 22 checks on a live cluster, 58 with no cluster at all</p>
+    <p class="fine">Open source, Apache-2.0 · runs on virtax · 22 checks on a live cluster, 59 with no cluster at all</p>
   </div>
 
   <div class="meter dark" id="try">
@@ -166,7 +166,7 @@
 <section id="proof" class="section band ink" style="border-top:0"><div class="wrap">
   <p class="kicker">04 · Proof</p>
   <h2>Every number here comes from a run</h2>
-  <p class="lead">22 checks on a live cluster and 58 with no cluster at all, from one command each. The run logs are in the repository.</p>
+  <p class="lead">22 checks on a live cluster and 59 with no cluster at all, from one command each. The run logs are in the repository.</p>
   <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
     <p class="lead">The hard part was the limit under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
     <div><p class="lead" style="margin-bottom:var(--s-4)">Viltrum reserves before it allows and holds the reservation until the call finishes. A call that would cross the line is declined before it is forwarded, and costs nothing.</p><div class="stamp">declined at the line<span>egress none · enforced by the platform</span></div></div>

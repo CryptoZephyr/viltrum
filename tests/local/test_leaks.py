@@ -339,6 +339,19 @@ class TheMachine(unittest.TestCase):
                                  capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stderr)
 
+    def test_the_proxy_fits_in_the_command_that_starts_it(self):
+        import subprocess
+        import tempfile
+        import viltrum
+        root = os.path.dirname(os.path.dirname(HERE))
+        whole = "".join(open(os.path.join(root, n)).read() for n in viltrum.PROXY_FILES)
+        # one argument stops at 131072 bytes; uncompressed, this one was at 93% of it
+        self.assertLess(len(viltrum.packed(whole)), 65536)
+        with tempfile.TemporaryDirectory() as d:
+            run = subprocess.run(["/bin/sh", "-c", viltrum.packed("echo \"it's $((6*7))\"\n", d + "/run.sh")],
+                                 capture_output=True, text=True)
+        self.assertEqual(run.stdout, "it's 42\n", run.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

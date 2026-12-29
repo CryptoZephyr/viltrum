@@ -82,6 +82,47 @@ for line in sys.stdin:
     sys.stdout.flush()
 '''
 
+# Before Claude Code starts: can this machine reach the proxy, with a small request and
+# with one the size Claude Code sends? count_tokens is answered by the proxy itself, for
+# free. If only the big one is lost, the network drops full-size packets, so a smaller
+# packet size is tried on this machine and the log says which one worked.
+ROAD = r'''
+import fcntl, json, socket, struct, sys, time, urllib.request
+base = sys.argv[1]
+go = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+def ask(size):
+    body = json.dumps({"model": "m", "messages": [{"role": "user", "content": "x" * size}]}).encode()
+    t = time.time()
+    try:
+        with go(urllib.request.Request(base + "/v1/messages/count_tokens", body,
+                                       {"content-type": "application/json"}), timeout=8) as r:
+            r.read(); return "ok in %.1fs" % (time.time() - t)
+    except Exception as e:
+        return "failed after %.1fs, %s" % (time.time() - t, e)
+def packets(size=None):
+    s = socket.socket()
+    try:
+        if size:
+            fcntl.ioctl(s, 0x8922, struct.pack("16si", b"eth0", size) + bytes(12))
+        return struct.unpack("16si", fcntl.ioctl(s, 0x8921, struct.pack("16si", b"eth0", 0) + bytes(12))[:20])[1]
+    except OSError as e:
+        return "unknown (%s)" % e
+print("ROAD proxy", base, "packet size", packets())
+for i in range(5):
+    small = ask(10)
+    if small.startswith("ok"): break
+    time.sleep(3)
+print("ROAD small request", small)
+big = ask(60000)
+print("ROAD big request", big)
+if small.startswith("ok") and not big.startswith("ok"):
+    for size in (1400, 1280, 1000):
+        got = packets(size); big = ask(60000)
+        print("ROAD big request with packet size", got, big)
+        if big.startswith("ok"): break
+print("ROAD open" if small.startswith("ok") and big.startswith("ok") else "ROAD closed")
+'''
+
 PROJECT = {
     "slug.py": '''def slug(title):
     """'Hello, World!' becomes 'hello-world'."""
@@ -128,6 +169,10 @@ for host, port in (("1.1.1.1", 443), ("160.79.104.10", 443), ("8.8.8.8", 53)):
         print("DOOR shut", host, e)
 EOF_DOOR
 python3 {home}/door.py
+cat > {home}/road.py <<'EOF_ROAD'
+{ROAD}EOF_ROAD
+python3 {home}/road.py {proxy} | tee {home}/road.txt
+if ! grep -q "ROAD open" {home}/road.txt; then echo {DONE}; exit 0; fi
 echo "KEYS $(env | grep -c -E 'API_KEY|TOKEN|SECRET') in the environment before the placeholder"
 echo "VERSION $({claude} --version)"
 cat > {home}/task.txt <<'EOF_TASK'
@@ -207,9 +252,16 @@ def main() -> int:
         "DEFAULT_MODEL": models[0], "FIRST_TIMEOUT": "60",
         "FALLBACKS": json.dumps([{"model": m, "timeout": 60} for m in models[1:]])})
     agent = w.create(w.disk_for("wclaude-py", IMAGE), net, "wclaude",
-                     agent_script(f"http://{ip}:8080") + "sleep 600\n", "none", mem="2G", block=f"data={tools}")
+                     "(\n" + agent_script(f"http://{ip}:8080") + ")\nsleep 600\n", "none", mem="2G", block=f"data={tools}")
     log = wait_for(agent, DONE, args.wait)
     recs = w.ledger(proxy)
+    # The proxy's own log goes with its machine, so keep it while the machine is there.
+    state = w.vx(f"vx machine get {proxy} 2>&1") + "\n" + w.machine_logs(proxy)
+    os.makedirs(args.out, exist_ok=True)
+    with open(os.path.join(args.out, "claude-proxy-machine.txt"), "w") as f:
+        # its start command carries the key, packed, so only the readable facts are kept
+        f.write("\n".join(l[:400] for l in state.splitlines() if not re.search(r"\S{120}", l))
+                .replace(key, "[key]") + "\n")
 
     checks = judge(log, recs, args.cap, key)
     text = "\n".join(

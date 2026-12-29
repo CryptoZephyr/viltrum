@@ -6,7 +6,7 @@
 import sys
 import time
 
-from harness import Rig
+from harness import Rig, vx
 
 ALPINE = "docker.io/library/alpine:3.20"
 PY = "docker.io/library/python:3.12-alpine"
@@ -53,7 +53,10 @@ def main():
     # 5. a script that exits before the sentinel times out, and is still cleaned up
     r = rig.run("echo STARTED; exit 0", "h-slow", ALPINE, timeout=8)
     check("a slow script times out rather than hanging", not r.ok, f"{r.seconds:.0f}s")
-    check("nothing is left running", rig.machines() == [], f"{len(rig.machines())} left")
+    left = rig.machines()
+    check("nothing is left running", left == [], f"{len(left)} left")
+    if left:
+        print(vx("vx machine list 2>&1"), flush=True)
 
     passed = sum(1 for x in RESULTS if x)
     print(f"\n{passed} of {len(RESULTS)} passed")

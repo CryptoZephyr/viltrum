@@ -4,7 +4,7 @@
 #
 #   nohup bash cluster-run.sh > cluster-run.log 2>&1 &
 #
-# Needs VIRTAX_LOCAL, VIRTAX_API and VIRTAX_KEY_FILE. Prints no key.
+# STEPS="claude rig" runs only those. Needs VIRTAX_LOCAL, VIRTAX_API and VIRTAX_KEY_FILE. Prints no key.
 set -uo pipefail
 cd "$(dirname "$0")"
 OUT="${OUT:-$HOME/viltrum-cluster}"
@@ -43,9 +43,14 @@ PY
 fi
 bad=0
 step() { echo; echo "== $1"; shift; "$@" 2>&1 | tee "$OUT/$NAME.txt"; [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; echo "STEP FAILED: $NAME"; }; }
-NAME=claude step "Claude Code inside the wall" python3 live_claude.py --out "$OUT"
-NAME=cluster step "the guarantees" python3 test_all.py
-NAME=rig step "the harness on itself" python3 selftest.py
-NAME=persist step "the bill outlives the proxy" python3 live_persist.py
+for NAME in ${STEPS:-claude cluster rig persist}; do
+  case $NAME in
+    claude)  step "Claude Code inside the wall" python3 live_claude.py --out "$OUT" ;;
+    cluster) step "the guarantees" python3 test_all.py ;;
+    rig)     step "the harness on itself" python3 selftest.py ;;
+    persist) step "the bill outlives the proxy" python3 live_persist.py ;;
+    *) echo "no step called $NAME"; bad=1 ;;
+  esac
+done
 echo; echo "CLUSTER RUN DONE, failures: $bad, files in $OUT"
 exit $bad

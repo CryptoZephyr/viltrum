@@ -24,6 +24,7 @@ while true; do
   CAP_TOKENS=2500 \
   LEDGER_PATH="$HOME_DIR/demo-ledger.jsonl" \
   PORT="$PORT" \
+  HOST_ADDR=127.0.0.1 \
   UPSTREAM="$DAHL_BASE" \
   API_KEY="$DAHL_KEY" \
   DEFAULT_MODEL="$DAHL_MODEL" \

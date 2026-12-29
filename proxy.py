@@ -51,6 +51,9 @@ STUB_DELAY = float(os.environ.get("STUB_DELAY", "0"))
 # records an upstream error and spends nothing, which is honest but useless.
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "180"))
 PORT = int(os.environ.get("PORT", "8080"))
+# Inside the wall the agent is another machine, so every address is served. Anywhere
+# with a public address, set this to 127.0.0.1: whoever reaches the proxy can spend.
+HOST = os.environ.get("HOST_ADDR", "0.0.0.0")
 # The ledger lives on a disk that outlives this machine when one is attached.
 LEDGER = os.environ.get("LEDGER_PATH", "/tmp/ledger")
 # Model prices, in dollars per million tokens, as {"model": [in, out]}.
@@ -496,6 +499,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Meter and cap an agent's model calls.")
     ap.add_argument("--cap", type=int, default=CAP, help="token budget for this run (CAP_TOKENS)")
     ap.add_argument("--port", type=int, default=PORT, help="port to listen on (PORT)")
+    ap.add_argument("--host", default=HOST, help="address to listen on (HOST_ADDR)")
     ap.add_argument("--ledger", default=LEDGER, help="the ledger file (LEDGER_PATH)")
     args = ap.parse_args()
     CAP, PORT, LEDGER = args.cap, args.port, args.ledger
@@ -505,4 +509,4 @@ if __name__ == "__main__":
     seed_from_ledger()
     where = " then ".join("%s %s" % (x["url"], x["model"]) for x in ROUTES).strip() or "the local stub"
     print(f"proxy on {PORT}, cap {CAP} tokens, upstream {where}", flush=True)
-    Server(("0.0.0.0", PORT), Handler).serve_forever()
+    Server((args.host, PORT), Handler).serve_forever()

@@ -297,6 +297,7 @@ egress works before anyone runs a match.
 | `RESERVE` | `4096` | the reply a call may have when it names no limit; it is held and sent to the vendor |
 | `FALLBACKS` | `[]` | other vendors to try when the first is full or down, a JSON list of `{"url", "model", "key_env", "timeout"}` |
 | `FIRST_TIMEOUT` | `UPSTREAM_TIMEOUT` | seconds the first vendor may stay silent before the next is tried |
+| `HOST_ADDR` | `0.0.0.0` | address to listen on; use `127.0.0.1` on a machine with a public address |
 | `INPUT_OVERHEAD` | `128` | input tokens held for what the vendor adds to a prompt |
 | `CHAT_LIMIT_FIELD` | `max_tokens` | the output limit this vendor obeys; `max_completion_tokens` for api.openai.com |
 | `UPSTREAM_TIMEOUT` | `180` | seconds before an upstream call is abandoned; the reservation is released either way |

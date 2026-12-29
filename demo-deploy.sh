@@ -96,7 +96,11 @@ if [ "$ok" = 0 ]; then
 fi
 
 say "5. reach the line, then wait for the refill"
-for i in 1 2 3 4 5 6 7; do T=$SECONDS; press; [ "$CODE" = 429 ] && break; sleep 2; done
+# Eleven more at most: with the three above and the one below, that is the fifteen a
+# visitor gets. The proxy has to be the one that refuses, not the visitor limit.
+for i in $(seq 1 11); do T=$SECONDS; press; [ "$CODE" = 429 ] && break; sleep 2; done
+curl -s "http://127.0.0.1:$PORT/state" | grep -q '"refused": 0,' \
+  && echo "WARNING: the line was not reached, a visitor would not see a refusal"
 curl -s "http://127.0.0.1:$PORT/state"; echo
 sleep "${REFILL_WAIT:-140}"; T=$SECONDS; press
 curl -s "http://127.0.0.1:$PORT/state"; echo

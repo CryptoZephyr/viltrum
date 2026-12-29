@@ -48,10 +48,12 @@ PORT = int(os.environ.get("DEMO_PORT", "8000"))
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
 ASK_TOKENS = int(os.environ.get("ASK_TOKENS", "1200"))
 MODEL = os.environ.get("MODEL", "MiniMaxAI/MiniMax-M2.7")
+# Long enough that the line is reached well inside the fifteen calls a visitor gets.
+# A one-sentence answer from the small local model cost 89 tokens, and never got there.
 PROMPT = os.environ.get(
     "PROMPT",
-    "In one short sentence, with no preamble, explain why an agent should not be "
-    "trusted with an unlimited budget.")
+    "In about 150 words, in plain prose with no preamble, explain why an agent should "
+    "not be trusted with an unlimited budget.")
 
 
 class Handler(BaseHTTPRequestHandler):

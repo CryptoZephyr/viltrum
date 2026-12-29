@@ -1,34 +1,53 @@
 #!/bin/sh
 # The demo proxy. A small budget on purpose, so a visitor can reach the line in a
-# few clicks. It restarts on the hour so the budget refills, and it
-# restarts within a second if the process dies, so a judge never meets a dead port.
+# few clicks. It restarts two minutes after someone reaches it, and on the hour, so
+# the next visitor finds a fresh budget. It also restarts within seconds if the
+# process dies, so a judge never meets a dead port.
+#
+# The first vendor turns free accounts away when it is full, so FALLBACKS names two
+# more of its models and then a small one on this machine, which is never full.
+HOME_DIR="${VILTRUM_HOME:-/home/boxd}"
+CODE_DIR="${VILTRUM_CODE:-$HOME_DIR/vil}"
+REFILL="${REFILL:-120}"
+TICK="${TICK:-5}"
+PORT="${PORT:-8080}"
 set -a
-. /home/boxd/upstream.env
+. "$HOME_DIR/upstream.env"
 set +a
-cd /home/boxd/vil || exit 1
-echo $$ > /home/boxd/supervise.pid
+cd "$CODE_DIR" || exit 1
+echo $$ > "$HOME_DIR/supervise.pid"
+
+LOCAL_MODEL="${LOCAL_MODEL:-qwen2.5:1.5b}"
+LOCAL_URL="${LOCAL_URL:-http://127.0.0.1:11434}"
 
 while true; do
   CAP_TOKENS=2500 \
-  LEDGER_PATH=/home/boxd/demo-ledger.jsonl \
-  PORT=8080 \
+  LEDGER_PATH="$HOME_DIR/demo-ledger.jsonl" \
+  PORT="$PORT" \
   UPSTREAM="$DAHL_BASE" \
   API_KEY="$DAHL_KEY" \
   DEFAULT_MODEL="$DAHL_MODEL" \
+  FIRST_TIMEOUT=20 \
+  FALLBACKS='[{"model":"deepseek-ai/DeepSeek-V4-Flash-0731","timeout":20},{"model":"zai-org/GLM-5.3-Flash","timeout":20},{"url":"'"$LOCAL_URL"'","model":"'"$LOCAL_MODEL"'","timeout":90}]' \
   PRICES_JSON='{"MiniMaxAI/MiniMax-M2.7":[0.30,1.20]}' \
   MODEL_MAP='{"claude-sonnet-4-5":"MiniMaxAI/MiniMax-M2.7","claude-3-5-sonnet-20241022":"MiniMaxAI/MiniMax-M2.7"}' \
-  python3 proxy.py >> /home/boxd/proxy.log 2>&1 &
+  python3 proxy.py >> "$HOME_DIR/proxy.log" 2>&1 &
   PID=$!
 
-  # sleep up to an hour, but come back early if the proxy exits
-  i=0
-  while [ "$i" -lt 3600 ]; do
-    sleep 1
+  up=0; line=0
+  while [ "$up" -lt 3600 ]; do
+    sleep "$TICK"
     kill -0 "$PID" 2>/dev/null || break
-    i=$((i + 1))
+    up=$((up + TICK))
+    if [ "$line" -gt 0 ]; then
+      line=$((line + TICK))
+      [ "$line" -gt "$REFILL" ] && break
+    elif ! curl -s -m 3 "http://127.0.0.1:$PORT/state" | grep -q '"refused": 0,'; then
+      line=1
+    fi
   done
 
   kill "$PID" 2>/dev/null
   wait "$PID" 2>/dev/null
-  echo "restart at $(date -u +%FT%TZ): fresh budget, ledger kept" >> /home/boxd/proxy.log
+  echo "restart at $(date -u +%FT%TZ): fresh budget, ledger kept" >> "$HOME_DIR/proxy.log"
 done

@@ -180,7 +180,7 @@
     <details open><summary>Which agents work?</summary><p>Any client that speaks the OpenAI chat shape or the Anthropic messages shape, which covers Claude Code, the Anthropic SDKs and most frameworks. The proxy translates between the two, including tool calls and streams. Codex speaks a third shape, <code>/v1/responses</code>. The proxy meters and caps it but does not translate it, so it needs a vendor that serves that endpoint, and Codex itself has not been run here.</p></details>
     <details><summary>What happens if the proxy dies mid-run?</summary><p>The statement does not. It is on a data disk, so the next proxy seeds its dollar total from the lines already there and continues. The token limit starts fresh, because a limit is granted per run.</p></details>
     <details><summary>Do you store prompts?</summary><p>No. A line has the call number, verdict, token counts, cost, model and running total. The request body and the reply are never written.</p></details>
-    <details><summary>What does the demo on this page cost?</summary><p>Each click draws what the reply costs, a few hundred tokens, out of a <b id="cap-n2">2500</b> token limit on the demo machine, and the statement is public in the repository. When the limit is reached the meter declines, which is the point. The limit is small on purpose, so you can reach it in about ten clicks; it refills every hour.</p></details>
+    <details><summary>What does the demo on this page cost?</summary><p>Each click draws what the reply costs, a few hundred tokens, out of a <b id="cap-n2">2500</b> token limit on the demo machine, and the statement is public in the repository. When the limit is reached the meter declines, which is the point. The limit is small on purpose, so you can reach it in a few clicks; it refills two minutes after someone reaches it. When the first vendor is full, the proxy tries the next model, and the last one runs on the demo machine itself.</p></details>
     <details><summary>Can the agent get around the cap?</summary><p>It has no route to the internet and no key, so the only way to spend is through the proxy, and the proxy counts every call. Ten parallel calls are capped, an oversized reply is clamped to what is left, and a decline costs nothing.</p></details>
   </div>
 </div></section>
@@ -282,7 +282,7 @@
     out.className = "out";
     out.textContent = "asking the proxy…";
     timer = setInterval(state, 2000);
-    let raw = "", usage = null;
+    let raw = "", usage = null, model = "";
     try {
       // a vendor that never answers must not leave the button disabled forever
       const cut = new AbortController();
@@ -323,11 +323,14 @@
               const d = j.choices && j.choices[0] && j.choices[0].delta;
               if (d && d.content) { raw += d.content; show(raw); }
               if (j.usage) usage = j.usage;
+              if (j.model) model = j.model;
             } catch (e) { /* a partial frame, the next read completes it */ }
           }
         }
         setWord("authorised", "ok");
-        show(raw || "(the vendor returned no text)");
+        out.className = "out answer";
+        out.textContent = (raw.slice(raw.lastIndexOf("</think>") + (raw.includes("</think>") ? 8 : 1)).trim() || "(the vendor returned no text)")
+          + (model ? `  · answered by ${model}` : "");
         if (usage) {
           const tin = usage.prompt_tokens ?? usage.input_tokens ?? "?";
           const tout = usage.completion_tokens ?? usage.output_tokens ?? "?";

@@ -87,6 +87,6 @@ test_a_lost_client_does_not_leak_the_reservation (test_stream.TheStream.test_a_l
 test_a_lost_client_still_gets_billed (test_stream.TheStream.test_a_lost_client_still_gets_billed) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 38.342s
+Ran 63 tests in 38.993s
 
 OK

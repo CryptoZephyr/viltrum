@@ -31,6 +31,18 @@ class TheNumbers(unittest.TestCase):
         self.assertIn("counter %s before, %s after" % (before, after), readme)
         lines, end, start = re.search(r"one first line, (\d+) lines, went on to (\d+) from (\d+)", log).groups()
         self.assertIn("%s lines, one first line, counter %s to %s" % (lines, start, end), readme)
+        site = read("site", "index.html")
+        spent, cap, yes, no = re.search(r"spent (\d+) of (\d+), (\d+) allowed, (\d+) refused", log).groups()
+        self.assertIn("%s of %s spent, %s allowed, %s refused" % (spent, cap, yes, no), readme)
+        self.assertRegex(site, r"%s<span[^>]*>/</span>%s</b>" % (spent, cap))
+        spent, cap, yes, _ = re.search(r"overrun the cap  spent (\d+) of (\d+), (\d+) allowed of (\d+)", log).groups()
+        self.assertIn("against %s tokens: %s spent, %s allowed" % (cap, spent, yes), readme)
+        walled = read("docs", "runs", "claude-code-walled.txt")
+        self.assertIn("8 of 8 passed", walled)
+        spent, cap = map(int, re.search(r"the cap held  spent (\d+) of (\d+)", walled).groups())
+        for page in (readme, site):
+            self.assertIn("declined at {:,} of {:,}".format(spent, cap), page)
+        self.assertIn("{:,} tokens unspent".format(cap - spent), readme)
 
     def test_the_throttle_is_the_one_in_the_code(self):
         import demo

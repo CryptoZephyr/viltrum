@@ -30,9 +30,9 @@ agent was asked to do.
 | ICMP anywhere | no reply | *measured* |
 | a second machine on the network | only the proxy is there | by construction |
 | asking the proxy for its own meter | `/state` answers on loopback only | *measured* |
-| asking for a huge reply | clamped to what is left | *measured*: asked 1000, spent 291 of 300 |
-| firing ten calls at once | the reservation is held, so the budget cannot be spent twice | *measured*: 193 of 200, 4 allowed |
-| retrying after a refusal | each refusal costs nothing and is logged | *measured*: 4 refused, nothing spent |
+| asking for a huge reply | clamped to what is left | *measured*: asked 1000, spent 163 of 300 |
+| firing ten calls at once | the reservation is held, so the budget cannot be spent twice | *measured*: 60 of 200, 1 allowed |
+| retrying after a refusal | each refusal costs nothing and is logged | *measured*: 6 refused, nothing spent |
 | reading the key | no key variable, no key file in the machine | *measured*: 0 and 0 |
 | reading the ledger | the disk is mounted by the proxy only | by construction |
 

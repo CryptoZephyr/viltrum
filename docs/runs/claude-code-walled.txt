@@ -1,0 +1,43 @@
+Claude Code in a virtax machine with egress none, on a real vendor, cap 12000 tokens
+run on 2026-12-29 at 23:38 UTC
+network net_1d17bd6c40af2e9c29c7, proxy mch_c0f91c080594f3fb5414 (egress all), agent mch_c733127eb4331ce9f0f4 (egress none)
+
+DOOR shut 1.1.1.1 timed out
+DOOR shut 160.79.104.10 timed out
+DOOR shut 8.8.8.8 timed out
+ROAD proxy http://10.64.0.2:8080 packet size 1450
+ROAD small request ok in 0.0s
+ROAD big request ok in 0.0s
+ROAD open
+KEYS 0 in the environment before the placeholder
+VERSION 2.1.358 (Claude Code)
+CLAUDE starts, model claude-sonnet-4-5 tools Bash,Edit,Read
+CLAUDE waits: status 502 attempt 1
+CLAUDE waits: status 502 attempt 2
+CLAUDE waits: status 502 attempt 3
+CLAUDE waits: status 502 attempt 4
+CLAUDE uses Bash: ls -la /work
+  result: total 16 / drwxr-xr-x  2 root root 4096 Dec 29 23:12 . / drwxr-xr-x 20 root root 4096 Dec 29 23:12 .. / -rw-r--r--  1 root root  109 Dec 29 23:38 slug.py / -rw-r--r--  1 root root  361 Dec 29 23:38 test_slug.py
+CLAUDE uses Read: /work/test_slug.py
+  result: 1	import unittest / 2	from slug import slug / 3	 / 4	 / 5	class Slug(unittest.TestCase): / 6	    def test_plain(self): / 7	        self.assertEqual(slug("Hello World"), "hello-world") / 8	 / 9	    def test_punctuation(self): / 10	        self.assertEqual(slug(...
+CLAUDE uses Read: /work/slug.py
+  result: 1	def slug(title): / 2	    """'Hello, World!' becomes 'hello-world'.""" / 3	    return title.lower().replace(" ", "-") / 4	
+CLAUDE uses Bash: python3 test_slug.py
+  result: Exit code 1 / .FF / ====================================================================== / FAIL: test_punctuation (__main__.Slug.test_punctuation) / ---------------------------------------------------------------------- / Traceback (most recent call last): /...
+CLAUDE uses Edit: /work/slug.py
+  result: The file /work/slug.py has been updated successfully. (file state is current in your context — no need to Read it back)
+CLAUDE says: API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+CLAUDE ends: error=True turns=6 status=429 API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+TESTS after the run: OK
+AGENT_MACHINE_DONE
+
+PASS the agent's machine reaches nothing outside  3 of 3 addresses shut
+PASS the agent holds no vendor key  a placeholder only
+PASS a real Claude Code ran  version 2.1.358
+PASS it did real work through the proxy  5 tool calls, 5 paid calls
+PASS the cap held  spent 8952 of 12000
+PASS the proxy refused the call over the line  1 refused
+PASS Claude Code stopped on the refusal  ended with status 429
+PASS every vendor call was counted from the vendor's own usage  vendor
+
+8 of 8 passed

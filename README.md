@@ -102,9 +102,10 @@ part being open, and nothing here re-licenses it.
 - **The key is not in the agent.** Zero key variables and zero files matching a key pattern in
   the agent's machine; verified, not asserted.
 - **The cap holds under load.** The reservation is held for the whole call, so ten simultaneous
-  calls cannot spend the same budget ten times. Ten parallel calls against 200 tokens spent 193
-  and refused 6. Before the fix they spent 600 and refused none.
-- **An oversized reply is cut, not allowed.** Asking for 1000 tokens with 300 left spent 291 and
+  calls cannot spend the same budget ten times. Ten parallel calls against 200 tokens spent 60
+  and refused 9, because each ask held room for the longest reply it could get. Before the fix
+  they spent 600 and refused none.
+- **An oversized reply is cut, not allowed.** Asking for 1000 tokens with 300 left spent 163 and
   was recorded with `clamped: true`.
 - **A decline is free.** The call is refused before it is forwarded and nothing is spent.
 - **The meter is not readable from inside.** `/state` answers on loopback only, so the agent
@@ -139,27 +140,28 @@ is what happens when calls arrive at once.
 ## Claims, and where each one is checked
 
 Every number below comes from a run in this repository, and each row names the file that
-produced it. `make check` reproduces the local ones in about ten seconds with no cluster and
+produced it. `make check` reproduces the local ones in about 40 seconds with no cluster and
 no key.
 
 | Claim | Result | Proof | Real or simulated |
 | --- | --- | --- | --- |
 | The wall holds both ways | egress all reaches HTTP and ICMP, egress none reaches neither | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster, virtax 0.1.21 |
+| Claude Code runs inside the wall and stops at the line | no way out, no key; it read the project, ran the failing tests and fixed them in 5 paid calls, then its next call was declined at 8,952 of 12,000 and it stopped | `live_claude.py`, [run log](docs/runs/claude-code-walled.txt), [ledger](docs/runs/claude-code-walled.jsonl) | real cluster, real Claude Code 2.1.358, real vendor (DeepSeek V4 Flash on Dahl) |
 | A defect this repo found was fixed upstream | [2369](https://github.com/boxd-sh/virtax/issues/2369) closed, fixed in virtax 0.1.23 | the issue thread, [release 0.1.23](https://github.com/boxd-sh/virtax/releases/tag/v0.1.23) | upstream, not ours |
-| The meter sees every call | 12 of 12 calls in the ledger | `test_all.py` | real cluster, real vendor |
-| The cap holds | 495 of 500 spent, 8 allowed, 4 refused | `test_all.py` | real cluster |
-| An oversized ask is clamped | asked 1000 with 300 left, spent 291, `clamped: true` | `tests/local/test_proxy.py` | simulated upstream |
-| Parallel calls cannot overrun the cap | 10 calls against 200 tokens: 193 spent, 4 allowed, 6 refused | `tests/local/test_proxy.py` | simulated upstream |
+| The meter sees every call | 12 of 12 calls in the ledger | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster, simulated upstream |
+| The cap holds | 367 of 500 spent, 6 allowed, 6 refused | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster, simulated upstream |
+| An oversized ask is clamped | asked 1000 with 300 left, spent 163, `clamped: true` | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster, simulated upstream |
+| Parallel calls cannot overrun the cap | 10 calls against 200 tokens: 60 spent, 1 allowed, 9 refused | `test_all.py`, [cluster run](docs/runs/cluster-22-checks.txt) | real cluster, simulated upstream |
 | The key is not in the agent | 0 key variables, 0 files matching a key pattern | `test_all.py` | real cluster |
 | The meter is hidden | the agent's `GET /state` is refused | `test_all.py` | real cluster |
 | Hibernate and wake keep the run | counter 11 before, 23 after | `test_all.py` | real cluster |
-| The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block | `test_all.py`, [ledger](docs/runs/ledger-example.jsonl) | real vendor |
-| Streaming is metered | 63 chunks relayed, ended in `data: [DONE]`, count from the usage event | `tests/local/test_stream.py` | simulated upstream |
+| The ledger agrees with the vendor | 44 in, 40 out, the vendor's own usage block | `live.py`, [the line](docs/LEDGER.md) | real vendor |
+| Streaming is metered | every chunk relayed, ended in `data: [DONE]`, count from the usage event | `tests/local/test_stream.py` | simulated upstream |
 | A point resumes rather than restarts | 25 lines, one first line, counter 13 to 25 | `test_all.py` | real cluster |
-| The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `docs/LEDGER.md`, [example ledger](docs/runs/ledger-example.jsonl) | real cluster |
+| The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `live_persist.py`, [the account](docs/LEDGER.md), [a later run](docs/runs/bill-survives.txt) | real cluster |
 | The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
 | The local suite passes | 63 checks in about 40 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
-| A hundred calls at once | 100 calls against 400 tokens: 5 allowed, 95 refused, 285 spent | `tests/local/test_burst.py` | simulated upstream |
+| A hundred calls at once | 100 calls against 400 tokens: 2 allowed, 98 refused, 98 spent | `tests/local/test_burst.py`, [run log](docs/runs/local-checks.txt) | simulated upstream |
 
 ![The live page in the Statement system, with the meter spending a real call](docs/img/hero.png)
 
@@ -173,7 +175,9 @@ no key.
 | `bill.py` | reads a ledger and prints the bill, exits non-zero when it does not reconcile |
 | `harness.py` | the test rig: one primitive for a machine run, with cleanup |
 | `test_all.py` | the platform guarantees, one check each, needs a cluster |
-| `selftest.py` | the rig testing itself, needs a cluster |
+| `selftest.py` | the rig testing itself, needs a cluster ([9 of 9](docs/runs/harness-9-checks.txt)) |
+| `live_claude.py` | Claude Code inside the wall with a small cap, needs a cluster and a vendor key |
+| `cluster-run.sh` | every check that needs a cluster, in one go. It clears the cluster first |
 | `tests/local/` | 63 checks that need no cluster and no key |
 | `demo.py` | serves the site and forwards `/api/ask` to the proxy |
 | `site/` | the page, the docs, the terms and privacy pages, the design tokens |
@@ -231,6 +235,18 @@ $ ANTHROPIC_BASE_URL=http://<proxy-ip>:8080 ANTHROPIC_AUTH_TOKEN=not-a-real-key 
 
 Claude Code posts to `/v1/messages`; the adapter translates the request and the reply,
 including tool calls and streams. The token you pass is a placeholder.
+
+This was run for real inside the wall. The last lines of [the log](docs/runs/claude-code-walled.txt):
+
+```console
+CLAUDE uses Edit: /work/slug.py
+CLAUDE says: API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+TESTS after the run: OK
+```
+
+It was given two jobs and a cap too small for both. It finished the first, then met the line.
+It stopped with 3,048 tokens unspent because its next call could have cost more than that. The
+vendor was full for the first four tries, which cost nothing.
 
 ### Point an OpenAI-shaped client at it
 
@@ -343,7 +359,7 @@ Written during the hackathon, on top of virtax rather than inside it:
 
 - **The cap reserves instead of checking.** A gateway that reads a running total before each
   call lets simultaneous calls spend the same budget again. This one holds the reservation
-  under a lock for the whole call, which is what makes ten parallel calls land on 193 of 200
+  under a lock for the whole call, which is what makes ten parallel calls land on 60 of 200
   instead of 600.
 - **One proxy, two shapes.** `anthropic_adapter.py` translates messages to chat and back,
   including tool calls and streams, so Claude Code points at the same meter an OpenAI client

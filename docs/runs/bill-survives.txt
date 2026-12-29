@@ -1,0 +1,15 @@
+network net_1d17bd6c40af2e9c29c7
+
+one: proxy mch_8a30a891c7e5f85504b5, agent mch_66d2b6461006cf1bb03f
+  ledger lines on the disk when it started: 10
+  {"call": 1, "verdict": "allowed", "tokens_in": 10, "tokens_out": 24, "counted": "vendor", "asked": 24, "clamped": false, "model": "MiniMaxAI/MiniMax-M2.7", "cost_usd": 3.18e-05, "spent": 34, "spent_usd": 3.18e-05, "cap": 400}
+two: proxy mch_7b432e390fe45ca1cdc0, agent mch_a6be032c9096ef316f93
+  ledger lines on the disk when it started: 11
+  {"call": 1, "verdict": "allowed", "tokens_in": 10, "tokens_out": 24, "counted": "vendor", "asked": 24, "clamped": false, "model": "MiniMaxAI/MiniMax-M2.7", "cost_usd": 3.18e-05, "spent": 34, "spent_usd": 6.36e-05, "cap": 400}
+
+PASS the ledger disk is reused, not reset  10 lines at start
+PASS the first run wrote to it  1 line(s) printed
+PASS the second proxy found what the first wrote  11 lines when the second proxy started, up from 10
+PASS the bill is in dollars  cost_usd [3.18e-05], spent_usd [3.18e-05]
+
+OK

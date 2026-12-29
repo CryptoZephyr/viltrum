@@ -1,0 +1,13 @@
+network net_1d17bd6c40af2e9c29c7
+
+PASS output is captured  took 23s
+PASS every line is there
+PASS the machine is removed
+PASS a slow image is waited for  took 23s
+PASS the first machine wrote to the disk
+PASS a second machine reads it
+PASS back-to-back runs are clean  50s for two
+PASS a slow script times out rather than hanging  17s
+PASS nothing is left running  0 left
+
+9 of 9 passed

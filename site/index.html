@@ -166,7 +166,7 @@
 <section id="proof" class="section band ink" style="border-top:0"><div class="wrap">
   <p class="kicker">04 · Proof</p>
   <h2>Every number here comes from a run</h2>
-  <p class="lead">22 checks on a live cluster and 63 with no cluster at all, from one command each. Claude Code itself ran inside the wall with no key: it fixed the failing tests in five paid calls, then was declined at 8,952 of 12,000 tokens and stopped. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/claude-code-walled.txt">Read that run</a>.</p>
+  <p class="lead">22 checks on a live cluster and 63 with no cluster at all, from one command each. Claude Code itself ran inside the wall with no key: it fixed the failing tests in five paid calls, then was declined at 8,952 of 12,000 tokens and stopped. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/claude-code-walled.txt" style="text-decoration:underline">Read that run</a>.</p>
   <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
     <p class="lead">The hard part was the limit under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
     <div><p class="lead" style="margin-bottom:var(--s-4)">Viltrum reserves before it allows and holds the reservation until the call finishes. A call that would cross the line is declined before it is forwarded, and costs nothing.</p><div class="stamp">declined at the line<span>egress none · enforced by the platform</span></div></div>

@@ -5,7 +5,9 @@ The agent's API base URL points here, so every call passes through. The proxy:
 
   * counts tokens from the upstream's own usage block, both directions,
   * reserves the reply a call asks for, clamped to what is left of the budget,
-    so one call cannot overrun it,
+    and always tells the vendor that limit, so one call cannot overrun it,
+  * forwards only the three endpoints meter.py can count, and only the fields it
+    knows,
   * refuses a call that would pass the budget before the upstream is reached,
   * writes one ledger line per call, with no prompt or completion text in it,
   * keeps the API key. The agent's machine never holds one,
@@ -19,17 +21,26 @@ OpenAI's shape, so the meter, the cap and the ledger can be tested for nothing.
 """
 import json
 import os
+import socket
 import threading
 import time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import anthropic_adapter as adapter
+import meter
 
 CAP = int(os.environ.get("CAP_TOKENS", "500"))
 UPSTREAM = os.environ.get("UPSTREAM", "").rstrip("/")
 API_KEY = os.environ.get("API_KEY", "")
-RESERVE = int(os.environ.get("RESERVE", "64"))
+# The reply a call may have when it names no limit of its own. It is held and it is
+# sent to the vendor, so it is a real ceiling on the call.
+RESERVE = int(os.environ.get("RESERVE", "4096"))
+# A vendor wraps every prompt in text of its own, and bills for it. DeepSeek V4 Flash
+# added about 65 tokens to a one-line prompt. This much is held for it from the first
+# call, and more once a model has shown that it adds more.
+INPUT_OVERHEAD = int(os.environ.get("INPUT_OVERHEAD", "128"))
 STUB_DELAY = float(os.environ.get("STUB_DELAY", "0"))
 # A reasoning model can take a minute on a cold shard. A proxy that gives up early
 # records an upstream error and spends nothing, which is honest but useless.
@@ -50,9 +61,15 @@ try:
 except Exception:
     MODEL_MAP = {}
 DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL", "")
+# The name of the output limit this vendor obeys on a chat call. OpenAI's newer
+# models refuse max_tokens; other vendors ignore max_completion_tokens in silence,
+# which is the worse way to be wrong, so max_tokens is the default.
+CHAT_LIMIT_FIELD = os.environ.get("CHAT_LIMIT_FIELD") or (
+    "max_completion_tokens" if "//api.openai.com" in UPSTREAM else "max_tokens")
 
 
 LOCK = threading.Lock()
+ADDED = {}      # model -> the most input it has billed beyond our estimate
 STATE = {"calls": 0, "allowed": 0, "refused": 0, "tokens_in": 0, "tokens_out": 0,
          "spent": 0, "reserved": 0, "spent_usd": 0.0, "cap": 0}
 
@@ -79,16 +96,12 @@ def note(rec: dict) -> None:
     print("LEDGER " + line, flush=True)
 
 
-def asked_for(parsed: dict) -> int:
-    """How many output tokens a call asks for, which is what has to be held."""
-    for key in ("max_tokens", "max_completion_tokens", "max_output_tokens"):
-        try:
-            v = int(parsed.get(key) or 0)
-            if v > 0:
-                return v
-        except Exception:
-            pass
-    return RESERVE
+def never_ran(error) -> bool:
+    """True when the vendor cannot have generated anything for this call."""
+    if isinstance(error, urllib.error.HTTPError):
+        return True
+    reason = getattr(error, "reason", error)
+    return isinstance(reason, (ConnectionRefusedError, socket.gaierror))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -111,145 +124,190 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.reply(404, b'{"error":"not found"}')
 
-    def relay(self, req, n, est_in, wanted, reserve, clamped, hold=0, translator=None):
-        """Pass a stream through as it arrives, counting from its usage events.
+    def settle(self, call, tokens_in, tokens_out, counted, verdict="allowed", **extra):
+        """Release the hold, charge the call, write its line. Once, on every exit."""
+        cost = cost_of(call["billed_model"], tokens_in, tokens_out)
+        with LOCK:
+            STATE["reserved"] -= call["hold"]
+            model = call["billed_model"]
+            ADDED[model] = max(ADDED.get(model, 0), tokens_in - call["est_in"])
+            STATE["tokens_in"] += tokens_in
+            STATE["tokens_out"] += tokens_out
+            STATE["spent"] += tokens_in + tokens_out
+            if cost:
+                STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
+            spent, spent_usd = STATE["spent"], STATE["spent_usd"]
+        line = {"call": call["n"], "verdict": verdict, **extra,
+                "tokens_in": tokens_in, "tokens_out": tokens_out, "counted": counted,
+                "asked": call["wanted"], "clamped": call["reserve"] < call["wanted"],
+                "model": call["model"], "cost_usd": cost,
+                "spent": spent, "spent_usd": spent_usd, "cap": CAP}
+        if call["dropped"]:
+            line["dropped"] = len(call["dropped"])
+        if call["billed_model"] and call["billed_model"] != call["model"]:
+            line["upstream_model"] = call["billed_model"]
+        note(line)
 
-        A client that goes away mid-stream must not lose its reservation or its
-        ledger line: the vendor was called and will bill for it, so the line is
-        written and the hold is released on every exit.
+    def fail(self, call, error, **extra):
+        """The vendor did not answer. Charge the hold unless it cannot have run."""
+        text = str(error)[:120]
+        if never_ran(error):
+            self.settle(call, 0, 0, "none", "upstream_error", error=text, **extra)
+        else:
+            self.settle(call, call["est_in"], call["reserve"], "held", "upstream_error",
+                        error=text, **extra)
+
+    def relay(self, req, call, translator=None):
+        """Pass a stream through as it arrives, counting it on the way.
+
+        A client that goes away mid-stream does not stop the vendor, and the bill
+        for the call arrives at the end. So the stream is read to its end with
+        nobody listening: the call was limited and held before it left, and the
+        exact count is worth more than hanging up early.
         """
         try:
             resp = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
         except Exception as e:
-            with LOCK:
-                STATE["reserved"] -= hold
-            note({"call": n, "verdict": "upstream_error", "stream": True, "error": str(e)[:120]})
+            self.fail(call, e, stream=True)
             self.reply(502, b'{"error":"upstream"}')
             return
 
-        self.send_response(200)
-        self.send_header("Content-Type", resp.headers.get("Content-Type", "text/event-stream"))
-        self.send_header("Cache-Control", "no-cache")
-        self.send_header("Connection", "close")
-        self.end_headers()
+        tally = meter.Tally()
+        cut = gone = False
         self.close_connection = True
 
-        out_tokens = 0
-        real_in = est_in
-        cut = False
-        gone = False
+        def send(raw):
+            nonlocal gone
+            if gone or not raw:
+                return
+            try:
+                self.wfile.write(raw)
+                self.wfile.flush()
+            except OSError:
+                gone = True
+
         # A vendor that trickles bytes never trips the socket timeout, so the call also
         # carries a wall-clock deadline: the reservation is released either way.
         deadline = time.time() + UPSTREAM_TIMEOUT
-        if translator:
-            self.wfile.write("".join(translator.start()).encode())
-            self.wfile.flush()
         try:
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", resp.headers.get("Content-Type", "text/event-stream"))
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Connection", "close")
+                self.end_headers()
+            except OSError:
+                gone = True
+            if translator:
+                send("".join(translator.start()).encode())
             for raw in resp:
                 if time.time() > deadline:
                     cut = True
                     break
-                line = raw.decode("utf-8", "ignore")
-                if line.startswith("data:"):
-                    data = line[5:].strip()
-                    if data and data != "[DONE]":
+                obj = None
+                if raw.startswith(b"data:"):
+                    data = raw[5:].strip()
+                    if data == b"[DONE]":
+                        tally.ended = True
+                    elif data:
                         try:
                             obj = json.loads(data)
-                        except Exception:
-                            obj = {}
-                        u = obj.get("usage") or {}
-                        if u:
-                            out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
-                            real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
-                        if obj.get("type") == "message_start":
-                            uu = (obj.get("message") or {}).get("usage") or {}
-                            real_in = int(uu.get("input_tokens") or real_in)
-                        if obj.get("type") == "message_delta":
-                            uu = obj.get("usage") or {}
-                            out_tokens = int(uu.get("output_tokens") or out_tokens)
-                if translator:
-                    if line.startswith("data:") and data and data != "[DONE]":
-                        try:
-                            frames = translator.feed(json.loads(data))
-                        except Exception:
-                            frames = []
-                        if frames:
-                            try:
-                                self.wfile.write("".join(frames).encode())
-                                self.wfile.flush()
-                            except (BrokenPipeError, ConnectionResetError):
-                                gone = True
-                                break
-                    out_tokens = translator.output_tokens or out_tokens
-                    real_in = translator.input_tokens or real_in
-                else:
-                    try:
-                        self.wfile.write(raw)
-                        self.wfile.flush()
-                    except (BrokenPipeError, ConnectionResetError):
-                        gone = True
-                        break
-                if out_tokens > reserve:
+                        except ValueError:
+                            obj = None
+                tally.feed(obj)
+                if not translator:
+                    send(raw)
+                elif isinstance(obj, dict):
+                    send("".join(translator.feed(obj)).encode())
+                if tally.over(call["reserve"]):
                     cut = True
                     break
+        except Exception:
+            # The vendor's side broke. The line below is still owed.
+            cut = True
         finally:
-            if translator:
-                try:
-                    self.wfile.write("".join(translator.finish()).encode())
-                    self.wfile.flush()
-                except (BrokenPipeError, ConnectionResetError):
-                    gone = True
-                out_tokens = translator.output_tokens or out_tokens
-                real_in = translator.input_tokens or real_in
             try:
                 resp.close()
             except Exception:
                 pass
-            model = ""
-            try:
-                model = json.loads(req.data or b"{}").get("model", "")
-            except Exception:
-                pass
-            cost = cost_of(model, real_in, out_tokens)
-            with LOCK:
-                STATE["reserved"] -= hold
-                STATE["tokens_in"] += real_in
-                STATE["tokens_out"] += out_tokens
-                STATE["spent"] += real_in + out_tokens
-                if cost:
-                    STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
-            note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
-                  "client_gone": gone,
-                  "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
-                  "clamped": clamped, "model": model, "cost_usd": cost,
-                  "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
+            if cut:
+                tally.ended = False
+            tokens_out, counted = tally.settle(call["reserve"])
+            tokens_in = call["est_in"] if tally.tokens_in is None else tally.tokens_in
+            self.settle(call, tokens_in, tokens_out, counted, stream=True, cut=cut, client_gone=gone)
+        if translator:
+            translator.output_tokens = tokens_out
+            send("".join(translator.finish()).encode())
+
+    def reject(self, code, why, est_in=0):
+        """A call this proxy will not forward, because it could not count it."""
+        with LOCK:
+            STATE["calls"] += 1
+            STATE["refused"] += 1
+            n, spent = STATE["calls"], STATE["spent"]
+        note({"call": n, "verdict": "refused", "why": why, "tokens_in": est_in,
+              "spent": spent, "cap": CAP})
+        self.reply(code, json.dumps({"error": "unmetered", "detail": why}).encode())
 
     def do_POST(self):
+        if self.headers.get("Transfer-Encoding"):
+            # The body cannot be read from its length, so the connection is not reused.
+            self.close_connection = True
+            self.reject(411, "send a Content-Length")
+            return
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length) if length else b""
         try:
             parsed = json.loads(body or b"{}")
-        except Exception:
-            parsed = {}
+        except ValueError:
+            parsed = None
+        if not isinstance(parsed, dict):
+            self.reject(400, "the body is not a JSON object")
+            return
         est_in = rough_tokens(json.dumps(parsed))
-        wanted = asked_for(parsed)
+
+        # Claude Code sizes its context with this. It buys nothing, so it is
+        # answered here from the estimate and never reaches the vendor.
+        if self.path.split("?")[0].rstrip("/") == meter.MESSAGES + "/count_tokens":
+            self.reply(200, json.dumps({"input_tokens": est_in}).encode())
+            return
+        path = meter.canonical(self.path)
+        if not path:
+            self.reject(404, "only %s are metered" % ", ".join(meter.PATHS), est_in)
+            return
         # Claude Code and the Anthropic SDKs post here. The vendor behind this
         # proxy speaks the chat shape, so the request is translated on the way
         # out and the reply on the way back. The meter counts the same call.
-        is_messages = self.path.split("?")[0].rstrip("/").endswith("/v1/messages")
+        is_messages = path == meter.MESSAGES
+        wanted = meter.asked_for(parsed, RESERVE)
+        model = parsed.get("model", "")
+        try:
+            meter.check(parsed, path)
+            if is_messages:
+                billed_model = MODEL_MAP.get(model) or DEFAULT_MODEL or model
+                outgoing, target = adapter.to_openai(parsed, MODEL_MAP, DEFAULT_MODEL), meter.CHAT
+            else:
+                billed_model, outgoing, target = model, parsed, path
+            # Shaped once with the ask, so a bad request is refused before it holds
+            # anything. The limit is written again below, when it is known.
+            shaped, dropped = meter.shape(outgoing, target, wanted, CHAT_LIMIT_FIELD)
+        except meter.Refused as why:
+            self.reject(400, str(why), est_in)
+            return
 
         with LOCK:
             STATE["calls"] += 1
             n = STATE["calls"]
-            # Hold twice the input estimate, because the real input count is
-            # only known from the reply, and the reply itself.
+            # Hold twice the input estimate and what the vendor adds, because the
+            # real input count is only known from the reply, and the reply itself.
             # Held, not just computed: with a slow upstream, ten parallel calls
             # all read the same `left` and the cap ends up three times over.
             left = CAP - STATE["spent"] - STATE["reserved"]
-            need = 2 * est_in + 1
+            need = 2 * est_in + max(INPUT_OVERHEAD, ADDED.get(billed_model, 0)) + 1
             reserve = min(wanted, max(0, left - need))
             over = left < need or reserve < 1
             hold = 0 if over else reserve + need
+            spent = STATE["spent"]
             if over:
                 STATE["refused"] += 1
             else:
@@ -258,41 +316,25 @@ class Handler(BaseHTTPRequestHandler):
 
         if over:
             note({"call": n, "verdict": "refused", "tokens_in": est_in, "asked": wanted,
-                  "spent": STATE["spent"], "cap": CAP})
+                  "spent": spent, "cap": CAP})
             self.reply(429, b'{"error":"cap","detail":"budget spent"}')
             return
 
+        call = {"n": n, "est_in": est_in, "wanted": wanted, "reserve": reserve, "hold": hold,
+                "model": model, "billed_model": billed_model, "dropped": dropped}
+        if dropped:
+            print("DROPPED call=%d fields=%s" % (n, ",".join(dropped)), flush=True)
         # Hold the reply to what is left, whatever the caller asked for.
-        forward = body
-        clamped = reserve < wanted
-        if clamped:
-            for key in ("max_tokens", "max_completion_tokens", "max_output_tokens"):
-                if key in parsed:
-                    parsed[key] = reserve
-            forward = json.dumps(parsed).encode()
-
-        streaming = bool(parsed.get("stream"))
-        asked_model = parsed.get("model", "")
-        billed_model = asked_model
-        if is_messages:
-            billed_model = MODEL_MAP.get(asked_model) or DEFAULT_MODEL or asked_model
-            forward = json.dumps(adapter.to_openai(parsed, MODEL_MAP, DEFAULT_MODEL)).encode()
-            forward_path = "/v1/chat/completions"
-        else:
-            if streaming and "stream_options" not in parsed:
-                # Ask an OpenAI-shaped upstream to report its usage in the stream.
-                parsed["stream_options"] = {"include_usage": True}
-            forward = json.dumps(parsed).encode()
-            forward_path = self.path
+        shaped, _ = meter.shape(outgoing, target, reserve, CHAT_LIMIT_FIELD)
 
         if UPSTREAM:
             headers = {"Content-Type": "application/json"}
             if API_KEY:
                 headers["Authorization"] = "Bearer " + API_KEY
-            req = urllib.request.Request(UPSTREAM + forward_path, data=forward, headers=headers)
-            if streaming:
-                translator = adapter.Stream(None, billed_model, est_in) if is_messages else None
-                self.relay(req, n, est_in, wanted, reserve, clamped, hold, translator=translator)
+            req = urllib.request.Request(UPSTREAM + target, data=json.dumps(shaped).encode(),
+                                         headers=headers)
+            if shaped.get("stream"):
+                self.relay(req, call, adapter.Stream(None, billed_model, est_in) if is_messages else None)
                 return
             try:
                 with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT) as r:
@@ -308,56 +350,32 @@ class Handler(BaseHTTPRequestHandler):
                         parts.append(part)
                     payload = b"".join(parts)
             except Exception as e:
-                with LOCK:
-                    STATE["reserved"] -= hold
-                note({"call": n, "verdict": "upstream_error", "error": str(e)[:120]})
+                self.fail(call, e)
                 self.reply(502, b'{"error":"upstream"}')
                 return
-            usage = {}
-            try:
-                usage = json.loads(payload).get("usage", {})
-            except Exception:
-                pass
-            out_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
-            real_in = int(usage.get("input_tokens") or usage.get("prompt_tokens") or est_in)
-            if is_messages:
-                try:
-                    payload = json.dumps(adapter.to_anthropic(json.loads(payload), billed_model)).encode()
-                except Exception as e:
-                    with LOCK:
-                        STATE["reserved"] -= hold
-                    note({"call": n, "verdict": "upstream_error", "error": "bad reply: " + str(e)[:80]})
-                    self.reply(502, b'{"error":"upstream replied in a shape this proxy could not read"}')
-                    return
+            tokens_in, tokens_out, counted = meter.count_reply(payload, reserve)
+            tokens_in = est_in if tokens_in is None else tokens_in
         else:
             # A real upstream takes time; the stub can pretend to, so the
             # parallel-calls test has something to race against.
             if STUB_DELAY:
                 time.sleep(STUB_DELAY)
-            out_tokens = min(reserve, 60)
-            real_in = est_in
+            tokens_in, tokens_out, counted = est_in, min(reserve, 60), "stub"
             payload = json.dumps({
                 "id": "stub-%d" % n,
                 "content": "OK_%d" % n,
-                "usage": {"input_tokens": real_in, "output_tokens": out_tokens},
+                "usage": {"input_tokens": tokens_in, "output_tokens": tokens_out},
             }).encode()
 
-        model = asked_model
-        cost = cost_of(billed_model, real_in, out_tokens)
-        with LOCK:
-            # The input count is the upstream's, not the estimate: add both.
-            STATE["reserved"] -= hold
-            STATE["tokens_in"] += real_in
-            STATE["spent"] += real_in + out_tokens
-            STATE["tokens_out"] += out_tokens
-            if cost:
-                STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
-        line = {"call": n, "verdict": "allowed", "tokens_in": real_in, "tokens_out": out_tokens,
-                "asked": wanted, "clamped": clamped, "model": model, "cost_usd": cost,
-                "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP}
-        if billed_model and billed_model != model:
-            line["upstream_model"] = billed_model
-        note(line)
+        # The vendor has been paid by now, so the line is written before the reply is
+        # translated: a reply this proxy cannot read is still a reply it bought.
+        self.settle(call, tokens_in, tokens_out, counted)
+        if UPSTREAM and is_messages:
+            try:
+                payload = json.dumps(adapter.to_anthropic(json.loads(payload), billed_model)).encode()
+            except Exception:
+                self.reply(502, b'{"error":"upstream replied in a shape this proxy could not read"}')
+                return
         self.reply(200, payload)
 
 
@@ -377,7 +395,7 @@ def seed_from_ledger() -> None:
                 r = json.loads(line)
             except Exception:
                 continue
-            if r.get("verdict") == "allowed":
+            if r.get("verdict") in ("allowed", "upstream_error"):
                 usd += float(r.get("cost_usd") or 0)
     with LOCK:
         STATE["spent_usd"] = round(usd, 8)

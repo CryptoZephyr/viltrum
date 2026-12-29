@@ -294,7 +294,9 @@ egress works before anyone runs a match.
 | `LEDGER_PATH` | `/tmp/ledger` | where the ledger is appended; put it on a disk that outlives the machine |
 | `PRICES_JSON` | `{}` | model to `[dollars per million in, dollars per million out]` |
 | `MODEL_MAP` | `{}` | maps a requested model name to the vendor's model |
-| `RESERVE` | `64` | tokens held for overhead before a call is allowed |
+| `RESERVE` | `4096` | the reply a call may have when it names no limit; it is held and sent to the vendor |
+| `INPUT_OVERHEAD` | `128` | input tokens held for what the vendor adds to a prompt |
+| `CHAT_LIMIT_FIELD` | `max_tokens` | the output limit this vendor obeys; `max_completion_tokens` for api.openai.com |
 | `UPSTREAM_TIMEOUT` | `180` | seconds before an upstream call is abandoned; the reservation is released either way |
 | `PORT` | `8080` | listen port |
 

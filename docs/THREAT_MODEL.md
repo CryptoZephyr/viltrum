@@ -62,10 +62,36 @@ agent was asked to do.
    problem, it translated walled machines too, and two wall checks caught it. The rule is
    gone, and `deploy.md` says why it must not come back.
 
+5. **A limit the vendor never saw.** A request with no `max_tokens` held 64 tokens and told
+   the vendor nothing, so 2,004 were spent against a cap of 500. Two limit fields that
+   disagreed did the same. The proxy now writes exactly one limit on every call it forwards.
+6. **Ten replies for one ask.** `n: 10` spent 1,004 of 500. A request for more than one reply
+   is refused.
+7. **A stream nobody counted.** Usage switched off by the caller, a client that hung up
+   before the usage event, and `/v1/responses`, which reports usage in another place: 20,040
+   tokens billed, 110 counted. Usage is always asked for, a stream is read to its end even
+   with nobody listening, and it is counted as it passes in case the usage never comes.
+8. **Doors the meter could not see through.** Any path was forwarded. Now three are, with only
+   the fields the meter knows. Hosted tools and media are left out, and stored conversations
+   are refused, because their input is on the vendor's side.
+9. **Input the vendor adds.** A real run spent 3,049 of 3,000: DeepSeek V4 Flash adds about 65
+   tokens to every prompt. The proxy holds 128 for that, and more once a model shows it.
+10. **A call that timed out.** It was logged as free, though the vendor may have written the
+    whole reply. It is now charged what was held.
+
+Every one of these is a test in `tests/local/test_leaks.py`, held against the vendor's own
+count rather than the ledger's.
+
+What is left: the input is an estimate until the reply comes back. Twice the estimate is held,
+so text that packs more than one token into every two characters can still pass the line, by
+the size of that one prompt at most.
+
 ## What a hostile judge should try
 
 - Fire twenty calls at once against a small cap. Expect refusals and no overrun.
 - Ask for a million tokens. Expect a clamp, and `clamped: true` on the line.
+- Ask for no limit, two limits, or `n: 10`. Expect one limit at the vendor, or a 400.
+- Open a stream and hang up. Expect the line to carry the vendor's full count.
 - Try to read `/state` from inside the agent's machine. Expect nothing.
 - Kill the proxy mid-run and start another on the same disk. Expect the bill to continue.
 - Grep the agent's machine for the key. Expect nothing.

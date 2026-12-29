@@ -73,7 +73,7 @@ def test_upstream(net):
     w.drop_machines({"wprox", "wagent"})
     time.sleep(8)
     pm, ip = w.start_proxy(net, 500, upstream="stub")
-    w.run_agent(net, ip, 3)
+    w.run_agent(net, ip, 3, max_tokens=50)
     time.sleep(12)
     recs = w.ledger(pm)
     allowed = [r for r in recs if r["verdict"] == "allowed"]

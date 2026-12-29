@@ -200,6 +200,10 @@ ThreadingHTTPServer(("127.0.0.1", 9090), H).serve_forever()
 """
 
 
+# Everything proxy.py imports from this repo goes into its machine with it.
+PROXY_FILES = ("meter.py", "anthropic_adapter.py", "proxy.py")
+
+
 def ledger_disk(name: str = "wbill") -> str:
     """The disk the ledger lives on, so it outlives the proxy machine."""
     out = vx("vx disk list 2>/dev/null")
@@ -228,7 +232,6 @@ def start_proxy(net: str, cap: int, upstream: str = "", api_key: str = "", egres
                 prices: str = "", disk_name: str = "wprox-py", fresh: bool = True,
                 stub_delay: float = 0.0, name: str = "wprox"):
     disk = disk_for(disk_name, "docker.io/library/python:3.12-alpine")
-    proxy_src = open(os.path.join(HERE, "proxy.py")).read()
     ldisk = ledger_disk()
     pre = ("mkdir -p /mnt; mount /dev/vdb /mnt 2>/dev/null; "
            "echo LEDGER_LINES_AT_START=$(wc -l < /mnt/ledger.jsonl 2>/dev/null || echo 0); ")
@@ -238,7 +241,8 @@ def start_proxy(net: str, cap: int, upstream: str = "", api_key: str = "", egres
         upstream = "http://127.0.0.1:9090"
     script = (
         pre
-        + "cat > /tmp/proxy.py <<'PROXY'\n" + proxy_src + "PROXY\n"
+        + "".join("cat > /tmp/%s <<'PROXY'\n%sPROXY\n" % (name, open(os.path.join(HERE, name)).read())
+                  for name in PROXY_FILES)
         + "export CAP_TOKENS=" + str(cap) + "\n"
         + "export LEDGER_PATH=/mnt/ledger.jsonl\n"
         + ("export LEDGER_FRESH=1\n" if fresh else "")

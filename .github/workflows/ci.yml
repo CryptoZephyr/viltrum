@@ -15,6 +15,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: everything compiles
-        run: python -m compileall -q proxy.py viltrum.py harness.py tests
+        run: python -m compileall -q proxy.py meter.py anthropic_adapter.py viltrum.py harness.py tests
       - name: the promise
         run: python -m unittest discover -s tests/local -v

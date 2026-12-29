@@ -16,6 +16,7 @@ One JSON object per line, appended, never rewritten. It is the bill.
 | `verdict` | `allowed`, `refused`, or `upstream_error` |
 | `tokens_in` | input tokens, from the upstream's usage block. An estimate on a refusal |
 | `tokens_out` | output tokens, from the upstream's usage block. `0` when nothing was spent |
+| `counted` | where the count came from: `vendor` (its usage block), `stream` (counted as it passed, the vendor sent no usage), `held` (the call was cut short, so the full limit it was sent is charged), `none` (the vendor never ran) or `stub` |
 | `asked` | the reply size the request declared, before any clamp |
 | `clamped` | `true` when the request was rewritten to ask for less than it wanted |
 | `model` | the model the caller asked for, as it arrived |
@@ -23,9 +24,13 @@ One JSON object per line, appended, never rewritten. It is the bill.
 | `spent` | tokens spent in this run, after this call |
 | `spent_usd` | dollars on the whole ledger, after this call |
 | `cap` | this run's token budget |
+| `why` | on a refusal that is not about the budget: what could not be metered |
+| `dropped` | how many request fields were left out because the meter does not know them |
 
 A refusal carries the estimate it was judged on and spends nothing. An upstream error
-carries the error text, `tokens_out: 0`, and no cost.
+carries the error text. If the vendor turned the call away, it spends nothing. If the call
+timed out or broke after it was sent, the vendor may have generated the whole reply, so the
+line charges what was held and says `counted: "held"`.
 
 ## Two counters, on purpose
 
@@ -49,11 +54,11 @@ Ship the vendor's published rate for the model you actually use.
 
 ## Reconciling against an invoice
 
-1. Sum `tokens_in` and `tokens_out` over the lines with `verdict: allowed`.
+1. Sum `tokens_in` and `tokens_out` over every line that has a `tokens_out`.
 2. Multiply by the vendor's rate. That is what the run should have cost.
 3. Compare with the vendor's own usage page for the same window.
 
-The proxy's counts come from the vendor's usage block, so a mismatch means the rate changed
+Lines marked `counted: "vendor"` carry the vendor's own numbers, so a mismatch there means the rate changed
 or calls were made outside this proxy with the same key. Both are worth knowing.
 
 ## Reading it without the machine

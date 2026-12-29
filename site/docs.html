@@ -129,7 +129,8 @@ export ANTHROPIC_AUTH_TOKEN=not-a-real-key</code><button class="copy" data-copy=
             <tr><td>LEDGER_PATH</td><td>/tmp/ledger</td><td>Where the ledger file is appended. Put it on a disk that outlives the machine.</td></tr>
             <tr><td>PRICES_JSON</td><td>{}</td><td>Model to [dollars per million in, dollars per million out]. Unpriced models leave cost null.</td></tr>
             <tr><td>MODEL_MAP</td><td>{}</td><td>Maps a requested model name to the vendor's model, so a client can ask for one thing and get another.</td></tr>
-            <tr><td>RESERVE</td><td>64</td><td>Tokens held for overhead before a call is allowed.</td></tr>
+            <tr><td>RESERVE</td><td>4096</td><td>The reply a call may have when it names no limit. Held, and sent to the vendor.</td></tr>
+            <tr><td>INPUT_OVERHEAD</td><td>128</td><td>Input tokens held for what the vendor adds to a prompt.</td></tr>
             <tr><td>UPSTREAM_TIMEOUT</td><td>180</td><td>Seconds before an upstream call is abandoned. The reservation is released either way.</td></tr>
             <tr><td>PORT</td><td>8080</td><td>Listen port.</td></tr>
           </tbody>

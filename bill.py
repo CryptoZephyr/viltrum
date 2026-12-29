@@ -32,9 +32,12 @@ def summarise(path):
     allowed = [r for r in lines if r.get("verdict") == "allowed"]
     refused = [r for r in lines if r.get("verdict") == "refused"]
     errored = [r for r in lines if r.get("verdict") == "upstream_error"]
+    # A call that broke half way is an error and still a charge.
+    charged = [r for r in lines if r.get("verdict") == "allowed"
+               or (r.get("verdict") == "upstream_error" and r.get("tokens_out"))]
 
     per_model = {}
-    for r in allowed:
+    for r in charged:
         model = r.get("model") or "unpriced"
         row = per_model.setdefault(model, {"calls": 0, "tokens_in": 0,
                                            "tokens_out": 0, "cost_usd": 0.0})
@@ -50,8 +53,8 @@ def summarise(path):
     # The checks that make this a receipt rather than a printout.
     over_cap = worst > cap if cap else False
     unpriced = [m for m, row in per_model.items() if row["cost_usd"] == 0 and row["tokens_out"]]
-    # cost_usd on the last allowed line should equal the sum of the parts.
-    last_allowed_usd = float(allowed[-1].get("spent_usd") or 0) if allowed else 0.0
+    # cost_usd on the last charged line should equal the sum of the parts.
+    last_charged_usd = float(charged[-1].get("spent_usd") or 0) if charged else 0.0
 
     return {
         "lines": len(lines),
@@ -69,7 +72,7 @@ def summarise(path):
         "over_cap": over_cap,
         "unpriced_models": unpriced,
         "clamped_calls": sum(1 for r in lines if r.get("clamped")),
-        "reconciles": abs(spent_usd - last_allowed_usd) < 1e-9,
+        "reconciles": abs(spent_usd - last_charged_usd) < 1e-9,
     }
 
 
@@ -87,7 +90,7 @@ def render(s, path):
         out.append(f"{model:<32}{row['calls']:>6}{row['tokens_in']:>8}"
                    f"{row['tokens_out']:>8}{row['cost_usd']:>14.7f}")
     out.append("-" * len(head))
-    out.append(f"{'total':<32}{s['allowed']:>6}{s['tokens_in']:>8}"
+    out.append(f"{'total':<32}{sum(r['calls'] for r in s['models'].values()):>6}{s['tokens_in']:>8}"
                f"{s['tokens_out']:>8}{s['spent_usd']:>14.7f}")
     out.append("")
     over = bool(s["cap"]) and s["worst_spent"] > s["cap"]

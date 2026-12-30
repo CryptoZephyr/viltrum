@@ -40,10 +40,11 @@ start_demo() {
   done
   return 1
 }
-press() {       # one real press: status, seconds, and the model that answered
+press() {       # one real press: status, seconds, whether there was an answer, and from which model
   local out; out=$(mktemp)
   CODE=$(curl -sN -m 150 -X POST -o "$out" -w '%{http_code}' "$URL/api/ask")
-  echo "press: HTTP $CODE in $((SECONDS - T))s, model $(grep -ao '"model": *"[^"]*"' "$out" | tail -1 | cut -d'"' -f4)"
+  ANSWERED=no; grep -aq '"answered": true' "$out" && ANSWERED=yes
+  echo "press: HTTP $CODE in $((SECONDS - T))s, answered $ANSWERED, model $(grep -ao '"model": *"[^"]*"' "$out" | tail -1 | cut -d'"' -f4)"
   tail -1 "$HOME_DIR/demo-ledger.jsonl"
 }
 
@@ -84,7 +85,7 @@ say "4. start it and press the real button"
 ok=0
 if start_demo; then
   ok=1
-  for i in 1 2 3; do T=$SECONDS; press; [ "$CODE" = 200 ] || ok=0; sleep 3; done
+  for i in 1 2 3; do T=$SECONDS; press; [ "$CODE$ANSWERED" = 200yes ] || ok=0; sleep 3; done
 fi
 if [ "$ok" = 0 ]; then
   say "the button did not answer 3 times out of 3, so the old version goes back"

@@ -4,8 +4,12 @@
 # the next visitor finds a fresh budget. It also restarts within seconds if the
 # process dies, so a judge never meets a dead port.
 #
-# The first vendor turns free accounts away when it is full, so FALLBACKS names two
-# more of its models and then a small one on this machine, which is never full.
+# The order comes from timing the button's own prompt on 30 December. DeepSeek gave ten
+# whole answers out of ten, eight in 4 to 12 seconds and two in 42 and 51, with words on
+# the page within about 6. The vendor turns free accounts away when a model is full, so the
+# next route is a small model on this machine, which is never full. Its other two models
+# are left out. MiniMax-M2.7 was still thinking when cut at 45 and 100 seconds. GLM-5.3
+# got in once and sent nothing for 40, and a silent call is charged its whole hold.
 HOME_DIR="${VILTRUM_HOME:-/home/boxd}"
 CODE_DIR="${VILTRUM_CODE:-$HOME_DIR/vil}"
 REFILL="${REFILL:-120}"
@@ -17,6 +21,7 @@ set +a
 cd "$CODE_DIR" || exit 1
 echo $$ > "$HOME_DIR/supervise.pid"
 
+FIRST_MODEL="${FIRST_MODEL:-deepseek-ai/DeepSeek-V4-Flash-0731}"
 LOCAL_MODEL="${LOCAL_MODEL:-qwen2.5:1.5b}"
 LOCAL_URL="${LOCAL_URL:-http://127.0.0.1:11434}"
 
@@ -27,11 +32,11 @@ while true; do
   HOST_ADDR=127.0.0.1 \
   UPSTREAM="$DAHL_BASE" \
   API_KEY="$DAHL_KEY" \
-  DEFAULT_MODEL="$DAHL_MODEL" \
-  FIRST_TIMEOUT=20 \
-  FALLBACKS='[{"model":"deepseek-ai/DeepSeek-V4-Flash-0731","timeout":20},{"model":"zai-org/GLM-5.3-Flash","timeout":20},{"url":"'"$LOCAL_URL"'","model":"'"$LOCAL_MODEL"'","timeout":90}]' \
+  DEFAULT_MODEL="$FIRST_MODEL" \
+  FIRST_TIMEOUT=15 \
+  FALLBACKS='[{"url":"'"$LOCAL_URL"'","model":"'"$LOCAL_MODEL"'","timeout":90}]' \
   PRICES_JSON='{"MiniMaxAI/MiniMax-M2.7":[0.30,1.20]}' \
-  MODEL_MAP='{"claude-sonnet-4-5":"MiniMaxAI/MiniMax-M2.7","claude-3-5-sonnet-20241022":"MiniMaxAI/MiniMax-M2.7"}' \
+  MODEL_MAP='{"claude-sonnet-4-5":"'"$FIRST_MODEL"'","claude-3-5-sonnet-20241022":"'"$FIRST_MODEL"'"}' \
   python3 proxy.py >> "$HOME_DIR/proxy.log" 2>&1 &
   PID=$!
 

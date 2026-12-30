@@ -43,17 +43,110 @@ RATE_WINDOW = 600
 RATE_PER_VISITOR = 15
 RATE_PER_HOUR = 240
 PROXY = os.environ.get("PROXY_URL", "http://127.0.0.1:8080").rstrip("/")
-UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
 PORT = int(os.environ.get("DEMO_PORT", "8000"))
-UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "240"))
+# How long one click may take, from the press to the last word. A model that is still
+# sending bytes at this point is cut on the page. The proxy reads it to the end anyway,
+# so the ledger has every token of it.
+ANSWER_SECONDS = float(os.environ.get("ANSWER_SECONDS", "60"))
 ASK_TOKENS = int(os.environ.get("ASK_TOKENS", "1200"))
-MODEL = os.environ.get("MODEL", "MiniMaxAI/MiniMax-M2.7")
+# The fastest when timed on this prompt. demo-supervise.sh has the numbers.
+MODEL = os.environ.get("MODEL", "deepseek-ai/DeepSeek-V4-Flash-0731")
 # Long enough that the line is reached well inside the fifteen calls a visitor gets.
 # A one-sentence answer from the small local model cost 89 tokens, and never got there.
 PROMPT = os.environ.get(
     "PROMPT",
     "In about 150 words, in plain prose with no preamble, explain why an agent should "
     "not be trusted with an unlimited budget.")
+
+
+class Answer:
+    """The answer in a reply, without the thinking some models write before it.
+
+    Thinking sits between <think> and </think>, and a tag can arrive in pieces, so
+    anything that may be the start of one is kept back until the next piece settles it.
+    """
+    OPEN, CLOSE = "<think>", "</think>"
+
+    def __init__(self):
+        self.thinking, self.thought, self.shown, self.kept = False, 0, 0, ""
+
+    def feed(self, text):
+        """What a visitor may see of this piece, which is often nothing."""
+        self.kept += text
+        out = ""
+        while True:
+            tag = self.CLOSE if self.thinking else self.OPEN
+            piece, found, after = self.kept.partition(tag)
+            if not found:
+                # the longest ending that could still grow into the tag; 0 always fits
+                tail = next(n for n in range(len(tag) - 1, -1, -1) if piece.endswith(tag[:n]))
+                piece, after = piece[:len(piece) - tail], piece[len(piece) - tail:]
+            self.kept = after
+            if self.thinking:
+                self.thought += len(piece)
+            else:
+                out += piece
+            if not found:
+                break
+            self.thinking = not self.thinking
+        return self._show(out)
+
+    def rest(self):
+        """At the end of the reply: a kept piece that never became a tag is text."""
+        out, self.kept = ("" if self.thinking else self.kept), ""
+        return self._show(out)
+
+    def _show(self, out):
+        if not self.shown:
+            out = out.lstrip()
+        self.shown += len(out)
+        return out
+
+
+def for_the_page(lines, deadline):
+    """The vendor's stream as events the page can show. The thinking is not in any of them.
+
+    {"text": ...} is the answer, {"thinking": n} counts characters nobody is shown, and
+    the last event says whether there was an answer and why the reply stopped.
+    """
+    answer, usage, model, stopped = Answer(), None, "", "broken"
+    try:
+        for raw in lines:
+            if time.time() > deadline:
+                stopped = "slow"
+                break
+            if not raw.startswith(b"data:"):
+                continue
+            data = raw[5:].strip()
+            if data == b"[DONE]":
+                stopped = "" if stopped == "broken" else stopped
+                continue
+            try:
+                got = json.loads(data)
+                choice = (got.get("choices") or [{}])[0]
+                delta = choice.get("delta") or {}
+            except (ValueError, AttributeError):
+                continue
+            usage, model = got.get("usage") or usage, got.get("model") or model
+            if choice.get("finish_reason"):
+                stopped = "length" if choice["finish_reason"] == "length" else ""
+            before = answer.thought
+            # some vendors send the thinking in a field of its own
+            answer.thought += len(delta.get("reasoning_content") or delta.get("reasoning") or "")
+            text = answer.feed(delta.get("content") or "")
+            if text:
+                yield {"text": text}
+            elif answer.thought > before:
+                yield {"thinking": answer.thought}
+    except TimeoutError:
+        stopped = "slow"
+    except Exception:
+        stopped = "broken"
+    text = answer.rest()
+    if text:
+        yield {"text": text}
+    yield {"answered": answer.shown > 0, "stopped": stopped, "thought": answer.thought,
+           "usage": usage, "model": model}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -182,16 +275,17 @@ class Handler(BaseHTTPRequestHandler):
             "stream": True,
             "stream_options": {"include_usage": True},
         }).encode()
+        deadline = time.time() + ANSWER_SECONDS
         req = urllib.request.Request(PROXY + "/v1/chat/completions", data=body,
                                      headers={"content-type": "application/json"})
         try:
-            upstream = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
+            upstream = urllib.request.urlopen(req, timeout=max(1, deadline - time.time()))
         except urllib.error.HTTPError as e:
             body = e.read().decode() or "{}"
             if e.code in (429, 502, 503):
                 time.sleep(2.0)
                 try:
-                    upstream = urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT)
+                    upstream = urllib.request.urlopen(req, timeout=max(1, deadline - time.time()))
                 except urllib.error.HTTPError as again:
                     self._send(again.code, again.read().decode() or "{}")
                     return
@@ -205,19 +299,17 @@ class Handler(BaseHTTPRequestHandler):
             self._send(502, json.dumps({"error": str(e)}))
             return
 
-        # Relay the stream as it arrives, so the visitor watches the answer being
-        # paid for instead of a spinner. The meter updates while this runs.
+        # Relay the answer as it arrives, so the visitor watches it being paid for
+        # instead of a spinner. The meter updates while this runs. Hanging up early does
+        # not hide anything from the bill: the proxy reads the vendor's reply to its end.
         self.send_response(200)
         self.send_header("content-type", "text/event-stream; charset=utf-8")
         self.send_header("cache-control", "no-store")
         self.send_header("x-accel-buffering", "no")
         self.end_headers()
         try:
-            while True:
-                chunk = upstream.read(512)
-                if not chunk:
-                    break
-                self.wfile.write(chunk)
+            for event in for_the_page(upstream, deadline):
+                self.wfile.write(b"data: " + json.dumps(event).encode() + b"\n\n")
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             pass

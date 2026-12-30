@@ -54,7 +54,7 @@
       <a class="cta ghost" href="docs.html">Read the docs</a>
       <a class="cta ghost" href="https://youtu.be/BMG9sx_Ew6A" target="_blank" rel="noopener">Watch it, 2:08</a>
     </div>
-    <p class="fine">Open source, Apache-2.0 · runs on virtax · 22 checks on a live cluster, 63 with no cluster at all</p>
+    <p class="fine">Open source, Apache-2.0 · runs on virtax · 22 checks on a live cluster, 69 with no cluster at all</p>
   </div>
 
   <div class="meter dark" id="try">
@@ -166,7 +166,7 @@
 <section id="proof" class="section band ink" style="border-top:0"><div class="wrap">
   <p class="kicker">04 · Proof</p>
   <h2>Every number here comes from a run</h2>
-  <p class="lead">22 checks on a live cluster and 63 with no cluster at all, from one command each. Claude Code itself ran inside the wall with no key: it fixed the failing tests in five paid calls, then was declined at 8,952 of 12,000 tokens and stopped. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/claude-code-walled.txt" style="text-decoration:underline">Read that run</a>.</p>
+  <p class="lead">22 checks on a live cluster and 69 with no cluster at all, from one command each. Claude Code itself ran inside the wall with no key: it fixed the failing tests in five paid calls, then was declined at 8,952 of 12,000 tokens and stopped. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/claude-code-walled.txt" style="text-decoration:underline">Read that run</a>.</p>
   <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
     <p class="lead">The hard part was the limit under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
     <div><p class="lead" style="margin-bottom:var(--s-4)">Viltrum reserves before it allows and holds the reservation until the call finishes. A call that would cross the line is declined before it is forwarded, and costs nothing.</p><div class="stamp">declined at the line<span>egress none · enforced by the platform</span></div></div>
@@ -233,7 +233,7 @@
     spent.textContent = `${st.spent ?? 0} / ${st.cap ?? 0}`;
     calls.textContent = st.calls ?? 0;
     if (st.cap && st.spent >= st.cap) { setWord("limit reached", "no"); ask.disabled = true; }
-    else if (st.reserved > 0) setWord("held", "mid");
+    else if (busy && st.reserved > 0) setWord("held", "mid");
   }
 
   async function state() {
@@ -246,12 +246,6 @@
       if (state) { state.textContent = "live"; state.dataset.state = "live"; }
       return true;
     } catch (e) {
-      if (e && e.name === "AbortError") {
-        // the call was cut, not the demo: leave the button alive and say what happened
-        setWord("declined", "no");
-        out.textContent = "The vendor did not answer within a hundred seconds, so this call was cut. The ledger has the rest.";
-        return;
-      }
       if (!offline) {
         offline = true; ask.disabled = true; setWord("asleep");
         const badge = $("l-state");
@@ -262,18 +256,14 @@
     }
   }
 
-  // A reasoning model emits its working before the answer. Show the answer when
-  // it arrives, and say what is happening while it thinks.
-  function show(raw) {
-    const cut = raw.lastIndexOf("</think>");
-    if (cut >= 0) {
-      out.className = "out answer";
-      out.textContent = raw.slice(cut + 8).trim() || "…";
-    } else if (raw.length) {
-      out.className = "out";
-      out.textContent = `the model is thinking, ${raw.length} characters so far. The reservation is held until it finishes.`;
-    }
-  }
+  // The server takes the model's thinking out, so only the answer arrives here. When
+  // there is none, say so in plain words.
+  const NOTHING = {
+    slow: "The model took too long and gave no answer, so this page stopped waiting. The tokens it used are still counted. Try again in a moment.",
+    length: "The model used its whole token allowance thinking and never got to an answer. The tokens it used are still counted. Try again.",
+    broken: "The model stopped before it gave an answer. Any tokens it used are still counted. Try again in a moment.",
+  };
+  const CUT = { slow: " … (cut: it took too long)", length: " … (cut at the token limit)", broken: " … (the reply stopped here)" };
 
   ask.addEventListener("click", async () => {
     if (busy) return;
@@ -282,17 +272,13 @@
     out.className = "out";
     out.textContent = "asking the proxy…";
     timer = setInterval(state, 2000);
-    let raw = "", usage = null, model = "";
+    let text = "", end = null;
+    // The server stops at a minute. This is for when the server itself goes quiet, so it
+    // runs until the last byte of the reply, not the first.
+    const cut = new AbortController();
+    const giveUp = setTimeout(() => cut.abort(), 75000);
     try {
-      // a vendor that never answers must not leave the button disabled forever
-      const cut = new AbortController();
-      const timer = setTimeout(() => cut.abort(), 100000);
-      let r;
-      try {
-        r = await fetch("/api/ask", { method: "POST", cache: "no-store", signal: cut.signal });
-      } finally {
-        clearTimeout(timer);
-      }
+      const r = await fetch("/api/ask", { method: "POST", cache: "no-store", signal: cut.signal });
       if (r.status === 429) {
         const body = await r.json().catch(() => ({}));
         setWord("declined", "no");
@@ -302,7 +288,7 @@
       } else if (!r.ok) {
         const body = await r.json().catch(() => ({}));
         setWord("vendor busy", "mid");
-        out.textContent = "The vendor is busy right now, so nothing was spent. Try again in a moment.";
+        out.textContent = "The vendor is busy right now. Try again in a moment. The meter shows anything that was spent.";
         if (body.error && String(body.error).length < 60) cost.textContent = String(body.error);
       } else if (r.body) {
         const reader = r.body.getReader(), dec = new TextDecoder();
@@ -316,21 +302,26 @@
           for (const part of parts) {
             const line = part.split("\n").find((l) => l.startsWith("data:"));
             if (!line) continue;
-            const data = line.slice(5).trim();
-            if (data === "[DONE]") continue;
             try {
-              const j = JSON.parse(data);
-              const d = j.choices && j.choices[0] && j.choices[0].delta;
-              if (d && d.content) { raw += d.content; show(raw); }
-              if (j.usage) usage = j.usage;
-              if (j.model) model = j.model;
+              const j = JSON.parse(line.slice(5));
+              if (j.text) {
+                text += j.text;
+                out.className = "out answer";
+                out.textContent = text;
+              } else if (j.thinking && !text) {
+                out.textContent = `the model is thinking, ${j.thinking} characters so far. The reservation is held until it finishes.`;
+              } else if ("answered" in j) end = j;
             } catch (e) { /* a partial frame, the next read completes it */ }
           }
         }
-        setWord("authorised", "ok");
-        out.className = "out answer";
-        out.textContent = (raw.slice(raw.lastIndexOf("</think>") + (raw.includes("</think>") ? 8 : 1)).trim() || "(the vendor returned no text)")
-          + (model ? `  · answered by ${model}` : "");
+        const why = end ? end.stopped : "broken", usage = end && end.usage;
+        text = text.trim();
+        setWord(text ? "authorised" : "no answer", text ? "ok" : "mid");
+        out.className = text ? "out answer" : "out";
+        out.textContent = text
+          ? text + (CUT[why] || "") + (end && end.model ? `  · answered by ${end.model}` : "")
+          : NOTHING[why] || "The model returned no text. Any tokens it used are still counted.";
+        cost.textContent = "still being counted";
         if (usage) {
           const tin = usage.prompt_tokens ?? usage.input_tokens ?? "?";
           const tout = usage.completion_tokens ?? usage.output_tokens ?? "?";
@@ -338,10 +329,15 @@
         }
       }
     } catch (e) {
-      setWord("offline");
-      out.textContent = "The proxy did not answer: " + e.message;
+      if (cut.signal.aborted) {
+        setWord(text ? "authorised" : "no answer", text ? "ok" : "mid");
+        out.textContent = text ? text.trim() + CUT.slow : NOTHING.slow;
+      } else {
+        setWord("offline");
+        out.textContent = "The proxy did not answer: " + e.message;
+      }
     } finally {
-      clearInterval(timer); timer = null; busy = false;
+      clearTimeout(giveUp); clearInterval(timer); timer = null; busy = false;
       const alive = await state();
       if (alive) ask.disabled = false;
     }

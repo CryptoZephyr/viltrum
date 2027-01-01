@@ -41,12 +41,26 @@
   .twocol{grid-template-columns:1fr;gap:0}
   .twocol .lead{margin-bottom:var(--s-4)}
 }
+.wall-steps{display:none}
 /* on a phone the race table keeps what matters: the cap and how close it came */
 @media(max-width:600px){
-  .race-table{display:table;white-space:normal}
-  .race-table .less{display:none}
-  .race-table th,.race-table td{padding-inline:var(--s-2)}
+  .race-table,.bill-table{display:table;white-space:normal}
+  .race-table .less,.bill-table .less{display:none}
+  .race-table th,.race-table td,.bill-table th,.bill-table td{padding-inline:var(--s-2)}
   .race-table td{white-space:nowrap}
+  .wall-wide{display:none!important}
+  .wall-steps{display:grid;gap:var(--s-6);list-style:none;margin:0;padding:0}
+  .wall-steps li{position:relative;border:1px solid var(--on-ink-faint);padding:var(--s-4);color:var(--on-ink-dim);font-size:15px;line-height:1.5}
+  .wall-steps b{display:block;color:var(--on-ink);font-size:18px;margin-bottom:4px}
+  .wall-steps li:nth-child(2){background:var(--paper);color:var(--ink-2)}
+  .wall-steps li:nth-child(2) b{color:var(--ink)}
+  .wall-steps li + li::before{content:"\2193";position:absolute;top:calc(-1*var(--s-6));left:0;right:0;height:var(--s-6);display:grid;place-items:center;color:var(--on-ink);font-size:18px}
+}
+@media(max-width:350px){
+  .race-table,.bill-table{font-size:11px}
+  .race-table th,.race-table td,.bill-table th,.bill-table td{padding-inline:4px}
+  .race-table .word,.bill-table .word{padding-inline:5px;letter-spacing:0}
+  .bill-table .total td{letter-spacing:0}
 }
 </style></head>
 <body>
@@ -159,7 +173,11 @@
     <p class="lead">The machine's internet access is a platform rule, not a firewall this project maintains. An agent that ignores its instructions, rewrites its own code or shells out to curl still has nowhere to go.</p>
     <p class="lead">The proxy is the only address it can reach, it answers on loopback for its own meter, and the key it uses never enters the agent's machine.</p>
   </div>
-  <div class="panel fig"><svg viewBox="0 0 900 320" role="img" aria-label="The agent machine reaches only the proxy. The proxy stands in the single gap of the wall and reaches the vendor. The ledger sits on a disk beside the proxy.">
+  <div class="panel fig"><ol class="wall-steps">
+    <li><b>Agent machine</b>Claude Code or another client. No internet.</li>
+    <li><b>Proxy</b>The agent's only way out. It holds the key, counts and caps.</li>
+    <li><b>The vendor</b>Reached from the proxy only. Every call goes on a bill, kept on a disk.</li>
+  </ol><svg class="wall-wide" viewBox="0 0 900 320" role="img" aria-label="The agent machine reaches only the proxy. The proxy stands in the single gap of the wall and reaches the vendor. The ledger sits on a disk beside the proxy.">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
 
     <path d="M430 34 V104" stroke="currentColor" stroke-width="3" fill="none"/>
@@ -216,15 +234,15 @@
   <p class="kicker">05 · The statement</p>
   <h2>Every call, with its verdict and its price</h2>
   <p class="lead">Counts come from the vendor's own usage block, so the statement and the invoice should agree. A second proxy on the same disk keeps the money total and gets a fresh token limit, because a limit is per run and a statement is per disk.</p>
-  <table class="table">
-    <thead><tr><th>ref</th><th>verdict</th><th class="num">in</th><th class="num">out</th><th class="cur"></th><th class="num">cost $</th><th class="num">drawn</th></tr></thead>
+  <table class="table bill-table">
+    <thead><tr><th>ref</th><th>verdict</th><th class="num less">in</th><th class="num less">out</th><th class="num">cost $</th><th class="num">drawn</th></tr></thead>
     <tbody>
-      <tr><td>01</td><td><span class="word ok">authorised</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">84</td></tr>
-      <tr><td>02</td><td><span class="word ok">authorised</span></td><td class="num">44</td><td class="num">40</td><td class="num">0.0000612</td><td class="num">168</td></tr>
-      <tr><td>03</td><td><span class="word mid">partial</span></td><td class="num">44</td><td class="num">291</td><td class="num">0.0003624</td><td class="num">459</td></tr>
-      <tr><td>04</td><td><span class="word no">declined</span></td><td class="num">44</td><td class="num">0</td><td class="num">nothing</td><td class="num">459</td></tr>
-      <tr class="total"><td>proxy one</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0001770</td><td class="num">13 lines</td></tr>
-      <tr class="total"><td>proxy two</td><td>closed</td><td class="num"></td><td class="num"></td><td class="num">0.0002088</td><td class="num">14 lines</td></tr>
+      <tr><td>01</td><td><span class="word ok">authorised</span></td><td class="num less">44</td><td class="num less">40</td><td class="num">0.0000612</td><td class="num">84</td></tr>
+      <tr><td>02</td><td><span class="word ok">authorised</span></td><td class="num less">44</td><td class="num less">40</td><td class="num">0.0000612</td><td class="num">168</td></tr>
+      <tr><td>03</td><td><span class="word mid">partial</span></td><td class="num less">44</td><td class="num less">291</td><td class="num">0.0003624</td><td class="num">459</td></tr>
+      <tr><td>04</td><td><span class="word no">declined</span></td><td class="num less">44</td><td class="num less">0</td><td class="num">nothing</td><td class="num">459</td></tr>
+      <tr class="total"><td>proxy one</td><td>closed</td><td class="num less"></td><td class="num less"></td><td class="num">0.0001770</td><td class="num">13 lines</td></tr>
+      <tr class="total"><td>proxy two</td><td>closed</td><td class="num less"></td><td class="num less"></td><td class="num">0.0002088</td><td class="num">14 lines</td></tr>
     </tbody>
   </table>
   <p class="fine" style="margin-top:var(--s-3)">From a recorded run. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/LEDGER.md">The ledger format</a> and the <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/ledger-example.jsonl">example file</a>.</p>

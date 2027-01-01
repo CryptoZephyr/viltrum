@@ -10,7 +10,8 @@
 /* guide-only layout, from the same tokens */
 .spec { display: grid; grid-template-columns: 210px 1fr; gap: var(--s-5); align-items: baseline; padding: var(--s-4) 0; border-bottom: var(--border-hair-soft); }
 .spec > dt { font: var(--weight-body) 10.5px/1.4 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
-.spec > dd { margin: 0; }
+.spec > dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .spec { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); } }
 .band { display: grid; grid-template-columns: 60fr 30fr 10fr; border: var(--border-strong); margin-bottom: var(--s-5); }
 .band > div { padding: var(--s-5) var(--s-4); min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; }
 .band b { font: var(--weight-bold) 30px/1 var(--font-serif); }

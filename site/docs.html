@@ -43,11 +43,18 @@
 .deeplinks b { display: block; font: var(--weight-bold) 15px/1.3 var(--font-serif); margin-bottom: 3px; }
 .deeplinks span { font-size: 13px; color: var(--ink-2); }
 @media (max-width: 900px) {
-  .docs-layout { grid-template-columns: 1fr; gap: var(--s-6); }
+  .docs-layout { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
   .docs-nav { position: static; }
   .docs-nav ol { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); border-left: 0; }
   .docs-nav a { border-left: 0; padding-left: 0; }
   .deeplinks { grid-template-columns: 1fr; }
+}
+/* on a phone a table row reads as a small block, so nothing slides sideways */
+@media (max-width: 600px) {
+  .spec-table, .spec-table tbody, .spec-table tr, .spec-table td { display: block; width: auto; }
+  .spec-table thead { display: none; }
+  .spec-table tr { padding: var(--s-3) 0; border-bottom: var(--border-hair-soft); }
+  .spec-table td { padding: 2px 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
 }
 </style></head><body>
 

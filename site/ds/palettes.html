@@ -18,6 +18,7 @@
 .strip span { font: 400 9.5px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 .sw { display: grid; grid-template-columns: repeat(5, 1fr); border-top: var(--border-hair); border-left: var(--border-hair); margin-bottom: var(--s-6); }
 .sw > div { border-right: var(--border-hair); border-bottom: var(--border-hair); padding: var(--s-3); }
+@media (max-width: 600px) { .sw { grid-template-columns: repeat(3, 1fr); } }
 .sw i { display: block; height: 44px; border: var(--border-hair); margin-bottom: var(--s-2); }
 .sw code { font: 400 10.5px/1.5 var(--font-mono); display: block; }
 .sw em { font-style: normal; font: 400 10.5px/1.5 var(--font-mono); color: var(--muted); display: block; }

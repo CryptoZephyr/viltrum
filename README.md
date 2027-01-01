@@ -25,7 +25,7 @@ in a row among them, and the cap was never passed in any of the seven.
 [Every log is here, the failed one too](docs/runs/races/README.md), and
 [this is how a race works](#race-several-tries-under-one-cap).
 
-[Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Watch it, 2:08](https://youtu.be/BMG9sx_Ew6A) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
+[Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Watch it, 1:58](https://youtu.be/WGHTsjJU11A) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
 
 ## What one agent gets
 

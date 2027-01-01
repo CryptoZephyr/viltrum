@@ -1,108 +1,53 @@
-# Viltrum demo video script
+# Viltrum video script
 
-Approved script, 2:08. Voice: Kokoro `am_michael` at 1.10, 0.7 s between scenes, one burned-in
-caption per scene, 1920x1080 at 30 fps. Nothing here is a mockup: the page scenes are stills taken
-during one real session against the real vendor, with a drawn cursor on the real clicks, and the
-wall scene says on screen that it is a recorded run.
+[Watch it](https://youtu.be/WGHTsjJU11A), 1:58. Written for someone who has never heard of Viltrum.
+Drawn scenes, recorded runs and sped-up waiting are all labelled on screen. The voice is generated
+(Kokoro `am_michael` at 1.10), with captions burned in, 1920x1080 at 30 fps.
 
-## Spine
+The races ran on one small project we prepared. No race was run for the video: both come from the
+logs in [runs/races](runs/races/README.md).
 
-- **Problem.** A cap that checks a running total, then forwards. Ten calls that arrive together
-  read the same total and the budget is drawn ten times over.
-- **Solution.** A proxy that holds the reservation for the whole call, in a machine with no other
-  route out, writing one ledger line per call to a disk that outlives the proxy.
-- **Proof.** The live page refusing at 2425 of 2500, the cluster log, the bill, and three measured
-  runs under load.
-- **Setup stops.** Three: the claim, the meter, the line. No account, no install.
-- **Close.** The tagline, the URL, the licence, and the platform named once more.
+## 1. The problem (0:00 to 0:10)
 
-## 1. The failure (0:00 to 0:09)
+- **Show:** Drawn example: one agent asking the AI again and again, and the count of paid questions climbing overnight.
+- **Say:** "AI agents cost money. Every time one asks the AI something, you pay. Leave it running on its own, and it can keep spending while you sleep."
 
-- **Show:** The meter mid-spend, 900 of 2500, slow zoom to the drawn figure.
-- **Say:** "Say you hand a coding agent a key and a job. We gave one a cap of two hundred tokens
-  and fired ten calls at once. It spent six hundred."
+## 2. Why it's hard (0:10 to 0:26)
 
-## 2. Why (0:09 to 0:20)
+- **Show:** Drawn example: 10,000 tokens left, four agents each taking 4,000, and a bar running 6,000 past the limit.
+- **Say:** "Now run four at once. You have ten thousand tokens left. Tokens are how AI use is counted. Each agent checks, sees enough, and spends four thousand. That's sixteen thousand. You're over, and every one of them checked."
 
-- **Show:** Card: before the fix 600 of 200, after 193 of 200.
-- **Say:** "That is how most gateways work. They check what is left, then forward. Two calls that
-  arrive together both see the same number. A cap that checks is not a cap."
+## 3. Viltrum (0:26 to 0:39)
 
-## 3. The product (0:20 to 0:30)
+- **Show:** Drawn: four agents, then Viltrum, then the AI. Three requests are set aside and the fourth is told no.
+- **Say:** "Viltrum fixes that. It puts your agents on an allowance. Every request has to go through it. It sets the tokens aside first, and if there aren't enough left, it says no."
 
-- **Show:** The live page hero, meter at zero, zoom to the meter.
-- **Say:** "Viltrum puts the agent on an allowance. A hard token cap the proxy holds for the whole
-  call, and a bill written to a disk that outlives the machine."
+## 4. Live (0:39 to 0:51)
 
-## 4. virtax, in its own words (0:30 to 0:49)
+- **Show:** The live site, real presses, until the page really declines at 2,282 of 2,500. Waiting is sped up and labelled.
+- **Say:** "Here it is, live. I press the button, a real AI answers, and the meter goes up. I keep pressing, and when the allowance runs out, it says no."
 
-- **Show:** Card of the four primitives, each with what it does here, and the tooling line.
-- **Say:** "It runs on virtax, which supplies the parts that make this hold. Egress none, so the
-  machine has no route out. A data disk, so the bill outlives it. Hibernate and wake, so a run
-  costs nothing while it waits. And points, so a resumed run carries on. We drove it all through
-  the vx command line."
+## 5. The test (0:51 to 1:08)
 
-## 5. The line, live (0:49 to 1:03)
+- **Show:** Drawn: one agent reading a project with 2 of 3 tests failing, then four copies, then the internet cut off.
+- **Say:** "Then we gave it a harder test. Claude Code reads a small project with a bug in it. virtax copies that running machine four times, and each copy tries a different fix. virtax also cuts them off from the internet, so Viltrum is their only way out."
 
-- **Show:** The real page. Three real clicks with a drawn cursor and a click ring, zoomed to the
-  button and the meter, then pulled back to the full page for the refusal at 2425 of 2500. Tag on
-  screen: "seven more clicks, then the line".
-- **Say:** "Each click is a real call through the same proxy the agent uses. The meter reserves
-  before it forwards, counts what came back, and writes one line. Keep going, and at the line it
-  declines, and nothing is spent."
+## 6. The race (1:08 to 1:26)
 
-## 6. The wall (1:03 to 1:20)
+- **Show:** Race 6 replayed from `docs/runs/races/race-6.txt` at 12 times speed, then 2.5, then normal. The speed is on screen.
+- **Say:** "This is a recording of a real race, sped up. Four copies, one shared allowance. Copy four says it fixed the bug. We run the tests again ourselves, and they pass. Copy four wins, and the others are stopped."
 
-- **Show:** The cluster log, title bar "make test-all · virtax 0.1.21 · recorded run", slow zoom on
-  the two wall lines.
-- **Say:** "The wall is not ours. The machine is created with egress none, so virtax refuses the
-  connection, not a firewall script we maintain. This is a recorded run: the open internet fails
-  from inside, and the same call through the proxy answers."
+## 7. The proof (1:26 to 1:38)
 
-## 7. The bill (1:20 to 1:31)
+- **Show:** Race 4, numbers from `docs/runs/races/race-4.txt`: 40 refusals, counting repeat tries, and 130,000 of 130,000.
+- **Say:** "In another race, we made the allowance tight. Viltrum said no forty times. They reached the limit exactly, and never went over. One copy still fixed the bug."
 
-- **Show:** One ledger line, the bill read back from it, and the two-proxy total.
-- **Say:** "Every call is one JSON line on the data disk. Restart the proxy and the bill continues
-  from where it stopped, because the money is on the disk, not in the process."
+## 8. Results (1:38 to 1:49)
 
-## 8. The proof (1:31 to 1:46)
+- **Show:** All seven races from their logs: the most used or set aside against each limit, and race 3 marked not clean.
+- **Say:** "We ran seven races, and none went over the limit. Six were clean. In the other, one copy was stopped before it had changed anything. Every log is public."
 
-- **Show:** Three measured rows held whole, with the test files named under them. No zoom: the
-  proof is read in one piece.
-- **Say:** "The cap holds when calls arrive together. Ten parallel calls against two hundred spend
-  a hundred and ninety three. A hundred against four hundred spend two hundred and eighty five.
-  The reservation is held for the whole call."
+## 9. Close (1:49 to 1:58)
 
-## 9. Upstream (1:46 to 1:56)
-
-- **Show:** Issue 2369, closed, fixed in 0.1.23, what changed.
-- **Say:** "The silent cut off we found on a host with a drop policy was closed upstream and fixed
-  in their next release. Three reports, all closed, one shipped."
-
-## 10. Close (1:56 to 2:08)
-
-- **Show:** Wordmark, tagline, URL, licence, "on virtax". Held after the last line.
-- **Say:** "Put your agent on an allowance. Open source, Apache two point oh, on virtax, at
-  viltrum dot fast wave dot boxd dot sh."
-
-## Honesty rules
-
-- Every number on screen comes from the claim table in `README.md`. Check each one before rendering.
-- The wall is a recorded run and says so on screen. It is never implied to be live in this cut.
-- The clicks are real clicks; the cursor is drawn where the real pointer was, and no click is
-  implied that did not happen.
-- The demo runs a 2500 token budget on purpose, so a visitor can reach the line in a few clicks.
-- The dollar rates are the proxy's configured rates, not the vendor's published ones.
-- No claim about users, revenue or adoption. There are none.
-
-## Numbers in this cut
-
-| Shown | Value | Source |
-| --- | --- | --- |
-| before the fix, ten calls | 600 spent of 200, 0 refused | `tests/local/test_proxy.py` history |
-| after the fix, ten calls | 193 spent of 200, 4 allowed, 6 refused | `tests/local/test_proxy.py` |
-| a hundred calls | 285 spent of 400, 5 allowed, 95 refused | `tests/local/test_burst.py` |
-| serial | 495 spent of 500, 8 allowed, 4 refused | `test_all.py` |
-| the live run in scene 5 | 2425 of 2500, 8 allowed, 2 refused | recorded 27 Dec 2026 |
-| local suite | 31 checks | `make check` |
-| upstream | issue 2369 closed, fixed in 0.1.23 | `boxd-sh/virtax` |
+- **Show:** The name, the promise, the address and the repo.
+- **Say:** "Viltrum. Put your agent on an allowance. It's open source, and built on virtax."

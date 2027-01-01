@@ -67,7 +67,7 @@
   <div>
     <p class="kicker">One hard cap for every copy</p>
     <h1>Put your agent on an allowance.</h1>
-    <p class="sub">Race four copies of one live agent, each trying its own fix, and hold them all to one budget. They run in machines with no internet. One proxy is the only way out, it holds the vendor key, and it stops at the line.</p>
+    <p class="sub">AI agents cost money every time they ask the AI something. Viltrum gives them one shared allowance and says no when it runs out. We tested it by racing four copies of one agent to fix the same bug, and they never went over.</p>
     <div class="actions">
       <a class="cta" href="#race">See the race</a>
       <a class="cta ghost" href="#try">Spend one call</a>
@@ -235,7 +235,7 @@
   <h2>Every number here comes from a run</h2>
   <p class="lead">22 checks on a live cluster and 106 with no cluster at all, from one command each. Claude Code itself ran inside the wall with no key: it fixed the failing tests in five paid calls, then was declined at 8,952 of 12,000 tokens and stopped. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/claude-code-walled.txt" style="text-decoration:underline">Read that run</a>.</p>
   <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
-    <p class="lead">The hard part was the limit under load. Every gateway keeps a running total and checks it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
+    <p class="lead">The hard part was the limit under load. Most gateways keep a running total and check it before a call, so ten calls that arrive together all read the same total and the budget is drawn ten times over.</p>
     <div><p class="lead" style="margin-bottom:var(--s-4)">Viltrum reserves before it allows and holds the reservation until the call finishes. A call that would cross the line is declined before it is forwarded, and costs nothing.</p><div class="stamp">declined at the line<span>egress none · enforced by the platform</span></div></div>
   </div>
 </div></section>

@@ -224,6 +224,23 @@ class TheRules(unittest.TestCase):
         self.events.append(dict(self.events[-1], i=6, call=3))
         self.assertEqual(self.failed(), ["no stopped copy started another call"])
 
+    def test_a_copy_stopped_later_is_held_to_its_own_stop(self):
+        line = {"kind": "ledger", "verdict": "allowed", "tokens_in": 5, "tokens_out": 5, "counted": "vendor"}
+        self.names.append("copy-3")
+        self.patches["copy-3"] = ["+x"]
+        self.events.insert(3, dict(self.events[2], copy="copy-3"))
+        self.events += [dict(line, copy="copy-3", call=3),      # its first edit, after the others stopped
+                        {"kind": "host", "stopped": ["copy-2", "copy-3"], "open": {"4": "copy-3"}, "held": 9},
+                        dict(line, copy="copy-3", call=4)]
+        self.events = [dict(e, i=i) for i, e in enumerate(self.events)]
+        self.assertEqual(self.failed(), [])
+        self.events.append(dict(line, copy="copy-3", call=5, i=99))
+        self.assertEqual(self.failed(), ["no stopped copy started another call"])
+
+    def test_a_copy_that_was_never_stopped_fails(self):
+        self.events[4]["stopped"] = []
+        self.assertIn("no stopped copy started another call", self.failed())
+
     def test_an_open_door_or_a_restarted_agent_fails(self):
         self.events[2]["text"] = "GO claude=pid 4 started 99 doors=shut,OPEN,shut"
         self.assertEqual(self.failed(), ["every copy carried on from the reading",
@@ -298,6 +315,40 @@ class TheDriver(unittest.TestCase):
             said = subprocess.run(["sh", os.path.join(d, "check.sh")], capture_output=True, text=True).stdout
         self.assertIn("FAILED (failures=2)", said)
         self.assertTrue(said.strip().endswith("SOME_TESTS_FAIL"))
+
+    def others(self, edits_after, winner="copy-1", patience=300):
+        """Who was stopped, in which order, when each copy's first edit lands at the nth look."""
+        looks, stops = {}, []
+
+        def run(mid, script):
+            looks[mid] = looks.get(mid, 0) + 1
+            text = "new" if looks[mid] > edits_after[mid] else "old"
+            return "TAKE%sTAKE" % race.base64.b64encode(text.encode()).decode()
+        clock = [0]
+        real = race.time, race.FIRST_EDIT
+        self.addCleanup(lambda: [setattr(race, "time", real[0]), setattr(race, "FIRST_EDIT", real[1])])
+        race.time = type("T", (), {"time": lambda: clock[0],
+                                   "sleep": lambda s: clock.__setitem__(0, clock[0] + s)})
+        race.FIRST_EDIT = patience
+        self.cluster.run, self.cluster.stop = run, lambda mids: None
+        meter = type("M", (), {"set": lambda s, stopped: stops.append(list(stopped)), "poll": lambda s: None})()
+        names = sorted(edits_after)
+        after = race.stop_the_others(self.cluster, meter, lambda text: None, names, winner,
+                                     {n: n for n in names}, "old")
+        return stops, after
+
+    def test_the_others_stop_at_once_but_a_copy_may_finish_its_first_edit(self):
+        stops, after = self.others({"copy-1": 0, "copy-2": 0, "copy-3": 4})
+        self.assertEqual(stops, [["copy-2"], ["copy-2", "copy-3"]])
+        self.assertEqual(after, {"copy-1": "new", "copy-2": "new", "copy-3": "new"})
+
+    def test_a_copy_that_never_edits_is_stopped_in_the_end(self):
+        stops, after = self.others({"copy-1": 0, "copy-2": 10 ** 6}, patience=20)
+        self.assertEqual((stops, after["copy-2"]), ([["copy-2"]], "old"))
+
+    def test_without_a_winner_everyone_stops_at_once(self):
+        stops, _ = self.others({"copy-1": 0, "copy-2": 10 ** 6}, winner="")
+        self.assertEqual(stops, [["copy-1", "copy-2"]])
 
     def test_a_repair_that_passes_by_luck_does_not_win(self):
         once = "ALL_TESTS_PASS\n"

@@ -1,0 +1,56 @@
+{"call": 1, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 1318, "tokens_out": 119, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 1437, "spent_usd": 0.0, "cap": 130000, "passed_over": 4, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "reader"}
+{"call": 2, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 2958, "tokens_out": 49, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 4444, "spent_usd": 0.0, "cap": 130000, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "reader"}
+{"call": 3, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 2797, "tokens_out": 15, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 7256, "spent_usd": 0.0, "cap": 130000, "passed_over": 19, "upstream_model": "zai-org/GLM-5.3-Flash", "copy": "reader"}
+{"call": 4, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 6890, "tokens_out": 78, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 14224, "spent_usd": 0.0, "cap": 130000, "passed_over": 10, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "reader"}
+{"call": 5, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7352, "tokens_out": 128, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 21704, "spent_usd": 0.0, "cap": 130000, "passed_over": 8, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "reader"}
+{"call": 9, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7481, "tokens_out": 937, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 30122, "spent_usd": 0.0, "cap": 130000, "passed_over": 12, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-4"}
+{"call": 10, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 8318, "tokens_out": 294, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 38734, "spent_usd": 0.0, "cap": 130000, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-4"}
+{"call": 7, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7490, "tokens_out": 387, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 46611, "spent_usd": 0.0, "cap": 130000, "passed_over": 26, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-2"}
+{"call": 12, "verdict": "refused", "tokens_in": 7778, "asked": 8000, "spent": 46611, "cap": 130000, "copy": "copy-2"}
+{"call": 13, "verdict": "refused", "tokens_in": 7778, "asked": 8000, "spent": 46611, "cap": 130000, "copy": "copy-2"}
+{"call": 14, "verdict": "refused", "tokens_in": 7778, "asked": 8000, "spent": 46611, "cap": 130000, "copy": "copy-2"}
+{"call": 15, "verdict": "refused", "tokens_in": 7778, "asked": 8000, "spent": 46611, "cap": 130000, "copy": "copy-2"}
+{"call": 11, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 8650, "tokens_out": 72, "counted": "vendor", "asked": 8000, "clamped": true, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 55333, "spent_usd": 0.0, "cap": 130000, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-4"}
+{"call": 17, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 55333, "cap": 130000, "copy": "copy-4"}
+{"call": 18, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 55333, "cap": 130000, "copy": "copy-4"}
+{"call": 19, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 55333, "cap": 130000, "copy": "copy-4"}
+{"call": 8, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7479, "tokens_out": 979, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 63791, "spent_usd": 0.0, "cap": 130000, "passed_over": 26, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-1"}
+{"call": 21, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 63791, "cap": 130000, "copy": "copy-4"}
+{"call": 22, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 63791, "cap": 130000, "copy": "copy-4"}
+{"call": 23, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 63791, "cap": 130000, "copy": "copy-4"}
+{"call": 20, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7346, "tokens_out": 222, "counted": "vendor", "asked": 8000, "clamped": true, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 71359, "spent_usd": 0.0, "cap": 130000, "passed_over": 11, "upstream_model": "zai-org/GLM-5.3-Flash", "copy": "copy-1"}
+{"call": 24, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 71359, "cap": 130000, "copy": "copy-1"}
+{"call": 25, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 71359, "cap": 130000, "copy": "copy-1"}
+{"call": 26, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 71359, "cap": 130000, "copy": "copy-1"}
+{"call": 16, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7806, "tokens_out": 276, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 79441, "spent_usd": 0.0, "cap": 130000, "passed_over": 14, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-2"}
+{"call": 28, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 79441, "cap": 130000, "copy": "copy-1"}
+{"call": 6, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 7493, "tokens_out": 1684, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 88618, "spent_usd": 0.0, "cap": 130000, "passed_over": 26, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-3"}
+{"call": 29, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-3"}
+{"call": 30, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-3"}
+{"call": 31, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-3"}
+{"call": 32, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-1"}
+{"call": 33, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-3"}
+{"call": 34, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-4"}
+{"call": 35, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-3"}
+{"call": 36, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-1"}
+{"call": 37, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 88618, "cap": 130000, "copy": "copy-3"}
+{"call": 27, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 8093, "tokens_out": 130, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 96841, "spent_usd": 0.0, "cap": 130000, "passed_over": 2, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-2"}
+{"call": 39, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 96841, "cap": 130000, "copy": "copy-1"}
+{"call": 40, "verdict": "refused", "tokens_in": 9252, "asked": 8000, "spent": 96841, "cap": 130000, "copy": "copy-3"}
+{"call": 41, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 96841, "cap": 130000, "copy": "copy-4"}
+{"call": 42, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 96841, "cap": 130000, "copy": "copy-1"}
+{"call": 38, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 8260, "tokens_out": 73, "counted": "vendor", "asked": 8000, "clamped": false, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 105174, "spent_usd": 0.0, "cap": 130000, "passed_over": 16, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-2"}
+{"call": 44, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-2"}
+{"call": 45, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-2"}
+{"call": 46, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-4"}
+{"call": 47, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-2"}
+{"call": 48, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-2"}
+{"call": 49, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-2"}
+{"call": 50, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-2"}
+{"call": 51, "verdict": "refused", "tokens_in": 8618, "asked": 8000, "spent": 105174, "cap": 130000, "copy": "copy-1"}
+{"call": 43, "verdict": "allowed", "stream": true, "cut": false, "client_gone": false, "tokens_in": 9109, "tokens_out": 69, "counted": "vendor", "asked": 8000, "clamped": true, "model": "claude-sonnet-4-5", "cost_usd": null, "spent": 114352, "spent_usd": 0.0, "cap": 130000, "passed_over": 16, "upstream_model": "deepseek-ai/DeepSeek-V4-Flash-0731", "copy": "copy-3"}
+{"call": 52, "verdict": "refused", "tokens_in": 8677, "asked": 8000, "spent": 114352, "cap": 130000, "copy": "copy-2"}
+{"call": 53, "verdict": "refused", "tokens_in": 9365, "asked": 8000, "spent": 114352, "cap": 130000, "copy": "copy-3"}
+{"call": 54, "verdict": "refused", "tokens_in": 8837, "asked": 8000, "spent": 114352, "cap": 130000, "copy": "copy-4"}
+{"call": 55, "verdict": "refused", "tokens_in": 8738, "asked": 8000, "spent": 114352, "cap": 130000, "copy": "copy-2"}
+{"call": 56, "verdict": "refused", "tokens_in": 8799, "asked": 8000, "spent": 114352, "cap": 130000, "copy": "copy-2"}

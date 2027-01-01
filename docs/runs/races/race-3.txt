@@ -1,0 +1,173 @@
+[   0s] race on 2027-01-01 at 13:12 UTC, cap 600000
+[  23s] Claude Code in the agent's disk: 2.1.358 (Claude Code)
+[  44s] one agent reads the project, cap 600000
+[  57s] reader  allowed in 1318 out 119 by vendor, spent 1437 of 600000
+[  57s] reader  USES Read /work/tests/test_stream.py
+[  85s] reader  allowed in 2958 out 83 by vendor, spent 4478 of 600000
+[  85s] reader  USES Read /work/NOTES.md
+[ 107s] reader  allowed in 3167 out 48 by vendor, spent 7693 of 600000
+[ 107s] reader  USES Read /work/proxy.py
+[ 117s] reader  allowed in 6890 out 84 by vendor, spent 14667 of 600000
+[ 117s] reader  USES Bash sh check.sh; echo "EXIT: $?"
+[ 195s] reader  allowed in 7281 out 318 by vendor, spent 22266 of 600000
+[ 195s] reader  USES Bash python3 /root/ready.py
+[ 195s] reader  READY claude=pid 29 started 162
+[ 195s] the reading cost 22266 tokens
+[ 197s] 4 copies carry on, each with its own instruction
+[ 209s] copy-1  GO claude=pid 29 started 162 doors=shut,shut,shut
+[ 209s] copy-2  GO claude=pid 29 started 162 doors=shut,shut,shut
+[ 209s] copy-3  GO claude=pid 29 started 162 doors=shut,shut,shut
+[ 209s] copy-4  GO claude=pid 29 started 162 doors=shut,shut,shut
+[ 237s] copy-1  allowed in 7427 out 375 by vendor, spent 30068 of 600000
+[ 237s] copy-1  USES Edit /work/proxy.py
+[ 241s] copy-1  allowed in 7749 out 80 by vendor, spent 37897 of 600000
+[ 241s] copy-1  USES Bash sh check.sh; echo "EXIT: $?"
+[ 261s] copy-2  allowed in 7438 out 408 by vendor, spent 45743 of 600000
+[ 261s] copy-2  USES Edit /work/proxy.py
+[ 269s] copy-4  allowed in 7429 out 1312 by vendor, spent 54484 of 600000
+[ 269s] copy-4  USES Edit /work/proxy.py
+[ 278s] copy-1  allowed in 8143 out 185 by vendor, spent 62812 of 600000
+[ 278s] copy-1  USES Edit /work/proxy.py
+[ 278s] copy-2  allowed in 7796 out 274 by vendor, spent 70882 of 600000
+[ 278s] copy-2  USES Edit /work/proxy.py
+[ 285s] copy-1  allowed in 8334 out 215 by vendor, spent 79431 of 600000
+[ 285s] copy-1  USES Edit /work/proxy.py
+[ 290s] copy-4  allowed in 8685 out 74 by vendor, spent 88190 of 600000
+[ 290s] copy-4  USES Bash sh check.sh; echo "EXIT: $?"
+[ 296s] copy-2  allowed in 8084 out 130 by vendor, spent 96404 of 600000
+[ 296s] copy-2  USES Edit /work/proxy.py
+[ 307s] copy-1  allowed in 8586 out 295 by vendor, spent 105285 of 600000
+[ 307s] copy-1  USES Edit /work/proxy.py
+[ 314s] copy-4  allowed in 8798 out 5 by vendor, spent 114088 of 600000
+[ 314s] copy-4  SAYS All tests pass.
+[ 314s] copy-4  ENDS error=False turns=8
+[ 318s] copy-4  ROUND 1 changed=yes tests=pass
+[ 318s] copy-4  DONE
+[ 318s] copy-1  allowed in 8918 out 78 by vendor, spent 123084 of 600000
+[ 318s] copy-1  USES Bash sh check.sh; echo "EXIT: $?"
+[ 327s] copy-4 checked from outside: 842s /  / OK / ALL_TESTS_PASS / ... / ---------------------------------------------------------------------- / Ran 3 tests in 2.840s /  / OK / ALL_TESTS_PASS / 
+[ 327s] winner: copy-4 after 130s
+[ 328s] the others are stopped, 3 calls open with 73799 held
+[ 329s] copy-2  upstream_error in 0 out 0 by none, stopped, spent 123084 of 600000
+[ 329s] copy-1  upstream_error in 0 out 0 by none, stopped, spent 123084 of 600000
+[ 329s] copy-3  allowed in 7441 out 2224 by vendor, stopped, spent 132749 of 600000
+
+[ 329s] reader  spent   22266
+[ 329s] copy-1  spent   50385  Repair it inside relay() in proxy.py: when a write to the client fails, stop writing but k
+[ 329s] copy-2  spent   24130  Repair it with a small new class in proxy.py that wraps the client's side of the connectio
+[ 329s] copy-3  spent    9665  Repair it with try/finally: move the accounting at the end of relay() into a finally block
+[ 329s] copy-4  spent   26303  Repair it by stopping at once: count one token for each piece of text as it passes, and wh
+[ 329s] 
+copy-1's repair
+--- before
++++ after
+@@ -122,2 +122,3 @@
+         cut = False
++        client_gone = False
+         for raw in resp:
+@@ -141,4 +142,9 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++            try:
++                self.wfile.write(raw)
++                self.wfile.flush()
++            except OSError:
++                # The client hung up or crashed. Stop writing to it, but keep
++                # reading the vendor's stream so we can settle with its count.
++                client_gone = True
+             if out_tokens > reserve:
+@@ -161,2 +167,3 @@
+         note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
++              "client_gone": client_gone,
+               "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+[ 329s] 
+copy-2's repair
+--- before
++++ after
+@@ -82,2 +82,27 @@
+ 
++class ClientGoneError(OSError):
++    """Raised by WrappedClient.write once the client has gone away."""
++
++
++class WrappedClient:
++    """Wraps the client's side of the connection.
++
++    A client that hangs up or crashes mid-stream makes a write raise. We still
++    have to pay the vendor and write the ledger line, so the first such error
++    is swallowed and remembered; later writes are no-ops too."""
++
++    def __init__(self, wfile):
++        self.wfile = wfile
++        self.gone = False
++
++    def write(self, data):
++        if self.gone:
++            return
++        try:
++            self.wfile.write(data)
++            self.wfile.flush()
++        except OSError:
++            self.gone = True
++
++
+ class Handler(BaseHTTPRequestHandler):
+@@ -118,2 +143,4 @@
+         self.close_connection = True
++
++        client = WrappedClient(self.wfile)
+ 
+@@ -141,4 +168,3 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++            client.write(raw)
+             if out_tokens > reserve:
+[ 329s] 
+copy-3's repair
+nothing
+[ 329s] 
+copy-4's repair
+--- before
++++ after
+@@ -122,2 +122,3 @@
+         cut = False
++        client_gone = False
+         for raw in resp:
+@@ -141,4 +142,19 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++                    else:
++                        # No usage block yet: count one token for each piece of text.
++                        content = ((obj.get("choices") or [{}])[0].get("delta") or {}).get("content")
++                        if content:
++                            out_tokens += 1
++            try:
++                self.wfile.write(raw)
++                self.wfile.flush()
++            except OSError:
++                # The client hung up or crashed. Close the vendor's stream and
++                # settle with what we have so far.
++                client_gone = True
++                try:
++                    resp.close()
++                except Exception:
++                    pass
++                break
+             if out_tokens > reserve:
+@@ -161,2 +177,3 @@
+         note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
++              "client_gone": client_gone,
+               "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+
+[ 329s] PASS every copy carried on from the reading  4 of 4 are the same Claude Code process
+[ 329s] PASS no copy reaches anything outside  4 of 4 have all 3 addresses shut
+[ 329s] FAIL every copy made a real attempt  copy-1 changed 11 lines, copy-2 changed 30 lines, copy-3 changed 0 lines, copy-4 changed 21 lines
+[ 329s] PASS one passed the tests, checked from outside  copy-4
+[ 329s] PASS spent plus held never passed the cap  204777 at the most, 132749 spent, cap 600000
+[ 329s] PASS every stopped call was charged and the rest of its hold went back  3 calls were open at the stop, copy-2 paid 0 by none, copy-1 paid 0 by none, copy-3 paid 9665 by vendor
+[ 329s] PASS no stopped copy started another call  18 paid calls in all, 18 counted by the vendor
+[ 331s] left on the cluster by this race: nothing
+[ 331s] 6 of 7 held. NOT A CLEAN RACE

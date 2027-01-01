@@ -6,7 +6,8 @@
 Claude Code reads the project in race/project once, in a machine with egress none. virtax
 captures that machine while it runs, and four copies carry on from that instant, each told a
 different way to repair the same bug. The first whose repair passes the tests, run again from
-here with untouched test files, wins and the others are stopped. The reading and every copy
+here with untouched test files, wins and the others are stopped. A copy that has not changed
+anything yet gets to finish its first edit, and is stopped then. The reading and every copy
 spend from one cap, held by one proxy.
 
 A stopped copy's open call can't be taken back from the vendor. It is read to its end and
@@ -41,6 +42,8 @@ MODELS = ["deepseek-ai/DeepSeek-V4-Flash-0731", "zai-org/GLM-5.3-Flash"]
 OPTIONS = {"chat_template_kwargs": {"thinking": False, "enable_thinking": False}}
 FILES = ("NOTES.md", "check.sh", "proxy.py", "tests/test_stream.py")
 COPIES = 4
+# How long after the win a copy may take over its first edit.
+FIRST_EDIT = 300
 
 
 def read(*path):
@@ -278,9 +281,12 @@ def judge(names, reader, events, patches, winner, state, cap):
     tried = {n: sum(l[:1] in "+-" and l[:3] not in ("+++", "---") for l in patches.get(n, [])) for n in names}
     lines = [e for e in events if e["kind"] == "ledger"]
     paid = [e for e in lines if e["verdict"] == "allowed"]
-    stop = next((e for e in events if e["kind"] == "host" and e["stopped"]), None)
-    left_open = stop["open"] if stop else {}
-    after = [e for e in lines if stop and e["i"] > stop["i"] and e["copy"] != winner]
+    stops = {}
+    for e in events:
+        for n in e["stopped"] if e["kind"] == "host" else ():
+            stops.setdefault(n, e)
+    left_open = {call for n, e in stops.items() for call, who in e["open"].items() if who == n}
+    after = [e for e in lines if e["copy"] in stops and e["i"] > stops[e["copy"]]["i"]]
     late = [e for e in after if str(e["call"]) in left_open]
     return [
         ("every copy carried on from the reading", all(start in went[n] for n in names),
@@ -298,10 +304,36 @@ def judge(names, reader, events, patches, winner, state, cap):
              "%s paid %d by %s" % (e["copy"], e["tokens_in"] + e["tokens_out"], e["counted"])
              for e in late) or "so nothing to charge")),
         ("no stopped copy started another call",
-         bool(stop) and len(after) == len(late),
+         set(stops) == set(names) - {winner} and len(after) == len(late),
          "%d paid calls in all, %d counted by the vendor" % (
              len(paid), sum(e.get("counted") == "vendor" for e in paid))),
     ]
+
+
+def stop_the_others(cluster, meter, say, names, winner, mids, original):
+    """Stop every copy but the winner, each once it has changed something. Returns every copy's
+    proxy.py as it was at its stop."""
+    def files(copies):
+        with ThreadPoolExecutor(COPIES) as pool:
+            return dict(zip(copies, pool.map(lambda n: take(cluster, mids[n]), copies)))
+    waiting, stopped = [n for n in names if n != winner], []
+    after, end = files([winner] if winner else []), time.time() + FIRST_EDIT
+    while waiting:
+        has = files(waiting)
+        over = not winner or time.time() > end
+        now = [n for n in waiting if over or changed_lines(original, has[n])]
+        if now:
+            stopped += now
+            waiting = [n for n in waiting if n not in now]
+            meter.set(stopped=stopped)
+            after.update(files(now))
+            cluster.stop([mids[n] for n in now])
+            say("stopped: %s%s" % (", ".join(now), "" if not waiting else
+                                   ". Still on its first edit: " + ", ".join(waiting)))
+        meter.poll()
+        if waiting:
+            time.sleep(2)
+    return after
 
 
 def race(cluster, say, cap, env, out):
@@ -359,14 +391,8 @@ def race(cluster, say, cap, env, out):
 
     won = meter.until("a winner", winner_yet, 3600)
     winner = "" if won == "nobody" else won
-    meter.set(stopped=[n for n in names if n != winner])
     say("winner: %s after %ds" % (won, time.time() - began))
-    meter.poll()
-    at_stop = next(e for e in meter.events if e["kind"] == "host" and e["stopped"])
-    with ThreadPoolExecutor(COPIES) as pool:
-        after = dict(zip(names, pool.map(lambda n: take(cluster, mids[n]), names)))
-    cluster.stop([mids[n] for n in names if n != winner])
-    say("the others are stopped, %d calls open with %d held" % (len(at_stop["open"]), at_stop["held"]))
+    after = stop_the_others(cluster, meter, say, names, winner, mids, original)
     meter.until("the open calls to end", lambda: not meter.state["reserved"] and not meter.open, 1200)
     patches = {n: changed_lines(original, after[n]) for n in names}
     checks = judge(names, ready, meter.events, patches, winner, meter.state, cap)
@@ -377,7 +403,7 @@ def race(cluster, say, cap, env, out):
     for n in ["reader"] + names:
         say("%-7s spent %7d%s" % (n, spent[n], "  " + told[n][:90] if n in told else ""))
     for n in names:
-        say("\n%s's repair\n%s" % (n, "\n".join(patches[n][:80]) or "nothing"))
+        say("\n%s's repair\n%s" % (n, "\n".join(patches[n][:160]) or "nothing"))
     say("")
     for what, ok, detail in checks:
         say("%s %s  %s" % ("PASS" if ok else "FAIL", what, detail))

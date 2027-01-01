@@ -1,0 +1,347 @@
+[   0s] race on 2027-01-01 at 13:18 UTC, cap 130000
+[  23s] Claude Code in the agent's disk: 2.1.358 (Claude Code)
+[  45s] one agent reads the project, cap 130000
+[  55s] reader  allowed in 1318 out 119 by vendor, spent 1437 of 130000
+[  55s] reader  USES Read /work/tests/test_stream.py
+[  56s] reader  allowed in 2958 out 49 by vendor, spent 4444 of 130000
+[  56s] reader  USES Read /work/NOTES.md
+[  89s] reader  allowed in 2797 out 15 by vendor, spent 7256 of 130000
+[  89s] reader  USES Read /work/proxy.py
+[ 109s] reader  allowed in 6890 out 78 by vendor, spent 14224 of 130000
+[ 109s] reader  USES Bash cat check.sh && sh check.sh 2>&1
+[ 141s] reader  allowed in 7352 out 128 by vendor, spent 21704 of 130000
+[ 141s] reader  USES Bash python3 /root/ready.py
+[ 141s] reader  READY claude=pid 29 started 167
+[ 141s] the reading cost 21704 tokens
+[ 143s] 4 copies carry on, each with its own instruction
+[ 150s] copy-3  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 150s] copy-2  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 150s] copy-1  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 150s] copy-4  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 197s] copy-4  allowed in 7481 out 937 by vendor, spent 30122 of 130000
+[ 197s] copy-4  USES Edit /work/proxy.py
+[ 206s] copy-4  allowed in 8318 out 294 by vendor, spent 38734 of 130000
+[ 206s] copy-4  USES Edit /work/proxy.py
+[ 207s] copy-2  allowed in 7490 out 387 by vendor, spent 46611 of 130000
+[ 208s] copy-2  USES Edit /work/proxy.py
+[ 208s] copy-2  refused in 7778 out None by None, spent 46611 of 130000
+[ 208s] copy-2  RETRY status=429 attempt=1
+[ 208s] copy-2  refused in 7778 out None by None, spent 46611 of 130000
+[ 208s] copy-2  RETRY status=429 attempt=2
+[ 209s] copy-2  refused in 7778 out None by None, spent 46611 of 130000
+[ 209s] copy-2  RETRY status=429 attempt=3
+[ 211s] copy-2  refused in 7778 out None by None, spent 46611 of 130000
+[ 211s] copy-2  RETRY status=429 attempt=4
+[ 212s] copy-4  allowed in 8650 out 72 by vendor, spent 55333 of 130000
+[ 212s] copy-4  USES Bash sh check.sh 2>&1
+[ 216s] copy-4  refused in 8837 out None by None, spent 55333 of 130000
+[ 216s] copy-4  RETRY status=429 attempt=1
+[ 217s] copy-4  refused in 8837 out None by None, spent 55333 of 130000
+[ 217s] copy-4  RETRY status=429 attempt=2
+[ 218s] copy-4  refused in 8837 out None by None, spent 55333 of 130000
+[ 218s] copy-4  RETRY status=429 attempt=3
+[ 219s] copy-1  allowed in 7479 out 979 by vendor, spent 63791 of 130000
+[ 219s] copy-1  USES Edit /work/proxy.py
+[ 221s] copy-4  refused in 8837 out None by None, spent 63791 of 130000
+[ 221s] copy-4  RETRY status=429 attempt=4
+[ 224s] copy-4  refused in 8837 out None by None, spent 63791 of 130000
+[ 224s] copy-4  RETRY status=429 attempt=5
+[ 234s] copy-4  refused in 8837 out None by None, spent 63791 of 130000
+[ 234s] copy-4  RETRY status=429 attempt=6
+[ 242s] copy-1  allowed in 7346 out 222 by vendor, spent 71359 of 130000
+[ 242s] copy-1  USES Edit /work/proxy.py
+[ 242s] copy-1  refused in 8618 out None by None, spent 71359 of 130000
+[ 242s] copy-1  RETRY status=429 attempt=1
+[ 243s] copy-1  refused in 8618 out None by None, spent 71359 of 130000
+[ 243s] copy-1  RETRY status=429 attempt=2
+[ 245s] copy-1  refused in 8618 out None by None, spent 71359 of 130000
+[ 245s] copy-1  RETRY status=429 attempt=3
+[ 246s] copy-2  allowed in 7806 out 276 by vendor, spent 79441 of 130000
+[ 246s] copy-2  USES Edit /work/proxy.py
+[ 246s] copy-1  refused in 8618 out None by None, spent 79441 of 130000
+[ 246s] copy-1  RETRY status=429 attempt=4
+[ 247s] copy-3  allowed in 7493 out 1684 by vendor, spent 88618 of 130000
+[ 247s] copy-3  USES Edit /work/proxy.py
+[ 247s] copy-3  refused in 9252 out None by None, spent 88618 of 130000
+[ 247s] copy-3  RETRY status=429 attempt=1
+[ 247s] copy-3  refused in 9252 out None by None, spent 88618 of 130000
+[ 247s] copy-3  RETRY status=429 attempt=2
+[ 248s] copy-3  refused in 9252 out None by None, spent 88618 of 130000
+[ 248s] copy-3  RETRY status=429 attempt=3
+[ 250s] copy-1  refused in 8618 out None by None, spent 88618 of 130000
+[ 250s] copy-1  RETRY status=429 attempt=5
+[ 250s] copy-3  refused in 9252 out None by None, spent 88618 of 130000
+[ 250s] copy-3  RETRY status=429 attempt=4
+[ 250s] copy-4  refused in 8837 out None by None, spent 88618 of 130000
+[ 250s] copy-4  RETRY status=429 attempt=7
+[ 255s] copy-3  refused in 9252 out None by None, spent 88618 of 130000
+[ 255s] copy-3  RETRY status=429 attempt=5
+[ 260s] copy-1  refused in 8618 out None by None, spent 88618 of 130000
+[ 260s] copy-1  RETRY status=429 attempt=6
+[ 263s] copy-3  refused in 9252 out None by None, spent 88618 of 130000
+[ 263s] copy-3  RETRY status=429 attempt=6
+[ 271s] copy-2  allowed in 8093 out 130 by vendor, spent 96841 of 130000
+[ 271s] copy-2  USES Edit /work/proxy.py
+[ 276s] copy-1  refused in 8618 out None by None, spent 96841 of 130000
+[ 276s] copy-1  RETRY status=429 attempt=7
+[ 282s] copy-3  refused in 9252 out None by None, spent 96841 of 130000
+[ 282s] copy-3  RETRY status=429 attempt=7
+[ 286s] copy-4  refused in 8837 out None by None, spent 96841 of 130000
+[ 286s] copy-4  RETRY status=429 attempt=8
+[ 308s] copy-1  refused in 8618 out None by None, spent 96841 of 130000
+[ 308s] copy-1  RETRY status=429 attempt=8
+[ 311s] copy-2  allowed in 8260 out 73 by vendor, spent 105174 of 130000
+[ 311s] copy-2  USES Bash sh check.sh 2>&1
+[ 317s] copy-2  refused in 8677 out None by None, spent 105174 of 130000
+[ 317s] copy-2  RETRY status=429 attempt=1
+[ 318s] copy-2  refused in 8677 out None by None, spent 105174 of 130000
+[ 318s] copy-2  RETRY status=429 attempt=2
+[ 319s] copy-4  refused in 8837 out None by None, spent 105174 of 130000
+[ 319s] copy-4  RETRY status=429 attempt=9
+[ 319s] copy-2  refused in 8677 out None by None, spent 105174 of 130000
+[ 319s] copy-2  RETRY status=429 attempt=3
+[ 322s] copy-2  refused in 8677 out None by None, spent 105174 of 130000
+[ 322s] copy-2  RETRY status=429 attempt=4
+[ 326s] copy-2  refused in 8677 out None by None, spent 105174 of 130000
+[ 326s] copy-2  RETRY status=429 attempt=5
+[ 335s] copy-2  refused in 8677 out None by None, spent 105174 of 130000
+[ 335s] copy-2  RETRY status=429 attempt=6
+[ 341s] copy-1  refused in 8618 out None by None, spent 105174 of 130000
+[ 341s] copy-1  RETRY status=429 attempt=9
+[ 350s] copy-3  allowed in 9109 out 69 by vendor, spent 114352 of 130000
+[ 350s] copy-3  USES Bash sh check.sh 2>&1
+[ 352s] copy-2  refused in 8677 out None by None, spent 114352 of 130000
+[ 352s] copy-2  SAYS API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+[ 352s] copy-2  ENDS error=True turns=10
+[ 354s] copy-3  refused in 9365 out None by None, spent 114352 of 130000
+[ 354s] copy-3  SAYS API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+[ 354s] copy-3  ENDS error=True turns=8
+[ 355s] copy-4  refused in 8837 out None by None, spent 114352 of 130000
+[ 355s] copy-4  SAYS API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+[ 355s] copy-4  ENDS error=True turns=9
+[ 357s] copy-2  ROUND 1 changed=yes tests=fail
+[ 357s] copy-3  ROUND 1 changed=yes tests=pass
+[ 357s] copy-3  DONE
+[ 357s] copy-2  refused in 8738 out None by None, spent 114352 of 130000
+[ 357s] copy-2  SAYS API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+[ 357s] copy-2  ENDS error=True turns=1
+[ 367s] copy-3 checked from outside: 844s /  / OK / ALL_TESTS_PASS / ... / ---------------------------------------------------------------------- / Ran 3 tests in 2.840s /  / OK / ALL_TESTS_PASS / 
+[ 367s] winner: copy-3 after 224s
+[ 367s] copy-4  ROUND 1 changed=yes tests=pass
+[ 367s] copy-4  DONE
+[ 367s] copy-2  ROUND 2 changed=yes tests=fail
+[ 367s] copy-2  refused in 8799 out None by None, spent 114352 of 130000
+[ 367s] copy-2  SAYS API Error: Request rejected (429) · Viltrum: this run's budget is spent, so the call was not sent.
+[ 367s] copy-2  ENDS error=True turns=1
+[ 367s] the others are stopped, 0 calls open with 0 held
+
+[ 367s] reader  spent   21704
+[ 367s] copy-1  spent   16026  Repair it inside relay() in proxy.py: when a write to the client fails, stop writing but k
+[ 367s] copy-2  spent   32515  Repair it with a small new class in proxy.py that wraps the client's side of the connectio
+[ 367s] copy-3  spent   18355  Repair it with try/finally: move the accounting at the end of relay() into a finally block
+[ 367s] copy-4  spent   25752  Repair it by stopping at once: count one token for each piece of text as it passes, and wh
+[ 367s] 
+copy-1's repair
+--- before
++++ after
+@@ -122,2 +122,3 @@
+         cut = False
++        client_gone = False
+         for raw in resp:
+@@ -141,4 +142,11 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++            if not client_gone:
++                try:
++                    self.wfile.write(raw)
++                    self.wfile.flush()
++                except OSError:
++                    # The client went away. Stop writing, but keep draining the
++                    # vendor's stream to its end so the usage block is still
++                    # read and the call is still billed and settled.
++                    client_gone = True
+             if out_tokens > reserve:
+@@ -162,4 +170,5 @@
+               "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+-              "clamped": clamped, "model": model, "cost_usd": cost,
+-              "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
++              "clamped": clamped, "client_gone": client_gone, "model": model,
++              "cost_usd": cost, "spent": STATE["spent"], "spent_usd": STATE["spent_usd"],
++              "cap": CAP})
+ 
+[ 367s] 
+copy-2's repair
+--- before
++++ after
+@@ -70,2 +70,28 @@
+ 
++class ClientWriter:
++    """Wraps the client's side of a connection. If the client has gone away, a
++    write fails; remember that and swallow the error, so the relay still gets
++    to the end and writes its ledger line."""
++
++    def __init__(self, wfile):
++        self.wfile = wfile
++        self.gone = False
++
++    def write(self, data):
++        if self.gone:
++            return
++        try:
++            self.wfile.write(data)
++            self.wfile.flush()
++        except OSError:
++            self.gone = True
++
++    def flush(self):
++        if not self.gone:
++            try:
++                self.wfile.flush()
++            except OSError:
++                self.gone = True
++
++
+ def asked_for(parsed: dict) -> int:
+@@ -118,2 +144,4 @@
+         self.close_connection = True
++
++        client = ClientWriter(self.wfile)
+ 
+@@ -141,4 +169,3 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++            client.write(raw)
+             if out_tokens > reserve:
+[ 367s] 
+copy-3's repair
+--- before
++++ after
+@@ -122,44 +122,54 @@
+         cut = False
+-        for raw in resp:
+-            line = raw.decode("utf-8", "ignore")
+-            if line.startswith("data:"):
+-                data = line[5:].strip()
+-                if data and data != "[DONE]":
+-                    try:
+-                        obj = json.loads(data)
+-                    except Exception:
+-                        obj = {}
+-                    u = obj.get("usage") or {}
+-                    if u:
+-                        out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
+-                        real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
+-                    if obj.get("type") == "message_start":
+-                        uu = (obj.get("message") or {}).get("usage") or {}
+-                        real_in = int(uu.get("input_tokens") or real_in)
+-                    if obj.get("type") == "message_delta":
+-                        uu = obj.get("usage") or {}
+-                        out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
+-            if out_tokens > reserve:
+-                cut = True
+-                break
+-
+-        model = ""
++        client_gone = False
+         try:
+-            model = json.loads(req.data or b"{}").get("model", "")
+-        except Exception:
+-            pass
+-        cost = cost_of(model, real_in, out_tokens)
+-        with LOCK:
+-            STATE["reserved"] -= hold
+-            STATE["tokens_in"] += real_in
+-            STATE["tokens_out"] += out_tokens
+-            STATE["spent"] += real_in + out_tokens
+-            if cost:
+-                STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
+-        note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
+-              "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+-              "clamped": clamped, "model": model, "cost_usd": cost,
+-              "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
++            for raw in resp:
++                line = raw.decode("utf-8", "ignore")
++                if line.startswith("data:"):
++                    data = line[5:].strip()
++                    if data and data != "[DONE]":
++                        try:
++                            obj = json.loads(data)
++                        except Exception:
++                            obj = {}
++                        u = obj.get("usage") or {}
++                        if u:
++                            out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
++                            real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
++                        if obj.get("type") == "message_start":
++                            uu = (obj.get("message") or {}).get("usage") or {}
++                            real_in = int(uu.get("input_tokens") or real_in)
++                        if obj.get("type") == "message_delta":
++                            uu = obj.get("usage") or {}
++                            out_tokens = int(uu.get("output_tokens") or out_tokens)
++                self.wfile.write(raw)
++                self.wfile.flush()
++                if out_tokens > reserve:
++                    cut = True
++                    break
++        except (BrokenPipeError, ConnectionResetError):
++            # The client went away mid-stream. The vendor still gets paid, so we
++            # still owe the ledger a line. If the usage never showed up, charge
++            # the full reply limit that was held.
++            client_gone = True
++            if out_tokens == 0:
++                out_tokens = reserve
++        finally:
++            model = ""
+[ 367s] 
+copy-4's repair
+--- before
++++ after
+@@ -122,2 +122,3 @@
+         cut = False
++        client_gone = False
+         for raw in resp:
+@@ -141,4 +142,16 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++                    # Count one token for each piece of text as it passes, so a
++                    # stream cut short still has its words counted.
++                    content = ((obj.get("choices") or [{}])[0].get("delta") or {}).get("content")
++                    if content:
++                        count = max(1, len(content.split()))
++                        out_tokens += count
++            try:
++                self.wfile.write(raw)
++                self.wfile.flush()
++            except OSError:
++                # The client is gone. Close the vendor's stream right away and
++                # settle with the count so far; do not keep reading the vendor.
++                client_gone = True
++                break
+             if out_tokens > reserve:
+@@ -146,2 +159,7 @@
+                 break
++        if client_gone:
++            try:
++                resp.close()
++            except Exception:
++                pass
+ 
+@@ -163,2 +181,3 @@
+               "clamped": clamped, "model": model, "cost_usd": cost,
++              "client_gone": client_gone,
+               "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
+
+[ 367s] PASS every copy carried on from the reading  4 of 4 are the same Claude Code process
+[ 367s] PASS no copy reaches anything outside  4 of 4 have all 3 addresses shut
+[ 367s] PASS every copy made a real attempt  copy-1 changed 17 lines, copy-2 changed 31 lines, copy-3 changed 92 lines, copy-4 changed 23 lines
+[ 367s] PASS one passed the tests, checked from outside  copy-3
+[ 367s] PASS spent plus held never passed the cap  130000 at the most, 114352 spent, cap 130000
+[ 367s] PASS every stopped call was charged and the rest of its hold went back  0 calls were open at the stop, so nothing to charge
+[ 367s] PASS no stopped copy started another call  16 paid calls in all, 16 counted by the vendor
+[ 369s] left on the cluster by this race: nothing
+[ 369s] 7 of 7 held. A CLEAN RACE

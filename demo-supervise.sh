@@ -10,6 +10,9 @@
 # next route is a small model on this machine, which is never full. Its other two models
 # are left out. MiniMax-M2.7 was still thinking when cut at 45 and 100 seconds. GLM-5.3
 # got in once and sent nothing for 40, and a silent call is charged its whole hold.
+#
+# A vendor that starts and then writes nothing for 15 seconds is cut, so a visitor is not
+# left looking at half an answer. A reply that is still being written may take 180.
 HOME_DIR="${VILTRUM_HOME:-/home/boxd}"
 CODE_DIR="${VILTRUM_CODE:-$HOME_DIR/vil}"
 REFILL="${REFILL:-120}"
@@ -34,6 +37,8 @@ while true; do
   API_KEY="$DAHL_KEY" \
   DEFAULT_MODEL="$FIRST_MODEL" \
   FIRST_TIMEOUT=15 \
+  UPSTREAM_TIMEOUT=15 \
+  REPLY_TIMEOUT=180 \
   FALLBACKS='[{"url":"'"$LOCAL_URL"'","model":"'"$LOCAL_MODEL"'","timeout":90}]' \
   PRICES_JSON='{"MiniMaxAI/MiniMax-M2.7":[0.30,1.20]}' \
   MODEL_MAP='{"claude-sonnet-4-5":"'"$FIRST_MODEL"'","claude-3-5-sonnet-20241022":"'"$FIRST_MODEL"'"}' \

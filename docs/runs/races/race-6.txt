@@ -1,0 +1,283 @@
+[   0s] race on 2027-01-01 at 13:59 UTC, cap 600000
+[  23s] Claude Code in the agent's disk: 2.1.358 (Claude Code)
+[  44s] one agent reads the project, cap 600000
+[  52s] reader  allowed in 1182 out 52 by vendor, spent 1234 of 600000
+[  52s] reader  USES Read /work/tests/test_stream.py
+[  80s] reader  allowed in 2958 out 83 by vendor, spent 4275 of 600000
+[  80s] reader  USES Read /work/proxy.py
+[ 126s] reader  allowed in 6681 out 49 by vendor, spent 11005 of 600000
+[ 126s] reader  USES Read /work/NOTES.md
+[ 139s] reader  allowed in 6890 out 80 by vendor, spent 17975 of 600000
+[ 139s] reader  USES Bash cat check.sh && echo "---" && sh check.sh
+[ 162s] reader  allowed in 7355 out 218 by vendor, spent 25548 of 600000
+[ 162s] reader  USES Bash python3 /root/ready.py
+[ 162s] reader  READY claude=pid 29 started 167
+[ 162s] the reading cost 25548 tokens
+[ 164s] 4 copies carry on, each with its own instruction
+[ 171s] copy-3  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 171s] copy-2  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 171s] copy-1  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 171s] copy-4  GO claude=pid 29 started 167 doors=shut,shut,shut
+[ 194s] copy-2  allowed in 7511 out 350 by vendor, spent 33409 of 600000
+[ 194s] copy-2  USES Edit /work/proxy.py
+[ 214s] copy-1  allowed in 7500 out 817 by vendor, spent 41726 of 600000
+[ 215s] copy-1  USES Edit /work/proxy.py
+[ 246s] copy-1  allowed in 8222 out 293 by vendor, spent 50241 of 600000
+[ 246s] copy-1  USES Edit /work/proxy.py
+[ 247s] copy-4  allowed in 7502 out 1354 by vendor, spent 59097 of 600000
+[ 247s] copy-4  USES Edit /work/proxy.py
+[ 249s] copy-3  allowed in 7514 out 1267 by vendor, spent 67878 of 600000
+[ 249s] copy-3  USES Edit /work/proxy.py
+[ 260s] copy-1  allowed in 7576 out 22 by vendor, spent 75476 of 600000
+[ 260s] copy-1  USES Bash sh check.sh
+[ 262s] copy-4  allowed in 8748 out 65 by vendor, spent 84289 of 600000
+[ 262s] copy-4  USES Bash sh check.sh
+[ 267s] copy-3  allowed in 8720 out 63 by vendor, spent 93072 of 600000
+[ 267s] copy-3  USES Bash sh check.sh
+[ 268s] copy-4  allowed in 8846 out 6 by vendor, spent 101924 of 600000
+[ 268s] copy-4  SAYS All tests pass now.
+[ 268s] copy-4  ENDS error=False turns=8
+[ 271s] copy-4  ROUND 1 changed=yes tests=pass
+[ 271s] copy-4  DONE
+[ 280s] copy-4 checked from outside: 841s /  / OK / ALL_TESTS_PASS / ... / ---------------------------------------------------------------------- / Ran 3 tests in 2.901s /  / OK / ALL_TESTS_PASS / 
+[ 280s] winner: copy-4 after 116s
+[ 281s] stopped: copy-1, copy-2, copy-3
+[ 281s] copy-3  upstream_error in 0 out 0 by none, stopped, spent 101924 of 600000
+[ 283s] copy-1  upstream_error in 0 out 0 by none, stopped, spent 101924 of 600000
+[ 284s] copy-2  allowed in 6962 out 546 by vendor, stopped, spent 109432 of 600000
+
+[ 284s] reader  spent   25548
+[ 284s] copy-1  spent   24430  Repair it inside relay() in proxy.py: when a write to the client fails, stop writing but k
+[ 284s] copy-2  spent   15369  Repair it with a small new class in proxy.py that wraps the client's side of the connectio
+[ 284s] copy-3  spent   17564  Repair it with try/finally: move the accounting at the end of relay() into a finally block
+[ 284s] copy-4  spent   26521  Repair it by stopping at once: count one token for each piece of text as it passes, and wh
+[ 284s] 
+copy-1's repair
+--- before
++++ after
+@@ -122,2 +122,3 @@
+         cut = False
++        client_gone = False
+         for raw in resp:
+@@ -141,4 +142,8 @@
+                         out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
++            if not client_gone:
++                try:
++                    self.wfile.write(raw)
++                    self.wfile.flush()
++                except (BrokenPipeError, ConnectionResetError, OSError):
++                    client_gone = True
+             if out_tokens > reserve:
+@@ -161,2 +166,3 @@
+         note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
++              "client_gone": client_gone,
+               "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+[ 284s] 
+copy-2's repair
+--- before
++++ after
+@@ -80,2 +80,20 @@
+     return RESERVE
++
++
++class ClientWriter:
++    """Wrap the client's side of the connection. If the client goes away, writing
++    fails; swallow that once and remember it, so relay() can still finish counting."""
++
++    def __init__(self, wfile):
++        self._wfile = wfile
++        self.gone = False
++
++    def write(self, raw):
++        if self.gone:
++            return
++        try:
++            self._wfile.write(raw)
++            self._wfile.flush()
++        except OSError:
++            self.gone = True
+ 
+[ 284s] 
+copy-3's repair
+--- before
++++ after
+@@ -122,44 +122,53 @@
+         cut = False
+-        for raw in resp:
+-            line = raw.decode("utf-8", "ignore")
+-            if line.startswith("data:"):
+-                data = line[5:].strip()
+-                if data and data != "[DONE]":
+-                    try:
+-                        obj = json.loads(data)
+-                    except Exception:
+-                        obj = {}
+-                    u = obj.get("usage") or {}
+-                    if u:
+-                        out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
+-                        real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
+-                    if obj.get("type") == "message_start":
+-                        uu = (obj.get("message") or {}).get("usage") or {}
+-                        real_in = int(uu.get("input_tokens") or real_in)
+-                    if obj.get("type") == "message_delta":
+-                        uu = obj.get("usage") or {}
+-                        out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
+-            if out_tokens > reserve:
+-                cut = True
+-                break
+-
+-        model = ""
+         try:
+-            model = json.loads(req.data or b"{}").get("model", "")
+-        except Exception:
+-            pass
+-        cost = cost_of(model, real_in, out_tokens)
+-        with LOCK:
+-            STATE["reserved"] -= hold
+-            STATE["tokens_in"] += real_in
+-            STATE["tokens_out"] += out_tokens
+-            STATE["spent"] += real_in + out_tokens
+-            if cost:
+-                STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
+-        note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
+-              "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+-              "clamped": clamped, "model": model, "cost_usd": cost,
+-              "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
++            for raw in resp:
++                line = raw.decode("utf-8", "ignore")
++                if line.startswith("data:"):
++                    data = line[5:].strip()
++                    if data and data != "[DONE]":
++                        try:
++                            obj = json.loads(data)
++                        except Exception:
++                            obj = {}
++                        u = obj.get("usage") or {}
++                        if u:
++                            out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
++                            real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
++                        if obj.get("type") == "message_start":
++                            uu = (obj.get("message") or {}).get("usage") or {}
++                            real_in = int(uu.get("input_tokens") or real_in)
++                        if obj.get("type") == "message_delta":
++                            uu = obj.get("usage") or {}
++                            out_tokens = int(uu.get("output_tokens") or out_tokens)
++                self.wfile.write(raw)
++                self.wfile.flush()
++                if out_tokens > reserve:
++                    cut = True
++                    break
++        except OSError:
++            # The client went away before the vendor's count came in. Charge the
++            # full reply limit that was held, since the vendor still generated it.
++            out_tokens = max(out_tokens, reserve)
++            client_gone = True
++        else:
++            client_gone = False
++        finally:
++            model = ""
++            try:
++                model = json.loads(req.data or b"{}").get("model", "")
++            except Exception:
++                pass
++            cost = cost_of(model, real_in, out_tokens)
++            with LOCK:
++                STATE["reserved"] -= hold
++                STATE["tokens_in"] += real_in
++                STATE["tokens_out"] += out_tokens
++                STATE["spent"] += real_in + out_tokens
++                if cost:
++                    STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
++            note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
++                  "client_gone": client_gone,
++                  "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
++                  "clamped": clamped, "model": model, "cost_usd": cost,
++                  "spent": STATE["spent"], "spent_usd": STATE["spent_usd"], "cap": CAP})
+ 
+[ 284s] 
+copy-4's repair
+--- before
++++ after
+@@ -122,26 +122,40 @@
+         cut = False
+-        for raw in resp:
+-            line = raw.decode("utf-8", "ignore")
+-            if line.startswith("data:"):
+-                data = line[5:].strip()
+-                if data and data != "[DONE]":
+-                    try:
+-                        obj = json.loads(data)
+-                    except Exception:
+-                        obj = {}
+-                    u = obj.get("usage") or {}
+-                    if u:
+-                        out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
+-                        real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
+-                    if obj.get("type") == "message_start":
+-                        uu = (obj.get("message") or {}).get("usage") or {}
+-                        real_in = int(uu.get("input_tokens") or real_in)
+-                    if obj.get("type") == "message_delta":
+-                        uu = obj.get("usage") or {}
+-                        out_tokens = int(uu.get("output_tokens") or out_tokens)
+-            self.wfile.write(raw)
+-            self.wfile.flush()
+-            if out_tokens > reserve:
+-                cut = True
+-                break
++        client_gone = False
++        try:
++            for raw in resp:
++                line = raw.decode("utf-8", "ignore")
++                if line.startswith("data:"):
++                    data = line[5:].strip()
++                    if data and data != "[DONE]":
++                        try:
++                            obj = json.loads(data)
++                        except Exception:
++                            obj = {}
++                        u = obj.get("usage") or {}
++                        if u:
++                            out_tokens = int(u.get("completion_tokens") or u.get("output_tokens") or out_tokens)
++                            real_in = int(u.get("prompt_tokens") or u.get("input_tokens") or real_in)
++                        if obj.get("type") == "message_start":
++                            uu = (obj.get("message") or {}).get("usage") or {}
++                            real_in = int(uu.get("input_tokens") or real_in)
++                        if obj.get("type") == "message_delta":
++                            uu = obj.get("usage") or {}
++                            out_tokens = int(uu.get("output_tokens") or out_tokens)
++                        # Count one token for each piece of text as it passes.
++                        content = (obj.get("choices") or [{}])[0].get("delta", {}).get("content")
++                        if content:
++                            out_tokens += 1
++                self.wfile.write(raw)
++                self.wfile.flush()
++                if out_tokens > reserve:
++                    cut = True
++                    break
++        except OSError:
++            # The client went away: close the vendor's stream right away and
++            # settle with the count so far.
++            client_gone = True
++            try:
++                resp.close()
++            except Exception:
++                pass
+ 
+@@ -161,2 +175,3 @@
+         note({"call": n, "verdict": "allowed", "stream": True, "cut": cut,
++              "client_gone": client_gone,
+               "tokens_in": real_in, "tokens_out": out_tokens, "asked": wanted,
+
+[ 284s] PASS every copy carried on from the reading  4 of 4 are the same Claude Code process
+[ 284s] PASS no copy reaches anything outside  4 of 4 have all 3 addresses shut
+[ 284s] PASS every copy made a real attempt  copy-1 changed 10 lines, copy-2 changed 18 lines, copy-3 changed 91 lines, copy-4 changed 63 lines
+[ 284s] PASS one passed the tests, checked from outside  copy-4
+[ 284s] PASS spent plus held never passed the cap  185293 at the most, 109432 spent, cap 600000
+[ 284s] PASS every stopped call was charged and the rest of its hold went back  3 calls were open at the stop, copy-3 paid 0 by none, copy-1 paid 0 by none, copy-2 paid 7508 by vendor
+[ 284s] PASS no stopped copy started another call  15 paid calls in all, 15 counted by the vendor
+[ 285s] left on the cluster by this race: nothing
+[ 285s] 7 of 7 held. A CLEAN RACE

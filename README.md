@@ -160,6 +160,7 @@ no key.
 | A point resumes rather than restarts | 25 lines, one first line, counter 13 to 25 | `test_all.py` | real cluster |
 | The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `live_persist.py`, [the account](docs/LEDGER.md), [a later run](docs/runs/bill-survives.txt) | real cluster |
 | The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
+| Four copies race under one cap | 7 races, 6 clean, one not. Spent plus held never passed the cap, and met it exactly in the tight one | [all seven, with logs](docs/runs/races/README.md) | real cluster, real vendor |
 | The local suite passes | 106 checks in about 90 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
 | A hundred calls at once | 100 calls against 400 tokens: 2 allowed, 98 refused, 98 spent | `tests/local/test_burst.py`, [run log](docs/runs/local-checks.txt) | simulated upstream |
 

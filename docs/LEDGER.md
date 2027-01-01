@@ -25,7 +25,11 @@ One JSON object per line, appended, never rewritten. It is the bill.
 | `spent_usd` | dollars on the whole ledger, after this call |
 | `cap` | this run's token budget |
 | `passed_over` | how many vendors turned the call away before this one took it |
-| `why` | on a refusal that is not about the budget: what could not be metered |
+| `why` | on a refusal that is not about the budget: what could not be metered. On a cut reply: `silent`, `too long`, `broken` or `over the limit` |
+| `cut` | on a stream: `true` when it ended before the vendor said it was done |
+| `client_gone` | on a stream: `true` when the client stopped taking it. The reply is still read to its end and counted |
+| `copy` | in a race: which machine made the call |
+| `stopped` | in a race: `true` when that machine had been stopped by the time the call ended |
 | `dropped` | how many request fields were left out because the meter does not know them |
 
 A refusal carries the estimate it was judged on and spends nothing. An upstream error

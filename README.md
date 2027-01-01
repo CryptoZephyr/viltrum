@@ -18,7 +18,7 @@ line on a ledger kept on a disk that outlives the machine.
 **Do this, see that, in about a minute:**
 
 1. Open [viltrum.fast-wave.boxd.sh](https://viltrum.fast-wave.boxd.sh) and press **Spend one call**. The meter reserves, forwards to the vendor, counts the reply and writes a ledger line. Keep pressing: at the limit it declines and nothing is spent.
-2. Clone the repo and run `make check`. 69 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
+2. Clone the repo and run `make check`. 101 checks on the cap, the clamp, ten and a hundred parallel calls, the bill and the demo's throttle, with no cluster, no key and no network.
 3. Run `make bill LEDGER=docs/runs/ledger-example.jsonl`. That is a real ledger from a recorded run, read back as a bill.
 
 The wall itself needs a machine to demonstrate, so it is written down rather than clickable:
@@ -140,7 +140,7 @@ is what happens when calls arrive at once.
 ## Claims, and where each one is checked
 
 Every number below comes from a run in this repository, and each row names the file that
-produced it. `make check` reproduces the local ones in about 40 seconds with no cluster and
+produced it. `make check` reproduces the local ones in about 90 seconds with no cluster and
 no key.
 
 | Claim | Result | Proof | Real or simulated |
@@ -160,7 +160,7 @@ no key.
 | A point resumes rather than restarts | 25 lines, one first line, counter 13 to 25 | `test_all.py` | real cluster |
 | The bill survives the proxy | first proxy 0.000177 USD, second 0.0002088 USD on one disk | `live_persist.py`, [the account](docs/LEDGER.md), [a later run](docs/runs/bill-survives.txt) | real cluster |
 | The Anthropic shape works | text and a tool call against the real vendor, `reserved: 0` after | `tests/local/test_anthropic.py` | real vendor |
-| The local suite passes | 69 checks in about 40 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
+| The local suite passes | 101 checks in about 90 seconds | [run log](docs/runs/local-checks.txt) | no cluster needed |
 | A hundred calls at once | 100 calls against 400 tokens: 2 allowed, 98 refused, 98 spent | `tests/local/test_burst.py`, [run log](docs/runs/local-checks.txt) | simulated upstream |
 
 ![The live page in the Statement system, with the meter spending a real call](docs/img/hero.png)
@@ -177,8 +177,11 @@ no key.
 | `test_all.py` | the platform guarantees, one check each, needs a cluster |
 | `selftest.py` | the rig testing itself, needs a cluster ([9 of 9](docs/runs/harness-9-checks.txt)) |
 | `live_claude.py` | Claude Code inside the wall with a small cap, needs a cluster and a vendor key |
+| `race.py` | one read, four copies, one cap: [the race](#race-several-tries-under-one-cap), needs a cluster and a vendor key |
+| `race_proxy.py` | the proxy for a race: who is calling, each copy's instruction, who is stopped |
+| `race/` | the prepared project, the four instructions, and what runs inside the agent's machine |
 | `cluster-run.sh` | every check that needs a cluster, in one go. It clears the cluster first |
-| `tests/local/` | 69 checks that need no cluster and no key |
+| `tests/local/` | 101 checks that need no cluster and no key |
 | `demo.py` | serves the site and forwards `/api/ask` to the proxy |
 | `site/` | the page, the docs, the terms and privacy pages, the design tokens |
 | `docs/` | architecture, threat model, ledger, runbook, recorded runs |
@@ -218,7 +221,7 @@ machine with `egress none`. When the run ends the ledger disk stays, with the bi
 
 | Command | What it covers | Needs |
 | --- | --- | --- |
-| `make check` | 69 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, the ledger shape, no prompt text stored, a second proxy continuing the bill, the bill command, the Anthropic adapter, the demo's throttle | nothing |
+| `make check` | 101 checks: the cap, the clamp, ten and a hundred parallel calls against one budget, slow and broken replies, the ledger shape, no prompt text stored, a second proxy continuing the bill, the rules of the race, the bill command, the Anthropic adapter, the demo's throttle | nothing |
 | `python3 selftest.py` | 9 checks on the rig itself | a cluster |
 | `python3 test_all.py` | 22 checks on the platform guarantees | a cluster |
 | `make bill LEDGER=...` | reconciles a ledger and exits non-zero when the numbers disagree | a ledger file |
@@ -289,8 +292,30 @@ vx point wait "$P"
 PD=$(vx point get "$P" --json | jq -r '.disks[0].id')
 CD=$(vx disk copy "$PD" --name rewound --json | jq -r .id)   # a point's disks are frozen: copy one
 vx disk wait "$CD"
-vx machine create "$CD" --point "$P" --net eth0="$NET" --name rewound
+vx machine create "$CD" --point "$P" --net eth0="$NET" --egress eth0=none --name rewound
 ```
+
+Say `--egress eth0=none` again, even though the source had it. On virtax 0.1.21 a machine made
+from a point without it gets the whole internet, whatever its source had.
+
+### Race several tries under one cap
+
+```console
+$ python3 race.py --cap 600000 --out runs
+```
+
+Claude Code reads a small project with a real bug, once. virtax captures its machine while it
+runs, and four copies carry on from that instant, each told a different way to repair the bug.
+Every copy is made with `--egress eth0=none`, and the reading and all four spend from one cap.
+The first copy whose repair passes the tests wins. The tests are run again from the host with
+untouched test files, three times, so a lucky pass doesn't count. Then the others are stopped.
+
+A stopped copy's open call can't be taken back from the vendor, which goes on writing and
+billing. The proxy reads it to its end, charges what the vendor counted, and only then gives back
+the rest of the hold. If the vendor never gives a count, the whole hold stays charged.
+
+The command ends with seven checks and exits non-zero unless all of them hold. It makes its own
+network, machines, disks and points, and removes only those.
 
 ### Deploy it
 
@@ -311,12 +336,17 @@ egress works before anyone runs a match.
 | `PRICES_JSON` | `{}` | model to `[dollars per million in, dollars per million out]` |
 | `MODEL_MAP` | `{}` | maps a requested model name to the vendor's model |
 | `RESERVE` | `4096` | the reply a call may have when it names no limit; it is held and sent to the vendor |
-| `FALLBACKS` | `[]` | other vendors to try when the first is full or down, a JSON list of `{"url", "model", "key_env", "timeout"}` |
+| `FALLBACKS` | `[]` | other vendors to try when the first is full or down, a JSON list of `{"url", "model", "key_env", "timeout", "options"}` |
 | `FIRST_TIMEOUT` | `UPSTREAM_TIMEOUT` | seconds the first vendor may stay silent before the next is tried |
 | `HOST_ADDR` | `0.0.0.0` | address to listen on; use `127.0.0.1` on a machine with a public address |
 | `INPUT_OVERHEAD` | `128` | input tokens held for what the vendor adds to a prompt |
 | `CHAT_LIMIT_FIELD` | `max_tokens` | the output limit this vendor obeys; `max_completion_tokens` for api.openai.com |
-| `UPSTREAM_TIMEOUT` | `180` | seconds before an upstream call is abandoned; the reservation is released either way |
+| `UPSTREAM_TIMEOUT` | `180` | seconds a vendor may go without writing anything before the call is abandoned; a reply still being written is left alone |
+| `REPLY_TIMEOUT` | 5 x `UPSTREAM_TIMEOUT` | seconds one whole reply may take, for a vendor that drips for ever |
+| `CLIENT_TIMEOUT` | `20` | seconds a client may leave its reply unread before the proxy stops writing to it and only counts |
+| `PING_EVERY` | `10` | seconds between signs of life to a Messages client while the model thinks |
+| `FULL_WAIT` | `0` | seconds to wait when a vendor says it is full, before the next route is tried |
+| `VENDOR_OPTIONS` | `{}` | fields added to every call, for a switch only this vendor has; no limit can be raised with it |
 | `PORT` | `8080` | listen port |
 
 A model with no rate is left unpriced on purpose: `cost_usd` is `null` and the dollars do not

@@ -200,7 +200,7 @@ def test_rewind(net):
             continue
         break
 
-    rout = w.vx(f"vx machine create {cdisk} --point {point} --net eth0={net} --name t-rew2 2>&1 | grep -E 'ID:|error'")
+    rout = w.vx(f"vx machine create {cdisk} --point {point} --net eth0={net} --egress eth0=none --name t-rew2 2>&1 | grep -E 'ID:|error'")
     rmid = ""
     for line in rout.splitlines():
         if "ID:" in line:

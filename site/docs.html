@@ -131,7 +131,8 @@ export ANTHROPIC_AUTH_TOKEN=not-a-real-key</code><button class="copy" data-copy=
             <tr><td>MODEL_MAP</td><td>{}</td><td>Maps a requested model name to the vendor's model, so a client can ask for one thing and get another.</td></tr>
             <tr><td>RESERVE</td><td>4096</td><td>The reply a call may have when it names no limit. Held, and sent to the vendor.</td></tr>
             <tr><td>INPUT_OVERHEAD</td><td>128</td><td>Input tokens held for what the vendor adds to a prompt.</td></tr>
-            <tr><td>UPSTREAM_TIMEOUT</td><td>180</td><td>Seconds before an upstream call is abandoned. The reservation is released either way.</td></tr>
+            <tr><td>UPSTREAM_TIMEOUT</td><td>180</td><td>Seconds a vendor may go without writing anything before the call is abandoned. A reply still being written is left alone.</td></tr>
+            <tr><td>REPLY_TIMEOUT</td><td>5 x UPSTREAM_TIMEOUT</td><td>Seconds one whole reply may take, for a vendor that drips for ever.</td></tr>
             <tr><td>PORT</td><td>8080</td><td>Listen port.</td></tr>
           </tbody>
         </table>
@@ -153,11 +154,11 @@ export ANTHROPIC_AUTH_TOKEN=not-a-real-key</code><button class="copy" data-copy=
         <table class="spec-table">
           <thead><tr><th>measured</th><th>result</th></tr></thead>
           <tbody>
-            <tr><td>serial run, cap 500</td><td>495 held, 8 allowed, 4 declined</td></tr>
-            <tr><td>one ask of 1000 against 300 spent</td><td>291 spent, clamped to what was left</td></tr>
+            <tr><td>twelve calls in a row, cap 500</td><td>367 spent, 6 allowed, 6 declined</td></tr>
+            <tr><td>one ask of 1000 with 300 left</td><td>163 spent, clamped to what was left</td></tr>
             <tr><td>ten parallel calls, cap 200, before the fix</td><td>600 spent, 0 declined</td></tr>
-            <tr><td>ten parallel calls, cap 200, after the fix</td><td>193 spent, 4 allowed, 6 declined</td></tr>
-            <tr><td>a hundred parallel calls, cap 400</td><td>285 spent, 5 allowed, 95 declined</td></tr>
+            <tr><td>ten parallel calls, cap 200, after the fix</td><td>60 spent, 1 allowed, 9 declined</td></tr>
+            <tr><td>a hundred parallel calls, cap 400</td><td>98 spent, 2 allowed, 98 declined</td></tr>
           </tbody>
         </table>
       </section>

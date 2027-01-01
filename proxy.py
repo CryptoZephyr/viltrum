@@ -26,6 +26,7 @@ can be read by every process on the machine.
 import argparse
 import json
 import os
+import select
 import socket
 import threading
 import time
@@ -47,9 +48,19 @@ RESERVE = int(os.environ.get("RESERVE", "4096"))
 # call, and more once a model has shown that it adds more.
 INPUT_OVERHEAD = int(os.environ.get("INPUT_OVERHEAD", "128"))
 STUB_DELAY = float(os.environ.get("STUB_DELAY", "0"))
-# A reasoning model can take a minute on a cold shard. A proxy that gives up early
-# records an upstream error and spends nothing, which is honest but useless.
+# How long a vendor may go without writing anything. A reasoning model can take a minute
+# on a cold shard, so this is generous. It is silence that is limited here, not length: a
+# reply that is still being written is left alone until REPLY_TIMEOUT.
 UPSTREAM_TIMEOUT = float(os.environ.get("UPSTREAM_TIMEOUT", "180"))
+# How long one whole reply may take, for a vendor that drips for ever.
+REPLY_TIMEOUT = float(os.environ.get("REPLY_TIMEOUT") or 5 * UPSTREAM_TIMEOUT)
+# How long a client may leave its reply unread. A machine that was stopped never says
+# goodbye, and waiting for it would leave the vendor's count unread.
+CLIENT_TIMEOUT = float(os.environ.get("CLIENT_TIMEOUT", "20"))
+# Seconds between signs of life to a Messages client while a model thinks.
+PING_EVERY = float(os.environ.get("PING_EVERY", "10"))
+# Seconds to wait when a vendor says it is full, before the next route is tried.
+FULL_WAIT = float(os.environ.get("FULL_WAIT", "0"))
 PORT = int(os.environ.get("PORT", "8080"))
 # Inside the wall the agent is another machine, so every address is served. Anywhere
 # with a public address, set this to 127.0.0.1: whoever reaches the proxy can spend.
@@ -75,6 +86,9 @@ DEFAULT_MODEL = os.environ.get("DEFAULT_MODEL", "")
 CHAT_LIMIT_FIELD = os.environ.get("CHAT_LIMIT_FIELD", "")
 # Other vendors to try when the first is full or down. See routes().
 FALLBACKS = json.loads(os.environ.get("FALLBACKS") or "[]")
+# Fields to add to every call, for a switch only this vendor has. They are shaped and
+# limited with the rest of the request.
+VENDOR_OPTIONS = json.loads(os.environ.get("VENDOR_OPTIONS") or "{}")
 # How long the first vendor may stay silent before the next one is tried.
 FIRST_TIMEOUT = float(os.environ.get("FIRST_TIMEOUT") or UPSTREAM_TIMEOUT)
 
@@ -82,6 +96,8 @@ FIRST_TIMEOUT = float(os.environ.get("FIRST_TIMEOUT") or UPSTREAM_TIMEOUT)
 LOCK = threading.Lock()
 STATE = {"calls": 0, "allowed": 0, "refused": 0, "tokens_in": 0, "tokens_out": 0,
          "spent": 0, "reserved": 0, "spent_usd": 0.0, "cap": 0,
+         # the most that was ever spent and held at one moment
+         "peak": 0,
          # the most input a vendor has billed past twice our estimate
          "added": 0}
 
@@ -111,19 +127,21 @@ def note(rec: dict) -> None:
 def routes():
     """Where a call may go, in order: UPSTREAM, then each entry of FALLBACKS.
 
-    FALLBACKS is a JSON list of {"url", "model", "key_env", "timeout"}. Everything is
+    FALLBACKS is a JSON list of {"url", "model", "key_env", "timeout", "options"}. All of it is
     optional: no url means the same vendor, and key_env names the variable that holds
     the key, so no key is ever written in the list.
     """
     if not UPSTREAM:
         return []
-    out = [{"url": UPSTREAM, "key": API_KEY, "model": "", "timeout": FIRST_TIMEOUT}]
+    out = [{"url": UPSTREAM, "key": API_KEY, "model": "", "timeout": FIRST_TIMEOUT,
+            "options": VENDOR_OPTIONS}]
     for extra in FALLBACKS:
         url = (extra.get("url") or UPSTREAM).rstrip("/")
         key = os.environ.get(extra["key_env"], "") if extra.get("key_env") else (
             API_KEY if url == UPSTREAM else "")
         out.append({"url": url, "key": key, "model": extra.get("model", ""),
-                    "timeout": float(extra.get("timeout") or UPSTREAM_TIMEOUT)})
+                    "timeout": float(extra.get("timeout") or UPSTREAM_TIMEOUT),
+                    "options": extra.get("options", VENDOR_OPTIONS if url == UPSTREAM else {})})
     for route in out:
         route["limit_field"] = CHAT_LIMIT_FIELD or (
             "max_completion_tokens" if "//api.openai.com" in route["url"] else "max_tokens")
@@ -145,6 +163,45 @@ def never_ran(error) -> bool:
     return isinstance(reason, (ConnectionRefusedError, socket.gaierror))
 
 
+class Clock:
+    """Two limits on one reply: how long the vendor is silent, and how long it takes in all."""
+
+    def __init__(self):
+        self.began = self.heard = time.time()
+
+    def progress(self):
+        self.heard = time.time()
+
+    def late(self):
+        now = time.time()
+        if now - self.heard > UPSTREAM_TIMEOUT:
+            return "silent"
+        return "too long" if now - self.began > REPLY_TIMEOUT else ""
+
+
+def patient(resp):
+    """The first answer has come, so this vendor now gets the full silence limit."""
+    try:
+        resp.fp.raw._sock.settimeout(UPSTREAM_TIMEOUT)
+    except AttributeError:
+        pass
+
+
+def stream_lines(resp, clock):
+    """A stream's lines. It gives up on a vendor that sends bytes but never a line."""
+    kept = b""
+    while not clock.late():
+        part = resp.read1(65536)
+        if not part:
+            if kept:
+                yield kept
+            return
+        *whole, kept = (kept + part).split(b"\n")
+        for line in whole:
+            yield line + b"\n"
+    raise TimeoutError("the vendor was " + clock.late())
+
+
 ROUTES = routes()
 
 
@@ -153,6 +210,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+    def tags(self):
+        """Extra fields for this caller's ledger lines. race_proxy.py names the machine."""
+        return {}
+
+    def left(self):
+        """True when the caller has hung up, so no new call is worth starting for it."""
+        try:
+            ready, _, _ = select.select([self.connection], [], [], 0)
+            return bool(ready) and self.connection.recv(1, socket.MSG_PEEK) == b""
+        except (OSError, ValueError):
+            return True
 
     def reply(self, code: int, payload: bytes, extra=None) -> None:
         self.send_response(code)
@@ -179,6 +248,7 @@ class Handler(BaseHTTPRequestHandler):
             STATE["tokens_in"] += tokens_in
             STATE["tokens_out"] += tokens_out
             STATE["spent"] += tokens_in + tokens_out
+            STATE["peak"] = max(STATE["peak"], STATE["spent"] + STATE["reserved"])
             if cost:
                 STATE["spent_usd"] = round(STATE["spent_usd"] + cost, 8)
             spent, spent_usd = STATE["spent"], STATE["spent_usd"]
@@ -193,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
             line["passed_over"] = call["passed_over"]
         if call["billed_model"] and call["billed_model"] != call["model"]:
             line["upstream_model"] = call["billed_model"]
-        note(line)
+        note(dict(line, **self.tags()))
 
     def fail(self, call, error, **extra):
         """The vendor did not answer. Charge the hold unless it cannot have run."""
@@ -222,9 +292,10 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 STATE["allowed"] += 1
                 STATE["reserved"] += held
+                STATE["peak"] = max(STATE["peak"], STATE["spent"] + STATE["reserved"])
         if reserve < 1:
             note({"call": n, "verdict": "refused", "tokens_in": est_in, "asked": wanted,
-                  "spent": spent, "cap": CAP})
+                  "spent": spent, "cap": CAP, **self.tags()})
             return None
         return {"n": n, "est_in": est_in, "wanted": wanted, "reserve": reserve, "hold": held,
                 "model": model, "billed_model": model, "dropped": dropped, "passed_over": 0}
@@ -251,23 +322,23 @@ class Handler(BaseHTTPRequestHandler):
         nobody listening: the call was limited and held before it left, and the
         exact count is worth more than hanging up early.
         """
-        tally = meter.Tally()
-        cut = gone = False
+        tally, clock = meter.Tally(), Clock()
+        gone, cut, spoke = False, "", time.time()
         self.close_connection = True
+        self.connection.settimeout(CLIENT_TIMEOUT)
 
         def send(raw):
-            nonlocal gone
+            nonlocal gone, spoke
             if gone or not raw:
                 return
             try:
                 self.wfile.write(raw)
                 self.wfile.flush()
+                spoke = time.time()
             except OSError:
                 gone = True
 
-        # A vendor that trickles bytes never trips the socket timeout, so the call also
-        # carries a wall-clock deadline: the reservation is released either way.
-        deadline = time.time() + UPSTREAM_TIMEOUT
+        patient(resp)
         try:
             try:
                 self.send_response(200)
@@ -279,10 +350,7 @@ class Handler(BaseHTTPRequestHandler):
                 gone = True
             if translator:
                 send("".join(translator.start()).encode())
-            for raw in resp:
-                if time.time() > deadline:
-                    cut = True
-                    break
+            for raw in stream_lines(resp, clock):
                 obj = None
                 if raw.startswith(b"data:"):
                     data = raw[5:].strip()
@@ -293,30 +361,44 @@ class Handler(BaseHTTPRequestHandler):
                             obj = json.loads(data)
                         except ValueError:
                             obj = None
+                before = tally.frames
                 tally.feed(obj)
+                if tally.frames > before:       # a keep-alive is not progress, text is
+                    clock.progress()
                 if not translator:
                     send(raw)
                 elif isinstance(obj, dict):
                     send("".join(translator.feed(obj)).encode())
+                    if time.time() - spoke > PING_EVERY:
+                        send(adapter.event("ping", {"type": "ping"}).encode())
                 if tally.over(call["reserve"]):
-                    cut = True
+                    cut = "over the limit"
                     break
-        except Exception:
-            # The vendor's side broke. The line below is still owed.
-            cut = True
+        except Exception as e:
+            # The vendor's side broke or hung. The line below is still owed.
+            cut = cut or clock.late() or ("silent" if isinstance(e, TimeoutError) else "broken")
         finally:
             try:
                 resp.close()
             except Exception:
                 pass
+            if cut != "over the limit":
+                # Broken off means it never said it was done. One that said so, and gave
+                # its count, has nothing left to add.
+                whole = tally.ended and (not cut or tally.tokens_out is not None)
+                cut = "" if whole else cut or "broken"
             if cut:
                 tally.ended = False
             tokens_out, counted = tally.settle(call["reserve"])
             tokens_in = call["est_in"] if tally.tokens_in is None else tally.tokens_in
-            self.settle(call, tokens_in, tokens_out, counted, stream=True, cut=cut, client_gone=gone)
+            self.settle(call, tokens_in, tokens_out, counted, stream=True, cut=bool(cut),
+                        client_gone=gone, **({"why": cut} if cut else {}))
         if translator:
             translator.output_tokens = tokens_out
-            send("".join(translator.finish()).encode())
+            # A reply that was broken off must not read as a finished one. Claude Code took
+            # an empty one for the end of its work and quit, so it is told to ask again.
+            send("".join(translator.broken(cut) if cut and cut != "over the limit"
+                         else translator.finish("max_tokens" if cut else None)).encode())
 
     def reject(self, code, why, est_in=0):
         """A call this proxy will not forward, because it could not count it."""
@@ -325,7 +407,7 @@ class Handler(BaseHTTPRequestHandler):
             STATE["refused"] += 1
             n, spent = STATE["calls"], STATE["spent"]
         note({"call": n, "verdict": "refused", "why": why, "tokens_in": est_in,
-              "spent": spent, "cap": CAP})
+              "spent": spent, "cap": CAP, **self.tags()})
         self.reply(code, json.dumps({"error": "unmetered", "detail": why}).encode())
 
     def do_POST(self):
@@ -391,10 +473,14 @@ class Handler(BaseHTTPRequestHandler):
                     if not call:
                         self.refuse_budget(is_messages)
                         return
+                if i and self.left():
+                    self.settle(call, 0, 0, "none", "upstream_error", error="the caller left first")
+                    self.close_connection = True
+                    return
                 call["billed_model"] = route.get("model") or billed_model
                 call["passed_over"] = i
                 # Hold the reply to what is left, whatever the caller asked for.
-                shaped, _ = meter.shape(dict(outgoing, model=call["billed_model"]), target,
+                shaped, _ = meter.shape(dict(outgoing, **dict(route["options"], model=call["billed_model"])), target,
                                         call["reserve"], route["limit_field"])
                 headers = {"Content-Type": "application/json"}
                 if route["key"]:
@@ -410,6 +496,8 @@ class Handler(BaseHTTPRequestHandler):
                         call["n"], call["billed_model"], str(e)[:120], ", trying the next" if more else ""),
                         flush=True)
                     if more and never_ran(e):
+                        if getattr(e, "code", 0) == 429:
+                            time.sleep(FULL_WAIT)
                         continue        # nothing was spent, so the hold carries over
                     self.fail(call, e, **({"stream": True} if shaped.get("stream") else {}))
                     call = None
@@ -421,9 +509,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.relay(resp, call, adapter.Stream(None, billed_model, est_in) if is_messages else None)
                 return
             try:
+                patient(resp)
                 with resp as r:
                     # A trickle never trips the socket timeout, so bound the whole read.
-                    deadline = time.time() + UPSTREAM_TIMEOUT
+                    deadline = time.time() + REPLY_TIMEOUT
                     parts = []
                     while True:
                         if time.time() > deadline:

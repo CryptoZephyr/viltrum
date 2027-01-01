@@ -1,0 +1,6 @@
+[
+ "Repair it inside relay() in proxy.py: when a write to the client fails, stop writing but keep reading the vendor's stream to its end, then settle the call with the vendor's own count.",
+ "Repair it with a small new class in proxy.py that wraps the client's side of the connection. Its write method swallows the error once the client has gone and remembers that it has. relay() writes only through it, and otherwise stays as it is.",
+ "Repair it with try/finally: move the accounting at the end of relay() into a finally block, so it runs on every way out. When the client went away before the vendor's count came, charge the full reply limit that was held, `reserve`.",
+ "Repair it by stopping at once: count one token for each piece of text as it passes, and when a write to the client fails, close the vendor's stream right away and settle with the count so far."
+]

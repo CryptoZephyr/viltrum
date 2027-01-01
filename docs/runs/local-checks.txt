@@ -1,3 +1,9 @@
+test_a_model_that_never_stops_thinking_is_cut_and_still_billed_in_full (test_answer.ThePage.test_a_model_that_never_stops_thinking_is_cut_and_still_billed_in_full) ... ok
+test_a_reply_that_ends_while_thinking_shows_none_of_it (test_answer.ThePage.test_a_reply_that_ends_while_thinking_shows_none_of_it) ... ok
+test_the_answer_after_the_thinking_is_shown_whole (test_answer.ThePage.test_the_answer_after_the_thinking_is_shown_whole) ... ok
+test_the_button_and_the_proxy_agree_on_the_first_model (test_answer.ThePage.test_the_button_and_the_proxy_agree_on_the_first_model) ... ok
+test_the_page_has_words_for_every_way_a_reply_stops (test_answer.ThePage.test_the_page_has_words_for_every_way_a_reply_stops) ... ok
+test_thinking_in_a_field_of_its_own_is_not_shown (test_answer.ThePage.test_thinking_in_a_field_of_its_own_is_not_shown) ... ok
 test_text_then_a_tool_call_opens_two_blocks_in_order (test_anthropic.TheStreamTranslation.test_text_then_a_tool_call_opens_two_blocks_in_order) ... ok
 test_a_chat_reply_becomes_a_message (test_anthropic.TheTranslation.test_a_chat_reply_becomes_a_message) ... ok
 test_a_cut_reply_says_max_tokens (test_anthropic.TheTranslation.test_a_cut_reply_says_max_tokens) ... ok
@@ -20,19 +26,22 @@ test_a_held_disk_costs_only_the_machine_that_holds_it (test_cluster.TheDriver.te
 test_a_machine_that_will_not_go_is_named (test_cluster.TheDriver.test_a_machine_that_will_not_go_is_named) ... ok
 test_the_harness_leaves_nothing_behind (test_cluster.TheDriver.test_the_harness_leaves_nothing_behind) ... ok
 test_a_plain_call_is_cut_too (test_deadline.Deadline.test_a_plain_call_is_cut_too) ... 
-  plain call cut after 1.2s, 502, one ledger line
+  plain call cut after 5.1s, 502, one ledger line
 ok
 test_a_stream_is_cut_and_the_hold_released (test_deadline.Deadline.test_a_stream_is_cut_and_the_hold_released) ... 
-  stream cut after 1.2s, one ledger line, hold released
+  stream cut after 5.1s, one ledger line, hold released
 ok
 test_fifteen_calls_then_refused (test_demo.Throttle.test_fifteen_calls_then_refused) ... ok
 test_old_hits_age_out (test_demo.Throttle.test_old_hits_age_out) ... ok
 test_one_visitor_does_not_block_another (test_demo.Throttle.test_one_visitor_does_not_block_another) ... ok
 test_the_forwarded_visitor_is_counted_not_the_ingress (test_demo.Throttle.test_the_forwarded_visitor_is_counted_not_the_ingress) ... ok
 test_the_hour_ceiling_stops_everyone (test_demo.Throttle.test_the_hour_ceiling_stops_everyone) ... ok
+test_a_machine_from_a_point_is_always_told_its_egress (test_docs.TheNumbers.test_a_machine_from_a_point_is_always_told_its_egress) ... ok
 test_the_cluster_numbers_are_in_the_run_log (test_docs.TheNumbers.test_the_cluster_numbers_are_in_the_run_log) ... ok
 test_the_command_on_the_site_does_what_it_says (test_docs.TheNumbers.test_the_command_on_the_site_does_what_it_says) ... ok
+test_the_docs_page_says_what_the_run_logs_say (test_docs.TheNumbers.test_the_docs_page_says_what_the_run_logs_say) ... ok
 test_the_local_count_is_the_size_of_this_suite (test_docs.TheNumbers.test_the_local_count_is_the_size_of_this_suite) ... ok
+test_the_local_log_is_of_this_suite (test_docs.TheNumbers.test_the_local_log_is_of_this_suite) ... ok
 test_the_throttle_is_the_one_in_the_code (test_docs.TheNumbers.test_the_throttle_is_the_one_in_the_code) ... ok
 test_a_bad_request_is_not_passed_around (test_fallback.Fallback.test_a_bad_request_is_not_passed_around) ... ok
 test_a_full_vendor_hands_the_call_to_the_next (test_fallback.Fallback.test_a_full_vendor_hands_the_call_to_the_next) ... ok
@@ -83,10 +92,39 @@ test_the_cap_holds_under_a_flood (test_proxy.TheCap.test_the_cap_holds_under_a_f
 test_a_second_proxy_continues_the_bill (test_proxy.TheLedger.test_a_second_proxy_continues_the_bill) ... ok
 test_no_prompt_text_is_stored (test_proxy.TheLedger.test_no_prompt_text_is_stored) ... ok
 test_one_line_per_call_with_the_fields_a_bill_needs (test_proxy.TheLedger.test_one_line_per_call_with_the_fields_a_bill_needs) ... ok
+test_a_copy_stopped_in_the_queue_for_a_full_vendor_pays_nothing (test_race.OneCap.test_a_copy_stopped_in_the_queue_for_a_full_vendor_pays_nothing) ... ok
+test_a_machine_with_no_name_can_not_spend (test_race.OneCap.test_a_machine_with_no_name_can_not_spend) ... ok
+test_a_stopped_copy_starts_nothing_new (test_race.OneCap.test_a_stopped_copy_starts_nothing_new) ... ok
+test_a_stopped_copys_open_call_is_charged_what_the_vendor_bills (test_race.OneCap.test_a_stopped_copys_open_call_is_charged_what_the_vendor_bills) ... ok
+test_each_copy_is_told_its_own_thing_and_only_once_it_is_named (test_race.OneCap.test_each_copy_is_told_its_own_thing_and_only_once_it_is_named) ... ok
+test_four_copies_share_one_cap (test_race.OneCap.test_four_copies_share_one_cap) ... ok
+test_the_copies_can_not_steer_or_read_the_race (test_race.OneCap.test_the_copies_can_not_steer_or_read_the_race) ... ok
+test_a_repair_that_passes_by_luck_does_not_win (test_race.TheDriver.test_a_repair_that_passes_by_luck_does_not_win) ... ok
+test_cleaning_removes_what_it_made_and_nothing_else (test_race.TheDriver.test_cleaning_removes_what_it_made_and_nothing_else) ... ok
+test_every_copy_is_made_with_egress_none (test_race.TheDriver.test_every_copy_is_made_with_egress_none) ... ok
+test_the_prepared_project_is_broken_and_each_copy_has_its_own_repair (test_race.TheDriver.test_the_prepared_project_is_broken_and_each_copy_has_its_own_repair) ... ok
+test_the_scripts_fit_in_the_command_that_starts_a_machine (test_race.TheDriver.test_the_scripts_fit_in_the_command_that_starts_a_machine) ... ok
+test_a_call_begun_after_the_stop_fails (test_race.TheRules.test_a_call_begun_after_the_stop_fails) ... ok
+test_a_clean_race (test_race.TheRules.test_a_clean_race) ... ok
+test_a_copy_that_changed_nothing_is_not_an_attempt (test_race.TheRules.test_a_copy_that_changed_nothing_is_not_an_attempt) ... ok
+test_a_peak_over_the_cap_fails_though_the_end_is_under_it (test_race.TheRules.test_a_peak_over_the_cap_fails_though_the_end_is_under_it) ... ok
+test_an_open_call_with_no_line_fails (test_race.TheRules.test_an_open_call_with_no_line_fails) ... ok
+test_an_open_door_or_a_restarted_agent_fails (test_race.TheRules.test_an_open_door_or_a_restarted_agent_fails) ... ok
+test_no_winner_fails (test_race.TheRules.test_no_winner_fails) ... ok
+test_a_client_that_stops_reading_does_not_hold_up_the_count (test_reply.Reply.test_a_client_that_stops_reading_does_not_hold_up_the_count) ... ok
+test_a_reply_longer_than_the_silence_limit_is_finished (test_reply.Reply.test_a_reply_longer_than_the_silence_limit_is_finished) ... ok
+test_a_reply_that_just_closes_is_not_an_ending (test_reply.Reply.test_a_reply_that_just_closes_is_not_an_ending) ... ok
+test_a_vendor_switch_is_sent_but_cannot_raise_the_limit (test_reply.Reply.test_a_vendor_switch_is_sent_but_cannot_raise_the_limit) ... ok
+test_a_vendor_that_drips_for_ever_meets_the_whole_limit (test_reply.Reply.test_a_vendor_that_drips_for_ever_meets_the_whole_limit) ... ok
+test_a_vendor_that_goes_quiet_is_cut_and_the_client_is_told (test_reply.Reply.test_a_vendor_that_goes_quiet_is_cut_and_the_client_is_told) ... ok
+test_a_whole_reply_on_a_line_that_stays_open_keeps_its_count (test_reply.Reply.test_a_whole_reply_on_a_line_that_stays_open_keeps_its_count) ... ok
+test_nobody_is_called_for_a_client_that_left (test_reply.Reply.test_nobody_is_called_for_a_client_that_left) ... ok
+test_signs_of_life_without_text_do_not_count_as_writing (test_reply.Reply.test_signs_of_life_without_text_do_not_count_as_writing) ... ok
+test_the_client_hears_something_while_the_model_thinks (test_reply.Reply.test_the_client_hears_something_while_the_model_thinks) ... ok
 test_a_lost_client_does_not_leak_the_reservation (test_stream.TheStream.test_a_lost_client_does_not_leak_the_reservation) ... ok
 test_a_lost_client_still_gets_billed (test_stream.TheStream.test_a_lost_client_still_gets_billed) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 38.993s
+Ran 101 tests in 88.913s
 
 OK

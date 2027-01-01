@@ -300,7 +300,14 @@ class Stream:
                 self.stop_reason = _stop_reason(finish, bool(self.tool_blocks))
         return out
 
-    def finish(self):
+    def broken(self, why):
+        """The end of a reply the vendor never finished, as an error the client retries."""
+        self.finished = True
+        return [event("error", {"type": "error", "error": {
+            "type": "overloaded_error",
+            "message": "Viltrum: the vendor's reply broke off (%s), ask again" % why}})]
+
+    def finish(self, stop_reason=None):
         if self.finished:
             return []
         self.finished = True
@@ -310,7 +317,7 @@ class Stream:
             out.append(closed)
         out.append(event("message_delta", {
             "type": "message_delta",
-            "delta": {"stop_reason": self.stop_reason or "end_turn", "stop_sequence": None},
+            "delta": {"stop_reason": stop_reason or self.stop_reason or "end_turn", "stop_sequence": None},
             "usage": {"output_tokens": self.output_tokens or 0},
         }))
         out.append(event("message_stop", {"type": "message_stop"}))

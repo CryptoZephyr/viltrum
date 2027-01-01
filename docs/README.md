@@ -18,9 +18,9 @@ Read in this order.
 make check
 ```
 
-Seven tests, about four seconds, no KVM, no vendor key, no network. They cover the budget:
-the cap, the clamp, the parallel hold, the ledger shape, no prompt text stored, and a second
-proxy continuing the bill. This is what CI runs on every push.
+No KVM, no vendor key, no network. They cover the budget: the cap, the clamp, the parallel
+hold, slow and broken replies, the ledger shape, no prompt text stored, a second proxy
+continuing the bill, and the rules of the race. This is what CI runs on every push.
 
 ## Verifying the platform claims
 

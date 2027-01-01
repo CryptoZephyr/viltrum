@@ -44,6 +44,33 @@ class TheNumbers(unittest.TestCase):
             self.assertIn("declined at {:,} of {:,}".format(spent, cap), page)
         self.assertIn("{:,} tokens unspent".format(cap - spent), readme)
 
+    def test_the_docs_page_says_what_the_run_logs_say(self):
+        page, log = read("site", "docs.html"), read("docs", "runs", "cluster-22-checks.txt")
+        said = re.search(r"spent (\d+) of (\d+), (\d+) allowed, (\d+) refused", log).groups()
+        self.assertIn("cap %s</td><td>%s spent, %s allowed, %s declined" % (
+            said[1], said[0], said[2], said[3]), page)
+        ask, spent, left = re.search(r"asked (\d+) a call, spent (\d+) of (\d+)", log).groups()
+        self.assertIn("one ask of %s with %s left</td><td>%s spent" % (ask, left, spent), page)
+        spent, cap, yes, of = re.search(r"overrun the cap  spent (\d+) of (\d+), (\d+) allowed of (\d+)", log).groups()
+        self.assertIn("cap %s, after the fix</td><td>%s spent, %s allowed, %d declined" % (
+            cap, spent, yes, int(of) - int(yes)), page)
+        yes, no, spent = re.search(r"100 calls, cap 400: (\d+) allowed, (\d+) refused, (\d+) spent",
+                                   read("docs", "runs", "local-checks.txt")).groups()
+        self.assertIn("cap 400</td><td>%s spent, %s allowed, %s declined" % (spent, yes, no), page)
+        self.assertIn("%s allowed, %s refused, %s spent" % (yes, no, spent), read("README.md"))
+
+    def test_the_local_log_is_of_this_suite(self):
+        size = unittest.TestLoader().discover(HERE, top_level_dir=HERE).countTestCases()
+        log = read("docs", "runs", "local-checks.txt")
+        self.assertEqual(re.findall(r"^Ran (\d+) tests", log, re.M), [str(size)])
+        self.assertRegex(log, r"\nOK\s*$")
+
+    def test_a_machine_from_a_point_is_always_told_its_egress(self):
+        for path in (("README.md",), ("test_all.py",), ("race.py",), ("docs", "RUNBOOK.md")):
+            for line in read(*path).splitlines():
+                if "machine create" in line and "--point" in line:
+                    self.assertIn("--egress eth0=none", line, path)
+
     def test_the_throttle_is_the_one_in_the_code(self):
         import demo
         self.assertEqual(demo.RATE_PER_VISITOR, 15)

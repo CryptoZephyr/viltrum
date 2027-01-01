@@ -43,6 +43,34 @@ class TheNumbers(unittest.TestCase):
         for page in (readme, site):
             self.assertIn("declined at {:,} of {:,}".format(spent, cap), page)
         self.assertIn("{:,} tokens unspent".format(cap - spent), readme)
+        self.the_races(readme, site)
+
+    def the_races(self, readme, site):
+        table, clean = read("docs", "runs", "races", "README.md"), 0
+        for n in range(1, 8):
+            log = read("docs", "runs", "races", "race-%d.txt" % n)
+            most, spent, cap = map(int, re.search(r"(\d+) at the most, (\d+) spent, cap (\d+)", log).groups())
+            self.assertLessEqual(most, cap)
+            ok = "7 of 7 held. A CLEAN RACE" in log
+            clean += ok
+            row = re.search(r"race %d</a>.*" % n, site).group(0)
+            said = re.findall(r"[\d,]{6,}", row)
+            self.assertEqual(said, ["{:,}".format(x) for x in (cap, spent, most)])
+            self.assertEqual("not clean" not in row, ok)
+            winner = re.search(r"winner: copy-(\d)", log).group(1)
+            self.assertIn("copy %s</td>" % winner, row)
+            line = re.search(r"\[%d\]\(race.*" % n, table).group(0)
+            for x in (cap, spent, most):
+                self.assertIn("{:,}".format(x), line)
+            if n == 4:
+                refused = len(re.findall(r"  refused in ", log))
+                for page in (readme, site):
+                    self.assertIn("%d calls" % refused, page)
+                    for who, paid in re.findall(r"\] (reader|copy-\d) +spent +(\d+)", log):
+                        self.assertIn("{:,}".format(int(paid)), page)
+        self.assertEqual(clean, 6)
+        self.assertIn("7 races, 6 clean", site)
+        self.assertIn("Six races were clean", readme)
 
     def test_the_docs_page_says_what_the_run_logs_say(self):
         page, log = read("site", "docs.html"), read("docs", "runs", "cluster-22-checks.txt")

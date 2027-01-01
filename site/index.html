@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Viltrum · put your agent on an allowance</title>
-<meta name="description" content="Put your agent on an allowance. It runs in a machine with no internet, one proxy is its only way out, and the proxy stops at the line.">
+<meta name="description" content="Put your agent on an allowance. Race four copies of one live agent in machines with no internet, and hold them all to one hard token cap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Fragment+Mono&display=swap" rel="stylesheet">
 <link rel="icon" href="viltrum-32.png" sizes="32x32">
 <link rel="icon" href="viltrum.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="viltrum-180.png">
 <meta property="og:title" content="Viltrum · put your agent on an allowance">
-<meta property="og:description" content="Your agent runs in a machine with no internet. One proxy is its only way out, and it stops at the line.">
+<meta property="og:description" content="Race four copies of one live agent, and hold them all to one hard token cap.">
 <meta property="og:image" content="https://viltrum.fast-wave.boxd.sh/og.png">
 <meta name="theme-color" content="#F7E5C7">
 <link rel="stylesheet" href="ds/tokens.css">
@@ -24,16 +24,35 @@
   color:var(--stamp);font:var(--weight-bold) 13px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;transform:rotate(-1.5deg)}
 .stamp span{display:block;font:var(--weight-body) 9.5px/1 var(--font-mono);letter-spacing:.12em;color:var(--muted);margin-top:6px;transform:none}
 .hero-fields{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3);margin-bottom:var(--s-4)}
+.race-doc .table{display:table;white-space:normal}
+.race-line{padding:var(--s-4)}
+.race-line b{display:block;font:var(--weight-body) clamp(22px,2.4vw,30px)/1.1 var(--font-mono);letter-spacing:-.02em;margin-bottom:var(--s-2)}
+.race-line b span{color:var(--muted);font-size:.7em}
+#race .steps{border-top-color:var(--on-ink-faint)}
+#race .steps b{color:var(--on-ink-dim)}
+.race-table{color:var(--ink);margin-top:var(--s-7)}
+.race-table a{text-decoration:underline;text-underline-offset:3px}
+.try{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-9);align-items:center}
+.try .lead{margin-bottom:0}
 @media(max-width:940px){
+  .try{grid-template-columns:1fr;gap:var(--s-6)}
+  .steps > div + div{padding-left:0}
   .hero{grid-template-columns:1fr;gap:var(--s-7);padding-block:var(--s-8)}
   .twocol{grid-template-columns:1fr;gap:0}
   .twocol .lead{margin-bottom:var(--s-4)}
+}
+/* on a phone the race table keeps what matters: the cap and how close it came */
+@media(max-width:600px){
+  .race-table{display:table;white-space:normal}
+  .race-table .less{display:none}
+  .race-table th,.race-table td{padding-inline:var(--s-2)}
+  .race-table td{white-space:nowrap}
 }
 </style></head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></a>
-  <nav class="nav"><a href="#what">What it is</a><a href="#how">How it works</a><a href="#bill">The statement</a><a href="#proof">Proof</a><a href="docs.html">Docs</a></nav>
+  <nav class="nav"><a href="#race">The race</a><a href="#how">How it works</a><a href="#bill">The statement</a><a href="#proof">Proof</a><a href="docs.html">Docs</a></nav>
   <a class="cta" href="#try">Spend one call</a>
 </div></header>
 
@@ -46,15 +65,63 @@
 <main>
 <div class="wrap hero" id="what">
   <div>
-    <p class="kicker">A spend cap for coding agents</p>
+    <p class="kicker">One hard cap for every copy</p>
     <h1>Put your agent on an allowance.</h1>
-    <p class="sub">The agent runs in a machine with no internet. One proxy is its only way out, it holds the vendor key, and it stops at the line. Every call lands on a bill that outlives the machine.</p>
+    <p class="sub">Race four copies of one live agent, each trying its own fix, and hold them all to one budget. They run in machines with no internet. One proxy is the only way out, it holds the vendor key, and it stops at the line.</p>
     <div class="actions">
-      <a class="cta" href="#try">Spend one call</a>
-      <a class="cta ghost" href="docs.html">Read the docs</a>
+      <a class="cta" href="#race">See the race</a>
+      <a class="cta ghost" href="#try">Spend one call</a>
       <a class="cta ghost" href="https://youtu.be/BMG9sx_Ew6A" target="_blank" rel="noopener">Watch it, 2:08</a>
     </div>
     <p class="fine">Open source, Apache-2.0 · runs on virtax · 22 checks on a live cluster, 106 with no cluster at all</p>
+  </div>
+
+  <div class="doc race-doc">
+    <div class="doc-head"><span>race 4 · recorded 1 jan 2027</span></div>
+    <table class="table">
+      <thead><tr><th>who</th><th>verdict</th><th class="num">tokens</th></tr></thead>
+      <tbody>
+        <tr><td>the reading</td><td><span class="word mid">read once</span></td><td class="num">21,704</td></tr>
+        <tr><td>copy 1</td><td><span class="word line">stopped</span></td><td class="num">16,026</td></tr>
+        <tr><td>copy 2</td><td><span class="word line">stopped</span></td><td class="num">32,515</td></tr>
+        <tr><td>copy 3</td><td><span class="word ok">won</span></td><td class="num">18,355</td></tr>
+        <tr><td>copy 4</td><td><span class="word line">stopped</span></td><td class="num">25,752</td></tr>
+        <tr class="total"><td>spent</td><td></td><td class="num">114,352</td></tr>
+      </tbody>
+    </table>
+    <div class="race-line"><b>130,000 <span>of</span> 130,000</b><p class="fine">the most ever spent plus held, against the cap. 40 calls were refused, retries included. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-4.txt">Read the log</a>.</p></div>
+  </div>
+</div>
+
+<section id="race" class="section band ink" style="border-top:0"><div class="wrap">
+  <p class="kicker">01 · The race</p>
+  <h2>One read, four tries, one hard cap</h2>
+  <p class="lead">Claude Code reads the project once. virtax captures its machine while it runs, and four copies carry on from that moment, each told to fix the same bug a different way. The reading and every copy spend from the same budget.</p>
+  <div class="steps">
+    <div><b>Every copy</b><h3>Starts from the same live moment</h3><p>The same running process, its own disk, and no route to the internet.</p></div>
+    <div><b>The winner</b><h3>Is the first to pass the tests</h3><p>A copy's word isn't enough. Its repair is tested again with a clean copy of the tests, three times.</p></div>
+    <div><b>The others</b><h3>Are stopped, and still counted</h3><p>A call that was still open is charged at the vendor's own count, and only the rest of its hold goes back.</p></div>
+  </div>
+  <table class="table race-table">
+    <thead><tr><th>race</th><th>result</th><th class="num">cap</th><th class="num less">spent</th><th class="num">most spent + held</th><th class="num less">winner</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-1.txt">race 1</a></td><td><span class="word ok">clean</span></td><td class="num">600,000</td><td class="num less">113,858</td><td class="num">189,787</td><td class="num less">copy 3</td></tr>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-2.txt">race 2</a></td><td><span class="word ok">clean</span></td><td class="num">600,000</td><td class="num less">200,386</td><td class="num">251,680</td><td class="num less">copy 1</td></tr>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-3.txt">race 3</a></td><td><span class="word no">not clean</span></td><td class="num">600,000</td><td class="num less">132,749</td><td class="num">204,777</td><td class="num less">copy 4</td></tr>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-4.txt">race 4</a></td><td><span class="word ok">clean</span></td><td class="num">130,000</td><td class="num less">114,352</td><td class="num">130,000</td><td class="num less">copy 3</td></tr>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-5.txt">race 5</a></td><td><span class="word ok">clean</span></td><td class="num">600,000</td><td class="num less">113,299</td><td class="num">181,891</td><td class="num less">copy 3</td></tr>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-6.txt">race 6</a></td><td><span class="word ok">clean</span></td><td class="num">600,000</td><td class="num less">109,432</td><td class="num">185,293</td><td class="num less">copy 4</td></tr>
+      <tr><td><a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/race-7.txt">race 7</a></td><td><span class="word ok">clean</span></td><td class="num">600,000</td><td class="num less">147,895</td><td class="num">207,213</td><td class="num less">copy 1</td></tr>
+    </tbody>
+  </table>
+  <p class="fine" style="margin-top:var(--s-4)">7 races, 6 clean, the last three in a row among them. The cap was never passed. Race 3 was not clean because one copy was stopped before it had changed anything. All of them ran on one small project prepared for the race. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/races/README.md">Every log is public</a>.</p>
+</div></section>
+
+<section class="section"><div class="wrap try">
+  <div>
+    <p class="kicker">02 · Try the cap</p>
+    <h2>Press it until it says no</h2>
+    <p class="lead">This is the same kind of proxy, with a small budget of its own. Each press is a real call to a real model. At the line it declines, and a declined call costs nothing.</p>
   </div>
 
   <div class="meter dark" id="try">
@@ -72,10 +139,10 @@
     </div>
     <div class="meter-foot">limit <span id="cap-foot">2500</span> · one ledger line per call · declined calls cost nothing</div>
   </div>
-</div>
+</div></section>
 
 <section id="how" class="section"><div class="wrap">
-  <p class="kicker">01 · How it works</p>
+  <p class="kicker">03 · How it works</p>
   <h2>Three things, and the agent cannot get around them</h2>
   <p class="lead">You do not configure the agent. You put it somewhere it cannot leave.</p>
   <div class="steps">
@@ -86,7 +153,7 @@
 </div></section>
 
 <section id="wall" class="section band ink" style="border-top:0"><div class="wrap">
-  <p class="kicker">02 · The wall</p>
+  <p class="kicker">04 · The wall</p>
   <h2>No route out, so no clever workaround</h2>
   <div class="twocol">
     <p class="lead">The machine's internet access is a platform rule, not a firewall this project maintains. An agent that ignores its instructions, rewrites its own code or shells out to curl still has nowhere to go.</p>
@@ -146,7 +213,7 @@
 </div></section>
 
 <section id="bill" class="section"><div class="wrap">
-  <p class="kicker">03 · The statement</p>
+  <p class="kicker">05 · The statement</p>
   <h2>Every call, with its verdict and its price</h2>
   <p class="lead">Counts come from the vendor's own usage block, so the statement and the invoice should agree. A second proxy on the same disk keeps the money total and gets a fresh token limit, because a limit is per run and a statement is per disk.</p>
   <table class="table">
@@ -164,7 +231,7 @@
 </div></section>
 
 <section id="proof" class="section band ink" style="border-top:0"><div class="wrap">
-  <p class="kicker">04 · Proof</p>
+  <p class="kicker">06 · Proof</p>
   <h2>Every number here comes from a run</h2>
   <p class="lead">22 checks on a live cluster and 106 with no cluster at all, from one command each. Claude Code itself ran inside the wall with no key: it fixed the failing tests in five paid calls, then was declined at 8,952 of 12,000 tokens and stopped. <a href="https://github.com/CryptoZephyr/viltrum/blob/main/docs/runs/claude-code-walled.txt" style="text-decoration:underline">Read that run</a>.</p>
   <div class="twocol" style="margin-top:var(--s-8);margin-bottom:0">
@@ -174,7 +241,7 @@
 </div></section>
 
 <section class="section"><div class="wrap">
-  <p class="kicker">05 · Questions</p>
+  <p class="kicker">07 · Questions</p>
   <h2>What people ask first</h2>
   <div class="accordion">
     <details open><summary>Which agents work?</summary><p>Any client that speaks the OpenAI chat shape or the Anthropic messages shape, which covers Claude Code, the Anthropic SDKs and most frameworks. The proxy translates between the two, including tool calls and streams. Codex speaks a third shape, <code>/v1/responses</code>. The proxy meters and caps it but does not translate it, so it needs a vendor that serves that endpoint, and Codex itself has not been run here.</p></details>
@@ -189,7 +256,7 @@
 <footer class="foot"><div class="wrap">
   <div class="cols">
     <div><div class="brand"><svg viewBox="0 0 64 64" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M11 8H16V56H11Z M23 8H28V56H23Z M35 8H40V56H35Z M47 8H52V56H47Z M5.3 48.7 2.7 43.3 54.7 17.3 57.3 22.7Z"/></svg><span>Viltrum</span></div><p>A spend cap and a statement for coding agents, built on virtax by boxd.</p></div>
-    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#wall">The wall</a></li><li><a href="#bill">The statement</a></li><li><a href="#proof">Proof</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="#race">The race</a></li><li><a href="#how">How it works</a></li><li><a href="#wall">The wall</a></li><li><a href="#bill">The statement</a></li><li><a href="#proof">Proof</a></li></ul></div>
     <div><h4>Docs</h4><ul><li><a href="docs.html">Reading order</a></li><li><a href="https://github.com/CryptoZephyr/viltrum">Repository</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/deploy.md">Deploy guide</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="terms.html">Terms</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/CryptoZephyr/viltrum/blob/main/LICENSE">Apache-2.0</a></li></ul></div>
   </div>

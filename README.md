@@ -2,6 +2,33 @@
 
 **Put your agent on an allowance.** A hard token cap it cannot reach around, and a bill it cannot avoid. Open source, Apache-2.0, all of it.
 
+**Race four copies of one live agent, and hold them all to one hard cap.** Claude Code reads a
+project once, in a machine with no internet. virtax captures that machine while it runs, and four
+copies carry on from that moment, each told to fix the same bug a different way. The reading and
+every copy spend from a single budget, and a call that doesn't fit in it is refused. The first copy
+to pass the tests wins, and the others are stopped.
+
+This is race 4, the one with the tight cap:
+
+| Race 4 | Tokens | What happened |
+| --- | ---: | --- |
+| the reading | 21,704 | read once, then captured while it ran |
+| copy 1 | 16,026 | stopped |
+| copy 2 | 32,515 | stopped |
+| copy 3 | 18,355 | passed the tests and won |
+| copy 4 | 25,752 | stopped |
+| **spent** | **114,352** | 40 calls refused, retries included |
+| **most ever spent plus held** | **130,000** | the cap was 130,000 |
+
+It has been run 7 times, on one small project prepared for it. Six races were clean, the last three
+in a row among them, and the cap was never passed in any of the seven.
+[Every log is here, the failed one too](docs/runs/races/README.md), and
+[this is how a race works](#race-several-tries-under-one-cap).
+
+[Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Watch it, 2:08](https://youtu.be/BMG9sx_Ew6A) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
+
+## What one agent gets
+
 An agent gets a repo, a job and an API key. It reads files, runs commands and calls a
 model, and three things can go wrong without anything inside the agent noticing: it can
 reach whatever the machine can reach, it can spend without a ceiling, and the key sits
@@ -12,8 +39,6 @@ The agent runs in a machine of its own with `egress none`. A proxy on the same n
 its only route out, it holds the vendor key, it reserves before it allows, and it refuses
 a call that would cross the budget instead of forwarding it. Every call lands as one JSON
 line on a ledger kept on a disk that outlives the machine.
-
-[Watch it, 2:08](https://youtu.be/BMG9sx_Ew6A) · [Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
 
 **Do this, see that, in about a minute:**
 
@@ -389,6 +414,11 @@ make egress work there. `deploy.md` carries the workaround for the other two.
 
 Written during the hackathon, on top of virtax rather than inside it:
 
+- **A race under one cap.** `race.py` captures a live Claude Code after it has read the project,
+  starts four copies from that moment with `egress none`, and holds the reading and all four to one
+  budget. A stopped copy's open call is read to its end and charged at the vendor's count before
+  the rest of its hold goes back. Seven races, six clean,
+  [all seven logged](docs/runs/races/README.md).
 - **The cap reserves instead of checking.** A gateway that reads a running total before each
   call lets simultaneous calls spend the same budget again. This one holds the reservation
   under a lock for the whole call, which is what makes ten parallel calls land on 60 of 200

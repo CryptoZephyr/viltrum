@@ -2,6 +2,10 @@
 
 **Put your agent on an allowance.** A hard token cap it cannot reach around, and a bill it cannot avoid. Open source, Apache-2.0, all of it.
 
+[![Watch the Viltrum video, 1:58: four agents each check a 10,000 token limit, and together spend 16,000](docs/img/video.png)](https://youtu.be/WGHTsjJU11A)
+
+**[Watch it, 1:58](https://youtu.be/WGHTsjJU11A)**, the problem and a real race in plain words.
+
 **Race four copies of one live agent, and hold them all to one hard cap.** Claude Code reads a
 project once, in a machine with no internet. virtax captures that machine while it runs, and four
 copies carry on from that moment, each told to fix the same bug a different way. The reading and
@@ -25,7 +29,7 @@ in a row among them, and the cap was never passed in any of the seven.
 [Every log is here, the failed one too](docs/runs/races/README.md), and
 [this is how a race works](#race-several-tries-under-one-cap).
 
-[Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Watch it, 1:58](https://youtu.be/WGHTsjJU11A) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
+[Open the live page](https://viltrum.fast-wave.boxd.sh) · [Read the docs](https://viltrum.fast-wave.boxd.sh/docs.html) · [Architecture](docs/ARCHITECTURE.md) · [Deploy guide](deploy.md)
 
 ## What one agent gets
 
